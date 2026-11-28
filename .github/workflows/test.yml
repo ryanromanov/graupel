@@ -32,6 +32,14 @@ jobs:
         run: |
           sw_vers
           xcodebuild -version
+      # Syntax spends most of its time cloning grammar repositories. The App tests job saves them.
+      - name: Restore package repositories
+        if: matrix.package == 'Syntax'
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm/repositories
+          key: spm-repositories-${{ hashFiles('Graupel.xcodeproj/**/Package.resolved', 'Packages/*/Package.swift') }}
+          restore-keys: spm-repositories-
       - name: Test
         run: swift test --package-path Packages/${{ matrix.package }}
 
@@ -45,6 +53,28 @@ jobs:
         run: |
           sw_vers
           xcodebuild -version
+      # Bare clones of the Swift packages, which SwiftPM and Xcode share. They hold every version, so an older
+      # cache still helps: only what is new gets fetched.
+      - name: Restore package repositories
+        id: packages
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm/repositories
+          key: spm-repositories-${{ hashFiles('Graupel.xcodeproj/**/Package.resolved', 'Packages/*/Package.swift') }}
+          restore-keys: spm-repositories-
+      # Resolved on its own, so the cache is saved even if a test fails later.
+      - name: Resolve packages
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project Graupel.xcodeproj -scheme Graupel -derivedDataPath build \
+            -skipPackagePluginValidation -skipMacroValidation
+      # Trial: also saved from pull requests, to measure it. Limit to main before merging.
+      - name: Save package repositories
+        if: steps.packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm/repositories
+          key: ${{ steps.packages.outputs.cache-primary-key }}
       # The default build signs ad hoc (Configurations/CodeSigning-AdHoc.xcconfig), so no certificate is needed.
       # The tests run without entitlements: the test targets have no entitlements file, and under the app's
       # hardened-heap entitlement the test host runs out of allocation space with many tests in parallel.
