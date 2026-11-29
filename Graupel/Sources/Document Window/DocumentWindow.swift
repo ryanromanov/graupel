@@ -118,10 +118,10 @@ final class DocumentWindow: NSWindow {
         
         // in a folder window, the Close command closes the tab, while the close button closes the window
         if sender is NSMenuItem,
-           let directoryDocument = self.tabbedDocument,
-           let document = directoryDocument.currentDocument
+           let tabbedDocument = self.tabbedDocument,
+           let document = tabbedDocument.currentDocument
         {
-            Task { await directoryDocument.closeTab(of: document) }
+            Task { await tabbedDocument.closeTab(of: document) }
             return
         }
         
@@ -232,8 +232,8 @@ final class DocumentWindow: NSWindow {
                 return self.styleMask.contains(.closable)
                 
             case #selector(selectNextTab(_:)), #selector(selectPreviousTab(_:)):
-                if let directoryDocument = self.tabbedDocument {
-                    return directoryDocument.tabs.items.count > 1
+                if let tabbedDocument = self.tabbedDocument {
+                    return tabbedDocument.tabs.items.count > 1
                 }
                 
             default:
@@ -253,8 +253,8 @@ final class DocumentWindow: NSWindow {
     
     // MARK: Private Methods
     
-    /// The folder whose documents the window shows in tabs, if it’s a folder window.
-    private var tabbedDocument: DirectoryDocument? {
+    /// The document whose tabs the window shows, if it has tabs.
+    private var tabbedDocument: TabbedDocument? {
         
         (self.windowController as? DocumentWindowController)?.directoryDocument
     }
@@ -264,24 +264,24 @@ final class DocumentWindow: NSWindow {
     private func selectDocumentTab(offset: Int) {
         
         guard
-            let directoryDocument = self.tabbedDocument,
-            let document = directoryDocument.tabs.item(offsetFromSelection: offset),
-            document != directoryDocument.currentDocument
+            let tabbedDocument = self.tabbedDocument,
+            let document = tabbedDocument.tabs.item(offsetFromSelection: offset),
+            document != tabbedDocument.currentDocument
         else { return }
         
-        directoryDocument.show(document)
+        tabbedDocument.show(document)
     }
     
     
-    /// Selects a tab of a folder window with a keyboard shortcut.
+    /// Selects a tab with a keyboard shortcut.
     ///
     /// - Parameter event: The key down event.
     /// - Returns: `true` if the event selects a tab.
     private func selectDocumentTab(with event: NSEvent) -> Bool {
         
         guard
-            let directoryDocument = self.tabbedDocument,
-            !directoryDocument.tabs.items.isEmpty
+            let tabbedDocument = self.tabbedDocument,
+            !tabbedDocument.tabs.items.isEmpty
         else { return false }
         
         let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
@@ -306,9 +306,9 @@ final class DocumentWindow: NSWindow {
         if let offset {
             self.selectDocumentTab(offset: offset)
         } else if let number {
-            let items = directoryDocument.tabs.items
-            if let document = (number == 9) ? items.last : items[safe: number - 1], document != directoryDocument.currentDocument {
-                directoryDocument.show(document)
+            let items = tabbedDocument.tabs.items
+            if let document = (number == 9) ? items.last : items[safe: number - 1], document != tabbedDocument.currentDocument {
+                tabbedDocument.show(document)
             }
         }
         

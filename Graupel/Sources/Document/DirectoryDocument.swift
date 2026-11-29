@@ -30,38 +30,16 @@ import DocumentFile
 import SyntaxFormat
 import URLUtils
 
-final class DirectoryDocument: NSDocument {
-    
-    private enum SerializationKey {
-        
-        static let currentDocument = "currentDocument"
-        static let tabs = "tabs"
-        static let tabsAsPlainText = "tabsAsPlainText"
-        static let previewTab = "previewTab"
-    }
-    
+final class DirectoryDocument: TabbedDocument {
     
     // MARK: Public Properties
     
     private(set) var fileNode: FileNode?
-    /// The documents open in the window, each in a tab.
-    private(set) var tabs = DocumentTabs<DataDocument>()  { didSet { self.invalidateTabs() } }
-    /// Called when the tabs or what they show change, to update the window.
-    var tabsDidChange: (() -> Void)?
-    /// The document of the selected tab.
-    var currentDocument: DataDocument?  { self.tabs.selection }
     var documentHistory = DocumentHistory()  { didSet { self.documentHistoryDidChange?() } }
     /// Called when the history changes, to update the window’s Back and Forward buttons.
     var documentHistoryDidChange: (() -> Void)?
     
     weak var fileBrowserViewController: FileBrowserViewController?
-    
-    
-    // MARK: Private Properties
-    
-    private weak var windowController: DocumentWindowController?
-    
-    private var documentObservers: [NotificationCenter.ObservationToken] = []
     
     
     // MARK: Document Methods
@@ -82,98 +60,9 @@ final class DirectoryDocument: NSDocument {
     }
     
     
-    override func encodeRestorableState(with coder: NSCoder, backgroundQueue queue: OperationQueue) {
+    override func makeDocumentWindowController() -> DocumentWindowController {
         
-        var bookmarks: [NSData] = []
-        var asPlainText: [NSNumber] = []
-        for document in self.tabs.items {
-            guard
-                let fileURL = document.fileURL,
-                let bookmarkData = try? fileURL.bookmarkData(options: .withSecurityScope)
-            else { continue }
-            
-            if document == self.tabs.selection {
-                coder.encode(bookmarkData, forKey: SerializationKey.currentDocument)
-            }
-            if document == self.tabs.preview {
-                coder.encode(bookmarks.count, forKey: SerializationKey.previewTab)
-            }
-            bookmarks.append(bookmarkData as NSData)
-            asPlainText.append(NSNumber(value: self.opensAsPlainText(document)))
-        }
-        coder.encode(bookmarks as NSArray, forKey: SerializationKey.tabs)
-        coder.encode(asPlainText as NSArray, forKey: SerializationKey.tabsAsPlainText)
-        
-        // -> Call this last, since it goes on writing to the coder in the background queue.
-        super.encodeRestorableState(with: coder, backgroundQueue: queue)
-    }
-    
-    
-    override func restoreState(with coder: NSCoder) {
-        
-        super.restoreState(with: coder)
-        
-        guard let fileURL else { return }
-        
-        func resolve(_ bookmarkData: NSData) -> URL? {
-            var isStale = false
-            guard
-                let url = try? URL(resolvingBookmarkData: bookmarkData as Data, options: .withSecurityScope, bookmarkDataIsStale: &isStale),
-                fileURL.isAncestor(of: url),
-                url.isReachable
-            else { return nil }
-            
-            return url
-        }
-        
-        // restore the tabs, and then show the one that was selected
-        let selectedURL = coder.decodeObject(of: NSData.self, forKey: SerializationKey.currentDocument).flatMap(resolve)
-        let bookmarks = coder.decodeArrayOfObjects(ofClass: NSData.self, forKey: SerializationKey.tabs) ?? []
-        let asPlainText = coder.decodeArrayOfObjects(ofClass: NSNumber.self, forKey: SerializationKey.tabsAsPlainText) ?? []
-        let previewIndex = coder.containsValue(forKey: SerializationKey.previewTab)
-            ? coder.decodeInteger(forKey: SerializationKey.previewTab)
-            : nil
-        let entries = bookmarks.enumerated().compactMap { index, bookmark in
-            resolve(bookmark).map { url in
-                (url: url,
-                 asPlainText: asPlainText.indices.contains(index) && asPlainText[index].boolValue,
-                 isPreview: index == previewIndex)
-            }
-        }
-        
-        Task {
-            for entry in entries {
-                await self.openDocument(at: entry.url, asPlainText: entry.asPlainText, keeps: !entry.isPreview,
-                                        recordsHistory: false)
-            }
-            // -> Only the selected document was saved before the window had tabs.
-            if let selectedURL {
-                await self.openDocument(at: selectedURL)
-            }
-            self.fileBrowserViewController?.selectCurrentDocument()
-        }
-    }
-    
-    
-    override func makeWindowControllers() {
-        
-        let windowController = DocumentWindowController(directoryDocument: self)
-        self.windowController = windowController
-        self.addWindowController(windowController)
-        
-        NotificationCenter.default.post(DidMakeWindowMessage(), subject: self)
-        
-        // observe document updates for the tabs and the edited marker in the close button
-        if self.documentObservers.isEmpty {
-            self.documentObservers = [
-                NotificationCenter.default.addObserver(for: TextDocument.DidUpdateChangeMessage.self) { [weak self] _ in
-                    self?.documentsDidUpdate()
-                },
-                NotificationCenter.default.addObserver(for: NSDocument.DidChangeFileURLMessage.self) { [weak self] _ in
-                    self?.tabsDidChange?()
-                },
-            ]
-        }
+        DocumentWindowController(directoryDocument: self)
     }
     
     
@@ -212,37 +101,6 @@ final class DirectoryDocument: NSDocument {
         try super.revert(toContentsOf: url, ofType: typeName)
         
         self.notifyNodeUpdate(at: self.fileNode)
-    }
-    
-    
-    override func shouldCloseWindowController(_ windowController: NSWindowController, delegate: Any?, shouldClose shouldCloseSelector: Selector?, contextInfo: UnsafeMutableRawPointer?) {
-        
-        Task {
-            // save unsaved changes in the file documents before closing
-            var canClose = true
-            for document in self.tabs.items where document.isDocumentEdited {
-                // ask to the user one-by-one
-                guard await self.confirmClosing(document) else {
-                    canClose = false
-                    break
-                }
-            }
-            
-            DelegateContext(delegate: delegate, selector: shouldCloseSelector, contextInfo: contextInfo).perform(from: self, flag: canClose)
-        }
-    }
-    
-    
-    override func close() {
-        
-        super.close()
-        
-        for document in self.tabs.items {
-            document.windowController = nil
-            document.close()
-        }
-        
-        self.documentObservers.removeAll()
     }
     
     
@@ -382,91 +240,10 @@ final class DirectoryDocument: NSDocument {
         
         guard let document = newDocument as? DataDocument else { return false }
         
-        document.hostWindowController = self.windowController
-        NSDocumentController.shared.addDocument(document)
-        
-        let replacedDocument: DataDocument?
-        if let openedDocument {
-            // a preview of the file gives way to its text
-            self.tabs.replace(openedDocument, with: document)
-            self.tabs.select(document)
-            replacedDocument = openedDocument
-        } else {
-            // never replace a preview that has changes
-            if let preview = self.tabs.preview, preview.hasChanges {
-                self.keepTab(of: preview)
-            }
-            replacedDocument = self.tabs.open(document, asPreview: !keeps)
-        }
-        self.show(document, recordsHistory: recordsHistory)
-        replacedDocument.map(self.discard)
+        // a preview of the file gives way to its text
+        self.addTab(for: document, replacing: openedDocument, asPreview: !keeps, recordsHistory: recordsHistory)
         
         return true
-    }
-    
-    
-    /// Shows the document of a tab.
-    ///
-    /// - Parameters:
-    ///   - document: The document to show.
-    ///   - recordsHistory: If `true`, records the document in the document history.
-    func show(_ document: DataDocument, recordsHistory: Bool = true) {
-        
-        guard self.tabs.items.contains(document) else { return assertionFailure() }
-        
-        self.tabs.select(document)
-        self.displaySelectedDocument()
-        
-        if recordsHistory {
-            self.recordDocumentHistory(document: document, opensAsPlainText: self.opensAsPlainText(document))
-        }
-    }
-    
-    
-    /// Makes the preview tab of the document stay open.
-    func keepTab(of document: DataDocument) {
-        
-        guard self.tabs.preview == document else { return }
-        
-        self.tabs.keep(document)
-    }
-    
-    
-    /// Moves the tab of the document.
-    func moveTab(of document: DataDocument, to index: Int) {
-        
-        self.tabs.move(document, to: index)
-    }
-    
-    
-    /// Closes the tab of the document, saving its changes or asking about them first.
-    ///
-    /// - Returns: `false` if the user canceled.
-    @discardableResult func closeTab(of document: DataDocument) async -> Bool {
-        
-        guard self.tabs.items.contains(document) else { return true }
-        
-        if document.hasChanges {
-            guard await self.confirmClosing(document) else { return false }
-        }
-        
-        // -> The tab may have gone while the user was asked.
-        guard self.tabs.items.contains(document) else { return true }
-        
-        self.removeTab(of: document)
-        self.discard(document)
-        self.documentsDidUpdate()
-        
-        return true
-    }
-    
-    
-    /// Closes all the tabs but that of the document, until the user cancels.
-    func closeTabs(except document: DataDocument) async {
-        
-        for other in self.tabs.items where other != document {
-            guard await self.closeTab(of: other) else { return }
-        }
     }
     
     
@@ -785,6 +562,57 @@ final class DirectoryDocument: NSDocument {
     }
     
     
+    // MARK: Tabbed Document Methods
+    
+    override func opensAsPlainText(_ document: DataDocument) -> Bool {
+        
+        guard
+            document is TextDocument,
+            let fileURL = document.fileURL
+        else { return false }
+        
+        let contentType = (try? fileURL.resourceValues(forKeys: [.contentTypeKey]).contentType) ?? .data
+        
+        return !Self.shouldOpen(url: fileURL, ofType: contentType)
+    }
+    
+    
+    override func canRestoreTab(at fileURL: URL) -> Bool {
+        
+        self.fileURL?.isAncestor(of: fileURL) == true
+    }
+    
+    
+    override func restoreTab(at fileURL: URL, asPlainText: Bool, keeps: Bool) async {
+        
+        await self.openDocument(at: fileURL, asPlainText: asPlainText, keeps: keeps, recordsHistory: false)
+    }
+    
+    
+    override func selectRestoredTab(at fileURL: URL) async {
+        
+        await self.openDocument(at: fileURL)
+    }
+    
+    
+    override func didRestoreTabs() {
+        
+        self.fileBrowserViewController?.selectCurrentDocument()
+    }
+    
+    
+    override func didDisplaySelectedDocument() {
+        
+        self.fileBrowserViewController?.selectCurrentDocument()
+    }
+    
+    
+    override func didShow(_ document: DataDocument) {
+        
+        self.recordDocumentHistory(document: document, opensAsPlainText: self.opensAsPlainText(document))
+    }
+    
+    
     // MARK: Private Methods
     
     /// Returns whether the receiver should open a file at the given URL as a text-plain file.
@@ -831,95 +659,6 @@ final class DirectoryDocument: NSDocument {
         guard let node else { return }
         
         self.fileBrowserViewController?.didUpdateNode(at: node)
-    }
-    
-    
-    /// Puts the document of the selected tab in the window.
-    private func displaySelectedDocument() {
-        
-        // -> Without a window, a document would make one of its own.
-        guard let windowController else { return }
-        
-        let document = self.currentDocument
-        
-        // remove window controller from the document shown until now
-        if let shownDocument = windowController.fileDocument, shownDocument != document {
-            shownDocument.windowController = nil
-        }
-        
-        document?.windowController = windowController
-        windowController.fileDocument = document
-        document?.makeWindowControllers()
-        
-        self.fileBrowserViewController?.selectCurrentDocument()
-    }
-    
-    
-    /// Takes the tab of the document out of the window, without closing the document.
-    private func removeTab(of document: DataDocument) {
-        
-        self.tabs.close(document)
-        self.displaySelectedDocument()
-        document.windowController = nil
-    }
-    
-    
-    /// Closes a document that has no tab anymore.
-    private func discard(_ document: DataDocument) {
-        
-        assert(!self.tabs.items.contains(document))
-        
-        document.windowController = nil
-        document.close()
-    }
-    
-    
-    /// Saves the changes of the document or asks the user about them.
-    ///
-    /// - Returns: `true` if the document can be closed.
-    private func confirmClosing(_ document: DataDocument) async -> Bool {
-        
-        // show the document the question is about
-        // -> A document that saves itself doesn’t ask in the usual case.
-        if !type(of: document).autosavesInPlace {
-            self.show(document, recordsHistory: false)
-        }
-        
-        return await document.canClose()
-    }
-    
-    
-    /// Keeps the tabs and the window in step with the documents.
-    private func documentsDidUpdate() {
-        
-        // a preview stays open once it's edited
-        if let preview = self.tabs.preview, preview.isDocumentEdited {
-            self.keepTab(of: preview)
-        }
-        
-        self.windowController?.setDocumentEdited(self.tabs.items.contains(where: \.isDocumentEdited))
-        self.tabsDidChange?()
-    }
-    
-    
-    private func invalidateTabs() {
-        
-        self.invalidateRestorableState()
-        self.tabsDidChange?()
-    }
-    
-    
-    /// Whether the document shows as text a file that would otherwise open as a preview.
-    private func opensAsPlainText(_ document: DataDocument) -> Bool {
-        
-        guard
-            document is TextDocument,
-            let fileURL = document.fileURL
-        else { return false }
-        
-        let contentType = (try? fileURL.resourceValues(forKeys: [.contentTypeKey]).contentType) ?? .data
-        
-        return !Self.shouldOpen(url: fileURL, ofType: contentType)
     }
     
     
@@ -984,16 +723,6 @@ final class DirectoryDocument: NSDocument {
         if let error = coordinationError ?? movingError {
             throw error
         }
-    }
-}
-
-
-private extension DataDocument {
-    
-    /// Whether closing the document would lose something without saving it first.
-    var hasChanges: Bool {
-        
-        self.isDocumentEdited || self.hasUnautosavedChanges
     }
 }
 
