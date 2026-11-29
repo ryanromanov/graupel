@@ -152,8 +152,8 @@ final class WindowContentViewController: NSSplitViewController {
         
         self.setUpTopBar()
         
-        if let directoryDocument {
-            self.setUpTabs(for: directoryDocument)
+        if let tabbedDocument {
+            self.setUpTabs(for: tabbedDocument)
         }
     }
     
@@ -502,8 +502,8 @@ final class WindowContentViewController: NSSplitViewController {
     }
     
     
-    /// Adds the tabs of a folder window.
-    private func setUpTabs(for directoryDocument: DirectoryDocument) {
+    /// Adds the tabs of the window.
+    private func setUpTabs(for tabbedDocument: TabbedDocument) {
         
         let accessory = NSSplitViewItemAccessoryViewController()
         self.tabRow.frame.size.height = TabStrip.height
@@ -517,7 +517,7 @@ final class WindowContentViewController: NSSplitViewController {
         self.tabStrip.perform = { [weak self] command, id in
             self?.perform(command, onTabWith: id)
         }
-        directoryDocument.tabsDidChange = { [weak self] in self?.updateTabs() }
+        tabbedDocument.tabsDidChange = { [weak self] in self?.updateTabs() }
         
         self.tabSettingObservers = [
             UserDefaults.standard.publisher(for: .tabRows)
@@ -529,14 +529,14 @@ final class WindowContentViewController: NSSplitViewController {
     }
     
     
-    /// Shows the tabs of the folder window where the settings put them.
+    /// Shows the tabs where the settings put them.
     private func updateTabs() {
         
-        guard let directoryDocument else { return }
+        guard let tabbedDocument else { return }
         
-        let tabs = directoryDocument.tabs
+        let tabs = tabbedDocument.tabs
         let names = tabs.items.map { $0.fileURL?.lastPathComponent ?? $0.displayName ?? "" }
-        let rootPath = directoryDocument.fileURL?.path(percentEncoded: false) ?? ""
+        let rootPath = self.directoryDocument?.fileURL?.path(percentEncoded: false)
         let items = zip(tabs.items, names).map { document, name in
             let isAmbiguous = names.count(where: { $0 == name }) > 1
             let path = document.fileURL?.path(percentEncoded: false)
@@ -544,7 +544,10 @@ final class WindowContentViewController: NSSplitViewController {
             return TabStrip.Item(id: ObjectIdentifier(document),
                                  title: name,
                                  detail: isAmbiguous ? document.fileURL?.deletingLastPathComponent().lastPathComponent : nil,
-                                 toolTip: path.map { $0.hasPrefix(rootPath) ? String($0.dropFirst(rootPath.count)).trimmingPrefix("/").description : $0 },
+                                 toolTip: path.map { path in
+                                     guard let rootPath, path.hasPrefix(rootPath) else { return path }
+                                     return String(path.dropFirst(rootPath.count).trimmingPrefix("/"))
+                                 },
                                  isSelected: document == tabs.selection,
                                  isPreview: document == tabs.preview,
                                  isEdited: document.isDocumentEdited)
@@ -576,32 +579,32 @@ final class WindowContentViewController: NSSplitViewController {
     private func perform(_ command: TabStrip.Command, onTabWith id: ObjectIdentifier) {
         
         guard
-            let directoryDocument,
-            let document = directoryDocument.tabs.items.first(where: { ObjectIdentifier($0) == id })
+            let tabbedDocument,
+            let document = tabbedDocument.tabs.items.first(where: { ObjectIdentifier($0) == id })
         else { return }
         
         switch command {
             case .select:
-                if document != directoryDocument.currentDocument {
-                    directoryDocument.show(document)
+                if document != tabbedDocument.currentDocument {
+                    tabbedDocument.show(document)
                 }
                 self.focusEditor()
             case .keep:
-                directoryDocument.keepTab(of: document)
+                tabbedDocument.keepTab(of: document)
             case .close:
-                Task { await directoryDocument.closeTab(of: document) }
+                Task { await tabbedDocument.closeTab(of: document) }
             case .closeOthers:
-                Task { await directoryDocument.closeTabs(except: document) }
+                Task { await tabbedDocument.closeTabs(except: document) }
             case .openInNewWindow:
                 if let fileURL = document.fileURL {
-                    directoryDocument.openInNewWindow(fileURL: fileURL)
+                    self.directoryDocument?.openInNewWindow(fileURL: fileURL)
                 }
             case .reveal:
                 if let fileURL = document.fileURL {
-                    directoryDocument.revealInFileBrowser(fileURL: fileURL)
+                    self.directoryDocument?.revealInFileBrowser(fileURL: fileURL)
                 }
             case .move(let index):
-                directoryDocument.moveTab(of: document, to: index)
+                tabbedDocument.moveTab(of: document, to: index)
         }
     }
     
@@ -689,6 +692,13 @@ final class WindowContentViewController: NSSplitViewController {
             ? String(localized: "The sidebar is only available when a folder is opened as a document.",
                      table: "MainMenu", comment: "tooltip for the “Show Sidebar” menu item")
             : nil
+    }
+    
+    
+    /// The document whose tabs the window shows, if it has tabs.
+    private var tabbedDocument: TabbedDocument? {
+        
+        self.directoryDocument
     }
     
     
