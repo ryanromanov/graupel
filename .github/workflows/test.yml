@@ -68,9 +68,10 @@ jobs:
           xcodebuild -resolvePackageDependencies \
             -project Graupel.xcodeproj -scheme Graupel -derivedDataPath build \
             -skipPackagePluginValidation -skipMacroValidation
-      # Trial: also saved from pull requests, to measure it. Limit to main before merging.
+      # Saved only from main: a cache saved by a pull request serves only that pull request, and would use up
+      # the repository's cache space.
       - name: Save package repositories
-        if: steps.packages.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/main' && steps.packages.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/Library/Caches/org.swift.swiftpm/repositories
