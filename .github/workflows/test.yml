@@ -86,7 +86,10 @@ jobs:
             -testPlan Tests -derivedDataPath build \
             -skipPackagePluginValidation -skipMacroValidation \
             CODE_SIGN_ENTITLEMENTS=
+      # Not on pull requests, to shorten them: a failure only in Release shows on main after merging. To check a
+      # branch first, run this workflow on it by hand.
       - name: Build and launch a Release build
+        if: github.event_name != 'pull_request'
         run: |
           set -eu
           xcodebuild build \
