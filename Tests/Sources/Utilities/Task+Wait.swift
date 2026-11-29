@@ -27,17 +27,17 @@ extension Task where Success == Never, Failure == Never {
     
     /// Waits until the given condition is satisfied.
     ///
+    /// The timeout is counted in checks, not clock time, so time in which other work holds the main actor
+    /// doesn't use it up. Tests run in parallel, and a busy machine can hold it for longer than the timeout.
+    ///
     /// - Parameters:
-    ///   - timeout: The maximum duration to wait.
+    ///   - timeout: The time to wait while the main actor is free.
     ///   - interval: The interval between condition checks.
     ///   - condition: The condition to evaluate on the main actor.
     /// - Returns: `true` if the condition was satisfied; otherwise, `false`.
     @MainActor static func waitFor(timeout: Duration = .seconds(10), interval: Duration = .milliseconds(20), _ condition: () -> Bool) async -> Bool {
         
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: timeout)
-        
-        while clock.now < deadline {
+        for _ in 0..<Int(timeout / interval) {
             if condition() { return true }
             try? await Task.sleep(for: interval)
         }
