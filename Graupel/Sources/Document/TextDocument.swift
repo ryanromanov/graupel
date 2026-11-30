@@ -125,7 +125,6 @@ extension NSTextView: EditorCounter.Source { }
     private var languageServerSession: LanguageServerSession?
     
     private var syntaxUpdateObserver: NotificationCenter.ObservationToken?
-    private var textStorageObserver: AnyCancellable?
     private var defaultObservers: Set<AnyCancellable> = []
     
     
@@ -173,6 +172,33 @@ extension NSTextView: EditorCounter.Source { }
         
         super.encodeRestorableState(with: coder, backgroundQueue: queue)
         
+        self.encodeSettings(with: coder)
+    }
+    
+    
+    /// The settings that a window keeps for the document when it's in a tab.
+    func tabState() -> Data {
+        
+        let archiver = NSKeyedArchiver(requiringSecureCoding: true)
+        self.encodeSettings(with: archiver)
+        archiver.finishEncoding()
+        
+        return archiver.encodedData
+    }
+    
+    
+    /// Applies settings made with `tabState()`.
+    func restoreTabState(_ data: Data) {
+        
+        guard let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: data) else { return }
+        
+        self.restoreSettings(with: unarchiver)
+        unarchiver.finishDecoding()
+    }
+    
+    
+    private func encodeSettings(with coder: NSCoder) {
+        
         coder.encode(self.allowsLossySaving, forKey: SerializationKey.allowsLossySaving)
         coder.encode(self.isEditable, forKey: SerializationKey.isEditable)
         coder.encode(self.isTransient, forKey: SerializationKey.isTransient)
@@ -191,6 +217,12 @@ extension NSTextView: EditorCounter.Source { }
     override func restoreState(with coder: NSCoder) {
         
         super.restoreState(with: coder)
+        
+        self.restoreSettings(with: coder)
+    }
+    
+    
+    private func restoreSettings(with coder: NSCoder) {
         
         if coder.containsValue(forKey: SerializationKey.allowsLossySaving) {
             self.allowsLossySaving = coder.decodeBool(forKey: SerializationKey.allowsLossySaving)
@@ -257,26 +289,44 @@ extension NSTextView: EditorCounter.Source { }
     }
     
     
+    override func invalidateRestorableState() {
+        
+        super.invalidateRestorableState()
+        
+        // the window keeps the state of the documents in its tabs
+        self.hostWindowController?.tabbedDocument?.invalidateRestorableState()
+    }
+    
+    
+    @ObservationIgnored override var autosavedContentsFileURL: URL? {
+        
+        didSet {
+            guard self.autosavedContentsFileURL != oldValue else { return }
+            
+            self.hostWindowController?.tabbedDocument?.invalidateRestorableState()
+        }
+    }
+    
+    
     override func makeWindowControllers() {
         
-        // -> The window controller already exists either when:
-        //   - The window of a transient document was reused.
-        //   - The document is a member of a DirectoryDocument.
-        if self.windowController == nil {
+        // -> A document of the version browser has a window of its own.
+        if self.windowController == nil, self.isInViewingMode {
             let windowController = DocumentWindowController(document: self)
             self.addWindowController(windowController)
-            
-            // avoid showing "edited" indicator in the close button when the content is empty
-            if !Self.autosavesInPlace {
-                self.textStorageObserver = NotificationCenter.default
-                    .publisher(for: NSTextStorage.didProcessEditingNotification, object: self.textStorage)
-                    .map { $0.object as! NSTextStorage }
-                    .map(\.string.isEmpty)
-                    .removeDuplicates()
-                    .assign(to: \.isWhitePaper, on: windowController)
-            }
-            
             NotificationCenter.default.post(DidMakeWindowMessage(), subject: self)
+        }
+        
+        guard self.windowController != nil else {
+            // -> A document in a tab in the background has nothing to do until it's shown.
+            guard
+                self.hostWindowController == nil,
+                let documentController = NSDocumentController.shared as? DocumentController,
+                !documentController.isHeld(self)
+            else { return }
+            
+            // -> Showing the tab calls this method again.
+            return documentController.place(self)
         }
         
         self.applyContentToWindow()
@@ -300,7 +350,6 @@ extension NSTextView: EditorCounter.Source { }
         
         if windowController == self.windowController {
             self.windowController = nil
-            self.textStorageObserver = nil
         }
     }
     
@@ -309,7 +358,15 @@ extension NSTextView: EditorCounter.Source { }
         
         super.showWindows()
         
-        self.windowController?.showWindow(nil)
+        // select the tab of the document, in the window that has it
+        if let host = self.hostWindowController, let tabbedDocument = host.tabbedDocument, tabbedDocument.tabs.items.contains(self) {
+            if tabbedDocument.currentDocument != self {
+                tabbedDocument.show(self)
+            }
+            host.showWindow(nil)
+        } else {
+            self.windowController?.showWindow(nil)
+        }
     }
     
     
@@ -644,6 +701,14 @@ extension NSTextView: EditorCounter.Source { }
             return
         }
         
+        // show the tab that a question is about
+        if self.isDocumentEdited, self.fileURL == nil || self.isDraft || !Self.autosavesInPlace,
+           let tabbedDocument = self.hostWindowController?.tabbedDocument,
+           tabbedDocument.tabs.items.contains(self), tabbedDocument.currentDocument != self
+        {
+            tabbedDocument.show(self, recordsHistory: false)
+        }
+        
         if self.hasUnautosavedChanges, !self.allowsLossySaving, !self.canBeConverted() {
             let alert = NSAlert()
             alert.messageText = String(
@@ -695,10 +760,12 @@ extension NSTextView: EditorCounter.Source { }
     
     override func close() {
         
+        // leave the tabs when something other than the window closes the document, such as Close All
+        self.hostWindowController?.tabbedDocument?.detachTab(of: self)
+        
         super.close()
         
         self.syntaxUpdateObserver = nil
-        self.textStorageObserver?.cancel()
         self.defaultObservers.removeAll()
         self.counter.cancel()
         self.syntaxController.cancel()

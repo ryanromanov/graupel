@@ -325,52 +325,17 @@ final class DocumentWindow: NSWindow {
 }
 
 
-// MARK: Window Tabbing
+// MARK: Tab Shortcuts
 
 extension DocumentWindow {
     
-    /// The temporal tabbing preference (remember to set it to `nil` after use).
-    static var tabbingPreference: NSWindow.UserTabbingPreference?
-    
-    
     // MARK: Window Methods
-    
-    override class var userTabbingPreference: NSWindow.UserTabbingPreference {
-        
-        if let tabbingPreference = self.tabbingPreference {
-            return tabbingPreference
-        }
-        
-        if let tabbingPreference = NSWindow.UserTabbingPreference(rawValue: UserDefaults.standard[.windowTabbing]), tabbingPreference.rawValue >= 0 {  // -1 obeys system setting
-            return tabbingPreference
-        }
-        
-        return super.userTabbingPreference
-    }
-    
     
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         
         guard !super.performKeyEquivalent(with: event) else { return true }
         
         if self.selectDocumentTab(with: event) { return true }
-        
-        // select tabbed window with `⌘-number` (`⌘9` for the last tab)
-        if
-            self.tabbingMode != .disallowed,
-            let shortcut = Shortcut(keyDownEvent: event),
-            shortcut.modifiers == [.command],
-            shortcut.keyEquivalent.count == 1,
-            let number = Int(shortcut.keyEquivalent), number > 0,
-            let group = self.tabGroup,
-            let window = (number == 9) ? group.windows.last : group.windows[safe: number - 1]  // 1-based to 0-based
-        {
-            // prefer existing shortcut that user might define
-            guard NSApp.mainMenu?.performKeyEquivalent(with: event) != true else { return true }
-            
-            group.selectedWindow = window
-            return true
-        }
         
         return false
     }

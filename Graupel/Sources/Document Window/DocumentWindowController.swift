@@ -103,9 +103,8 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
         window.setFrameAutosaveName(self.windowAutosaveName)
         window.setFrameUsingName(self.windowAutosaveName)
         
-        if self.hasTabs {
-            window.tabbingMode = .disallowed
-        }
+        // the app has its own tabs
+        window.tabbingMode = .disallowed
         
         // set window size
         if let frameSize = Self.userFrameSize(for: window) {
@@ -195,7 +194,12 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
     
     override func windowTitle(forDocumentDisplayName displayName: String) -> String {
         
-        if let uniqueDirectory {
+        // a window of tabs without a folder is named after the selected one
+        let displayName = (self.hasTabs && !self.isFolderWindow)
+            ? self.fileDocument?.displayName ?? displayName
+            : displayName
+        
+        return if let uniqueDirectory {
             displayName + " \u{2014} " + uniqueDirectory  // EM DASH
         } else {
             displayName
@@ -211,6 +215,11 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
             // display current document title as window subtitle
             self.window?.subtitle = self.fileDocument?.fileURL?.lastPathComponent
                 ?? self.fileDocument?.displayName
+                ?? ""
+        } else if self.hasTabs {
+            // display where the file is
+            self.window?.subtitle = self.fileDocument?.fileURL
+                .map { ($0.deletingLastPathComponent().path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath }
                 ?? ""
         }
     }

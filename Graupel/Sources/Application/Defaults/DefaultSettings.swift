@@ -58,7 +58,7 @@ struct DefaultSettings {
             .tabOverflow: TabOverflow.scroll.rawValue,
             
             // Window
-            .windowTabbing: -1,  // = Respect System Setting
+            .opensFilesInNewWindows: false,
             .showLineNumbers: true,
             .showInvisibles: false,
             .showInvisibleNewLine: true,

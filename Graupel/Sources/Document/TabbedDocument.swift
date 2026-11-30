@@ -18,6 +18,7 @@
 //
 
 import AppKit
+import OSLog
 import URLUtils
 
 /// A document that owns a window and shows other documents in its tabs.
@@ -31,6 +32,26 @@ class TabbedDocument: NSDocument {
         static let tabs = "tabs"
         static let tabsAsPlainText = "tabsAsPlainText"
         static let previewTab = "previewTab"
+        /// The settings of each document in `tabs`.
+        static let tabStates = "tabStates"
+        static let untitledTabs = "untitledTabs"
+        static let untitledTabPositions = "untitledTabPositions"
+        static let untitledTabStates = "untitledTabStates"
+        static let currentUntitledTab = "currentUntitledTab"
+    }
+    
+    
+    /// A tab to bring back.
+    private struct RestorableTab {
+        
+        enum Source {
+            
+            case file(URL, asPlainText: Bool, isPreview: Bool)
+            case untitled(URL)
+        }
+        
+        var source: Source
+        var state: Data?
     }
     
     
@@ -58,23 +79,42 @@ class TabbedDocument: NSDocument {
         
         var bookmarks: [NSData] = []
         var asPlainText: [NSNumber] = []
-        for document in self.tabs.items {
-            guard
-                let fileURL = document.fileURL,
-                let bookmarkData = try? fileURL.bookmarkData(options: .withSecurityScope)
-            else { continue }
+        var states: [NSData] = []
+        var untitledPaths: [NSString] = []
+        var untitledPositions: [NSNumber] = []
+        var untitledStates: [NSData] = []
+        for (position, document) in self.tabs.items.enumerated() {
+            let state = ((document as? TextDocument)?.tabState() ?? Data()) as NSData
             
-            if document == self.tabs.selection {
-                coder.encode(bookmarkData, forKey: SerializationKey.currentDocument)
+            if let fileURL = document.fileURL {
+                guard let bookmarkData = try? fileURL.bookmarkData(options: .withSecurityScope) else { continue }
+                
+                if document == self.tabs.selection {
+                    coder.encode(bookmarkData, forKey: SerializationKey.currentDocument)
+                }
+                if document == self.tabs.preview {
+                    coder.encode(bookmarks.count, forKey: SerializationKey.previewTab)
+                }
+                bookmarks.append(bookmarkData as NSData)
+                asPlainText.append(NSNumber(value: self.opensAsPlainText(document)))
+                states.append(state)
+                
+            } else if let contentsURL = document.autosavedContentsFileURL {
+                let path = contentsURL.path(percentEncoded: false) as NSString
+                if document == self.tabs.selection {
+                    coder.encode(path, forKey: SerializationKey.currentUntitledTab)
+                }
+                untitledPaths.append(path)
+                untitledPositions.append(NSNumber(value: position))
+                untitledStates.append(state)
             }
-            if document == self.tabs.preview {
-                coder.encode(bookmarks.count, forKey: SerializationKey.previewTab)
-            }
-            bookmarks.append(bookmarkData as NSData)
-            asPlainText.append(NSNumber(value: self.opensAsPlainText(document)))
         }
         coder.encode(bookmarks as NSArray, forKey: SerializationKey.tabs)
         coder.encode(asPlainText as NSArray, forKey: SerializationKey.tabsAsPlainText)
+        coder.encode(states as NSArray, forKey: SerializationKey.tabStates)
+        coder.encode(untitledPaths as NSArray, forKey: SerializationKey.untitledTabs)
+        coder.encode(untitledPositions as NSArray, forKey: SerializationKey.untitledTabPositions)
+        coder.encode(untitledStates as NSArray, forKey: SerializationKey.untitledTabStates)
         
         // -> Call this last, since it goes on writing to the coder in the background queue.
         super.encodeRestorableState(with: coder, backgroundQueue: queue)
@@ -89,37 +129,78 @@ class TabbedDocument: NSDocument {
             var isStale = false
             guard
                 let url = try? URL(resolvingBookmarkData: bookmarkData as Data, options: .withSecurityScope, bookmarkDataIsStale: &isStale),
-                self.canRestoreTab(at: url),
                 url.isReachable
             else { return nil }
             
             return url
         }
         
+        func data(_ key: String) -> [NSData] {
+            coder.decodeArrayOfObjects(ofClass: NSData.self, forKey: key) ?? []
+        }
+        
         // restore the tabs, and then show the one that was selected
         let selectedURL = coder.decodeObject(of: NSData.self, forKey: SerializationKey.currentDocument).flatMap(resolve)
-        let bookmarks = coder.decodeArrayOfObjects(ofClass: NSData.self, forKey: SerializationKey.tabs) ?? []
+        let selectedContentsPath = coder.decodeObject(of: NSString.self, forKey: SerializationKey.currentUntitledTab) as String?
+        let bookmarks = data(SerializationKey.tabs)
         let asPlainText = coder.decodeArrayOfObjects(ofClass: NSNumber.self, forKey: SerializationKey.tabsAsPlainText) ?? []
+        let states = data(SerializationKey.tabStates)
         let previewIndex = coder.containsValue(forKey: SerializationKey.previewTab)
             ? coder.decodeInteger(forKey: SerializationKey.previewTab)
             : nil
-        let entries = bookmarks.enumerated().compactMap { index, bookmark in
+        var entries: [RestorableTab] = bookmarks.enumerated().compactMap { index, bookmark in
             resolve(bookmark).map { url in
-                (url: url,
-                 asPlainText: asPlainText.indices.contains(index) && asPlainText[index].boolValue,
-                 isPreview: index == previewIndex)
+                RestorableTab(source: .file(url,
+                                            asPlainText: asPlainText.indices.contains(index) && asPlainText[index].boolValue,
+                                            isPreview: index == previewIndex),
+                              state: states.indices.contains(index) ? states[index] as Data : nil)
             }
         }
         
+        // put the untitled tabs back between the others
+        let untitledPaths = coder.decodeArrayOfObjects(ofClass: NSString.self, forKey: SerializationKey.untitledTabs) ?? []
+        let untitledPositions = coder.decodeArrayOfObjects(ofClass: NSNumber.self, forKey: SerializationKey.untitledTabPositions) ?? []
+        let untitledStates = data(SerializationKey.untitledTabStates)
+        for (index, path) in untitledPaths.enumerated() {
+            let url = URL(filePath: path as String)
+            guard url.isReachable else { continue }
+            
+            let position = untitledPositions.indices.contains(index) ? untitledPositions[index].intValue : entries.count
+            entries.insert(RestorableTab(source: .untitled(url),
+                                         state: untitledStates.indices.contains(index) ? untitledStates[index] as Data : nil),
+                           at: min(max(position, 0), entries.count))
+        }
+        
+        let documentController = NSDocumentController.shared as? DocumentController
+        documentController?.beginRestoringWindow()
+        
         Task {
+            var selectedDocument: DataDocument?
             for entry in entries {
-                await self.restoreTab(at: entry.url, asPlainText: entry.asPlainText, keeps: !entry.isPreview)
+                let document: DataDocument?
+                switch entry.source {
+                    case .file(let url, let asPlainText, let isPreview):
+                        await self.restoreTab(at: url, asPlainText: asPlainText, keeps: !isPreview)
+                        document = self.tabs.items.first { $0.fileURL == url }
+                        
+                    case .untitled(let url):
+                        document = await self.restoreUntitledTab(contentsURL: url)
+                        if url.path(percentEncoded: false) == selectedContentsPath {
+                            selectedDocument = document
+                        }
+                }
+                if let state = entry.state {
+                    (document as? TextDocument)?.restoreTabState(state)
+                }
             }
             // -> Only the selected document was saved before the window had tabs.
             if let selectedURL {
                 await self.selectRestoredTab(at: selectedURL)
+            } else if let selectedDocument {
+                self.show(selectedDocument, recordsHistory: false)
             }
             self.didRestoreTabs()
+            documentController?.endRestoringWindow()
         }
     }
     
@@ -170,6 +251,8 @@ class TabbedDocument: NSDocument {
         
         for document in self.tabs.items {
             document.windowController = nil
+            // -> Without a host, the closing document leaves the tabs as they are.
+            document.hostWindowController = nil
             document.close()
         }
         
@@ -193,13 +276,6 @@ class TabbedDocument: NSDocument {
     }
     
     
-    /// Whether a tab of the file may come back with the window.
-    func canRestoreTab(at fileURL: URL) -> Bool {
-        
-        true
-    }
-    
-    
     /// Opens a tab the window had.
     func restoreTab(at fileURL: URL, asPlainText: Bool, keeps: Bool) async {
         
@@ -216,6 +292,10 @@ class TabbedDocument: NSDocument {
     
     /// Called after the tabs of the window came back.
     func didRestoreTabs() { }
+    
+    
+    /// Called after the window lost its last tab.
+    func didCloseLastTab() { }
     
     
     /// Called after the window shows the document of the selected tab, if any.
@@ -238,7 +318,9 @@ class TabbedDocument: NSDocument {
     func addTab(for document: DataDocument, replacing oldDocument: DataDocument? = nil, asPreview: Bool, recordsHistory: Bool = true) {
         
         document.hostWindowController = self.windowController
-        NSDocumentController.shared.addDocument(document)
+        if !NSDocumentController.shared.documents.contains(document) {
+            NSDocumentController.shared.addDocument(document)
+        }
         
         let replacedDocument: DataDocument?
         if let oldDocument {
@@ -307,7 +389,7 @@ class TabbedDocument: NSDocument {
         
         self.removeTab(of: document)
         self.discard(document)
-        self.documentsDidUpdate()
+        self.didRemoveTab()
         
         return true
     }
@@ -324,12 +406,34 @@ class TabbedDocument: NSDocument {
     
     /// Takes the tab of the document out of the window, without closing the document.
     ///
-    /// Call `documentsDidUpdate()` afterwards.
+    /// Call `documentsDidUpdate()` or `didRemoveTab()` afterwards.
     func removeTab(of document: DataDocument) {
         
         self.tabs.close(document)
         self.displaySelectedDocument()
         document.windowController = nil
+        document.hostWindowController = nil
+    }
+    
+    
+    /// Takes the tab of the document out of the window, and does what follows.
+    func detachTab(of document: DataDocument) {
+        
+        guard self.tabs.items.contains(document) else { return }
+        
+        self.removeTab(of: document)
+        self.didRemoveTab()
+    }
+    
+    
+    /// Updates the window after a tab left it.
+    func didRemoveTab() {
+        
+        self.documentsDidUpdate()
+        
+        if self.tabs.items.isEmpty {
+            self.didCloseLastTab()
+        }
     }
     
     
@@ -339,6 +443,7 @@ class TabbedDocument: NSDocument {
         assert(!self.tabs.items.contains(document))
         
         document.windowController = nil
+        document.hostWindowController = nil
         document.close()
     }
     
@@ -391,6 +496,25 @@ class TabbedDocument: NSDocument {
         }
         
         return await document.canClose()
+    }
+    
+    
+    /// Brings back an untitled tab from its autosaved contents.
+    private func restoreUntitledTab(contentsURL: URL) async -> DataDocument? {
+        
+        do {
+            guard
+                let document = try await (NSDocumentController.shared as? DocumentController)?.reopenTabContents(at: contentsURL),
+                document.hostWindowController == nil
+            else { return nil }
+            
+            self.addTab(for: document, asPreview: false, recordsHistory: false)
+            
+            return document
+        } catch {
+            Logger.app.error("Failed to reopen an untitled tab: \(error)")
+            return nil
+        }
     }
     
     

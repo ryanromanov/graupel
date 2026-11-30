@@ -44,11 +44,16 @@ protocol AdditionalDocumentPreparing: NSDocument {
     
     private(set) var currentSyntaxName: String?
     
+    /// Where to show documents instead of where the settings put them, while an action asks for it.
+    @ObservationIgnored var requestedPlacement: DocumentPlacement?
+    @ObservationIgnored var heldDocuments = HeldDocuments()
+    
     
     // MARK: Private Properties
     
     private var deferredDocuments: [TextDocument]?  // non-nil while replacing a transient document
     
+    private var restorationObserver: AnyCancellable?
     private var mainWindowObserver: AnyCancellable?
     private var fileDocumentObserver: AnyCancellable?
     private var syntaxObserver: Task<Void, Never>?
@@ -61,6 +66,10 @@ protocol AdditionalDocumentPreparing: NSDocument {
         super.init()
         
         self.autosavingDelay = 5.0
+        
+        // -> Posted once, while the app starts, so observe it from the beginning.
+        self.restorationObserver = NotificationCenter.default.publisher(for: NSApplication.didFinishRestoringWindowsNotification)
+            .sink { [unowned self] _ in self.didFinishRestoringWindows() }
         
         // observe the frontmost syntax change
         self.mainWindowObserver = NSApp.publisher(for: \.mainWindow)
@@ -186,7 +195,7 @@ protocol AdditionalDocumentPreparing: NSDocument {
             document.setSyntax(name: UserDefaults.standard[.syntax])
             
             // make document transient when it is an open or reopen event
-            if self.documents.count == 1, NSAppleEventManager.shared().isOpenEvent {
+            if self.fileDocuments.count == 1, NSAppleEventManager.shared().isOpenEvent {
                 document.isTransient = true
             }
         }
@@ -216,11 +225,38 @@ protocol AdditionalDocumentPreparing: NSDocument {
     }
     
     
+    override func reopenDocument(for urlOrNil: URL?, withContentsOf contentsURL: URL, display displayDocument: Bool, completionHandler: @escaping (NSDocument?, Bool, (any Error)?) -> Void) {
+        
+        // hold back what AppKit reopens by itself while the app starts
+        let url = contentsURL.standardizedFileURL
+        let isHeld = !self.heldDocuments.isAppReady && !self.heldDocuments.requested.contains(url)
+        if isHeld {
+            self.heldDocuments.held.insert(url)
+            self.heldDocuments.reopening += 1
+        }
+        
+        super.reopenDocument(for: urlOrNil, withContentsOf: contentsURL, display: displayDocument) { [weak self] document, wasOpen, error in
+            // -> AppKit asks the document for a window in this handler, while it's still held.
+            completionHandler(document, wasOpen, error)
+            
+            guard let self, isHeld else { return }
+            
+            self.heldDocuments.reopening -= 1
+            if let document = document as? TextDocument {
+                self.heldDocuments.waiting.append(document)
+            }
+            self.schedulePlacingHeldDocuments()
+        }
+    }
+    
+    
     override func addDocument(_ document: NSDocument) {
         
         // clear the first document's transient status when a second document is added
         // -> This happens when the user selects "New" when a transient document already exists.
-        self.transientDocument?.isTransient = false
+        if !(document is TabGroupDocument) {
+            self.transientDocument?.isTransient = false
+        }
         
         super.addDocument(document)
     }
@@ -285,7 +321,7 @@ protocol AdditionalDocumentPreparing: NSDocument {
         
         switch item.action {
             case #selector(newDocumentAsTab):
-                return self.currentDocument is TextDocument
+                return self.frontTabbedDocument != nil
             default:
                 break
         }
@@ -393,29 +429,41 @@ protocol AdditionalDocumentPreparing: NSDocument {
     /// Opens a new document as a new window.
     @IBAction func newDocumentAsWindow(_ sender: Any?) {
         
-        DocumentWindow.tabbingPreference = .manual
-        self.newDocument(sender)
-        DocumentWindow.tabbingPreference = nil
+        self.withPlacement(.window) {
+            self.newDocument(sender)
+        }
     }
     
     
     /// Opens a new document as a tab in the existing frontmost window.
     @IBAction func newDocumentAsTab(_ sender: Any?) {
         
-        DocumentWindow.tabbingPreference = .always
-        self.newDocument(sender)
-        DocumentWindow.tabbingPreference = nil
+        self.withPlacement(.tab) {
+            self.newDocument(sender)
+        }
     }
     
     
     // MARK: Private Methods
     
+    /// The open documents but those of windows that only hold tabs.
+    private var fileDocuments: [NSDocument] {
+        
+        self.documents.filter { !($0 is TabGroupDocument) }
+    }
+    
+    
     /// Transient document to be replaced or `nil`.
+    ///
+    /// It's the only file open, in at most one window without a folder.
     private var transientDocument: TextDocument? {
         
+        let fileDocuments = self.fileDocuments
+        
         guard
-            self.documents.count == 1,
-            let document = self.documents.first as? TextDocument,
+            fileDocuments.count == 1,
+            self.documents.count - fileDocuments.count <= 1,
+            let document = fileDocuments.first as? TextDocument,
             document.isTransient,
             document.textStorage.length == 0
         else { return nil }
@@ -424,21 +472,22 @@ protocol AdditionalDocumentPreparing: NSDocument {
     }
     
     
-    /// Replaces window controllers in documents.
+    /// Gives the tab of the transient document to another document.
     ///
     /// - Parameters:
     ///   - transientDocument: The transient document to be replaced.
     ///   - document: The new document to replace.
     private func replaceTransientDocument(_ transientDocument: TextDocument, with document: TextDocument) {
         
-        for controller in transientDocument.windowControllers {
-            document.addWindowController(controller)
-            transientDocument.removeWindowController(controller)
+        // -> A transient document that isn't shown yet has no tab to give.
+        guard let tabbedDocument = transientDocument.hostWindowController?.tabbedDocument else {
+            return transientDocument.close()
         }
-        transientDocument.close()
+        
+        tabbedDocument.addTab(for: document, replacing: transientDocument, asPreview: false)
         
         // move focus on editor
-        document.windowControllers.first?.window?.makeFirstResponderDiscardingMarkedText(document.textView)
+        document.windowController?.window?.makeFirstResponderDiscardingMarkedText(document.textView)
     }
     
     

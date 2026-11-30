@@ -5,6 +5,10 @@
 
 ### Improvements
 
+- Open files in tabs in every window. A file or a new document opens as a tab in the front window, including a folder
+  window, however you open it; choose New Window (⇧⌘N), or set Window settings > Open files in to New windows, for
+  separate windows. Windows use Graupel’s own tabs instead of the macOS tabs, so Show Tab Bar has been removed, and
+  the Open documents in tabs setting has been replaced. If you had set it to Never, files still open in new windows.
 - Open the files of a folder window in tabs. Clicking a file uses a temporary tab until you double-click or edit
   it. In a folder window, Close (⌘W) now closes the tab, and Close Window (⇧⌘W) closes the window. The tabs have
   a row of their own or share the top bar (View > Tab Rows), and scroll or shrink when they don’t fit.

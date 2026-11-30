@@ -3,7 +3,7 @@
 
 <head>
 	<meta charset="UTF-8">
-	<meta name="keywords" content="new document, open, create, plain text, drag and drop, iCloud Drive, invisible, file, hidden, symlink, symbolic link, alias, readonly, read-only, prevent editing, allow editing, lock, unlock">
+	<meta name="keywords" content="new document, tabs, new window, close tab, open, create, plain text, drag and drop, iCloud Drive, invisible, file, hidden, symlink, symbolic link, alias, readonly, read-only, prevent editing, allow editing, lock, unlock">
 	<link rel="stylesheet" href="../../Shared/sty/standard.css">
 	<script defer src="../../Shared/js/toc.js"></script>
 
@@ -21,7 +21,9 @@
 <section>
 <h2>Create a document</h2>
 
-<p>Choose <strong>File &gt; New</strong>. When Graupel opens with no other documents, it also creates a new document; to change that, use <strong>When nothing else is open</strong> in <a href="settings_general.html">General settings</a>.</p>
+<p>Choose <strong>File &gt; New</strong>. It opens in a <a href="#howto_tabs">tab</a> of the front window. To give it a window of its own, choose <strong>File &gt; New Window</strong> (<kbd>Shift</kbd>-<kbd>Command</kbd>-<kbd>N</kbd>).</p>
+
+<p>When Graupel opens with no other documents, it also creates a new document; to change that, use <strong>When nothing else is open</strong> in <a href="settings_general.html">General settings</a>.</p>
 </section>
 
 
@@ -37,6 +39,22 @@
 <p>Graupel edits only plain text. It will open other files, such as PDFs, images, or Word documents, but shows their raw contents, which are mostly unreadable. Open those in the app made for them.</p>
 
 <p>To open a folder and switch between its files in one window, see <a href="howto_open_folder.html">Open folders</a>.</p>
+</section>
+
+
+<section id="howto_tabs">
+<h2>Use tabs</h2>
+
+<p>Documents you create or open appear as tabs in the front window, even when that window shows a folder. To open each one in a new window instead, change <strong>Open files in</strong> in <a href="settings_window.html">Window settings</a>. <strong>File &gt; New Tab</strong> (<kbd>Command</kbd>-<kbd>T</kbd>) always adds a tab.</p>
+
+<ul>
+	<li><p>Opening a document that’s already open selects its tab.</p></li>
+	<li><p>To close a tab, click its <strong>×</strong>, or choose <strong>File &gt; Close Tab</strong> (<kbd>Command</kbd>-<kbd>W</kbd>). A dot in place of the × means the document has unsaved changes. To close the window with all its tabs, choose <strong>File &gt; Close Window</strong> (<kbd>Shift</kbd>-<kbd>Command</kbd>-<kbd>W</kbd>). Closing the last tab closes the window, unless it shows a folder.</p></li>
+	<li><p>To move to the next or previous tab, press <kbd>Shift</kbd>-<kbd>Command</kbd>-<kbd>]</kbd> or <kbd>Shift</kbd>-<kbd>Command</kbd>-<kbd>[</kbd>, or <kbd>Control</kbd>-<kbd>Tab</kbd> or <kbd>Control</kbd>-<kbd>Shift</kbd>-<kbd>Tab</kbd>. <kbd>Command</kbd>-<kbd>1</kbd> to <kbd>Command</kbd>-<kbd>8</kbd> select a tab by its position, and <kbd>Command</kbd>-<kbd>9</kbd> selects the last one.</p></li>
+	<li><p>Drag a tab to move it. Control-click a tab to close it or the other tabs, to open its document in a new window, or to show its file in the Finder.</p></li>
+	<li><p>The tabs have a row of their own. To put them in the top bar with the buttons, choose <strong>View &gt; Tab Rows &gt; One Row</strong>.</p></li>
+	<li><p>When the tabs don’t all fit, scroll along them, or click the arrow at their end to list them. To make them narrower instead, change <strong>When tabs don’t fit</strong> in <a href="settings_appearance.html">Appearance settings</a>.</p></li>
+</ul>
 </section>
 
 

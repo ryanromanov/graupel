@@ -339,10 +339,11 @@ final class FileBrowserViewController: NSViewController, NSMenuItemValidation {
         guard let currentDocument = self.document.currentDocument else {
             return self.outlineView.deselectAll(nil)
         }
+        // -> A tab can hold an untitled file or a file from outside the folder.
         guard
             let fileURL = currentDocument.fileURL,
             let node = self.document.fileNode?.node(at: fileURL)
-        else { return }
+        else { return self.outlineView.deselectAll(nil) }
         
         // leave an alias that shows the current document selected
         if self.outlineView.numberOfSelectedRows == 1,

@@ -217,12 +217,8 @@ final class DirectoryDocument: TabbedDocument {
         
         // open in another window
         if openedDocument == nil, let document = NSDocumentController.shared.document(for: fileURL) as? TextDocument {
-            return await withCheckedContinuation { continuation in
-                self.presentErrorAsSheet(DirectoryDocumentError.alreadyOpen(fileURL)) { _ in
-                    document.showWindows()
-                    continuation.resume(returning: false)
-                }
-            }
+            document.showWindows()
+            return false
         }
         
         let contentType = (try? fileURL.resourceValues(forKeys: [.contentTypeKey]).contentType) ?? .data
@@ -490,10 +486,8 @@ final class DirectoryDocument: TabbedDocument {
     func openInNewWindow(fileURL: URL) {
         
         guard let node = self.fileNode?.node(at: fileURL) else {
-            NSDocumentController.shared.openDocument(withContentsOf: fileURL, display: true) { [weak self] _, _, error in
-                if let error {
-                    self?.presentError(error)
-                }
+            if let document = self.tabs.items.first(where: { $0.fileURL == fileURL }) as? TextDocument {
+                (NSDocumentController.shared as? DocumentController)?.moveToNewWindow(document)
             }
             return
         }
@@ -523,27 +517,20 @@ final class DirectoryDocument: TabbedDocument {
         }
         
         if let document = self.tabs.items.first(where: { $0.fileURL == fileURL }) {
-            // detach the document from the receiver
-            self.removeTab(of: document)
-            self.documentsDidUpdate()
-            
             if let document = document as? TextDocument {
-                // create a new window for the document
-                document.hostWindowController = nil
-                document.makeWindowControllers()
-                document.showWindows()
+                (NSDocumentController.shared as? DocumentController)?.moveToNewWindow(document)
                 return
             }
             
             // reopen the file as a normal document
-            // -> A PreviewDocument cannot create its own window.
-            document.close()
+            // -> A PreviewDocument cannot be a tab outside a folder.
+            self.removeTab(of: document)
+            self.discard(document)
+            self.didRemoveTab()
         }
         
-        NSDocumentController.shared.openDocument(withContentsOf: fileURL, display: true) { [weak self] _, _, error in
-            if let error {
-                self?.presentError(error)
-            }
+        Self.openInOwnWindow(fileURL: fileURL) { [weak self] error in
+            self?.presentError(error)
         }
     }
     
@@ -574,12 +561,6 @@ final class DirectoryDocument: TabbedDocument {
         let contentType = (try? fileURL.resourceValues(forKeys: [.contentTypeKey]).contentType) ?? .data
         
         return !Self.shouldOpen(url: fileURL, ofType: contentType)
-    }
-    
-    
-    override func canRestoreTab(at fileURL: URL) -> Bool {
-        
-        self.fileURL?.isAncestor(of: fileURL) == true
     }
     
     
@@ -614,6 +595,26 @@ final class DirectoryDocument: TabbedDocument {
     
     
     // MARK: Private Methods
+    
+    /// Opens a file in a window of its own, unless it's already open elsewhere.
+    private static func openInOwnWindow(fileURL: URL, errorHandler: @escaping @MainActor (any Error) -> Void) {
+        
+        Task {
+            do {
+                let (document, _) = try await NSDocumentController.shared.openDocument(withContentsOf: fileURL, display: false)
+                
+                if let document = document as? TextDocument, document.hostWindowController == nil {
+                    (NSDocumentController.shared as? DocumentController)?.moveToNewWindow(document)
+                } else {
+                    document.makeWindowControllers()
+                    document.showWindows()
+                }
+            } catch {
+                errorHandler(error)
+            }
+        }
+    }
+    
     
     /// Returns whether the receiver should open a file at the given URL as a text-plain file.
     ///
@@ -722,33 +723,6 @@ final class DirectoryDocument: TabbedDocument {
         
         if let error = coordinationError ?? movingError {
             throw error
-        }
-    }
-}
-
-
-private enum DirectoryDocumentError: LocalizedError {
-    
-    case alreadyOpen(URL)
-    
-    
-    var errorDescription: String? {
-        
-        switch self {
-            case .alreadyOpen(let fileURL):
-                String(localized: "DirectoryDocumentError.alreadyOpen.description",
-                       defaultValue: "The file “\(fileURL.lastPathComponent)” is already open in another window.")
-        }
-    }
-    
-    
-    var recoverySuggestion: String? {
-        
-        switch self {
-            case .alreadyOpen:
-                String(localized: "DirectoryDocumentError.alreadyOpen.recoverySuggestion",
-                       defaultValue: "To open it in this window, close the existing window first.",
-                       comment: "“it” is the file in description.")
         }
     }
 }

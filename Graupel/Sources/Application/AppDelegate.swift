@@ -147,6 +147,18 @@ extension Logger {
         
         _ = DocumentController.shared
         
+        // the app has its own tabs
+        NSWindow.allowsAutomaticWindowTabbing = false
+        
+        // keep opening windows for those who turned the macOS tabs off
+        // -> Look only at what the user saved, since the new setting has a registered default.
+        let savedSettings = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier!) ?? [:]
+        if savedSettings[DefaultKeys.opensFilesInNewWindows.rawValue] == nil,
+           savedSettings["windowTabbing"] as? Int == NSWindow.UserTabbingPreference.manual.rawValue
+        {
+            UserDefaults.standard[.opensFilesInNewWindows] = true
+        }
+        
         self.prepareMainMenu()
         
         _ = SoftwareUpdater.shared
@@ -156,6 +168,8 @@ extension Logger {
     func applicationDidFinishLaunching(_ notification: Notification) {
         
         KeyBindingManager.shared.applyShortcutsToMainMenu()
+        
+        (DocumentController.shared as? DocumentController)?.didFinishLaunching()
         
         NSApp.servicesProvider = ServicesProvider()
         NSApp.registerServicesMenuSendTypes([.fileURL], returnTypes: [])
@@ -208,15 +222,40 @@ extension Logger {
     }
     
     
+    func application(_ sender: NSApplication, delegateHandlesKey key: String) -> Bool {
+        
+        // answer scripts that ask for the documents
+        key == "orderedDocuments"
+    }
+    
+    
+    /// The documents scripts see: the files and folders, without the windows that only hold tabs.
+    @objc var orderedDocuments: [NSDocument] {
+        
+        NSApp.orderedDocuments.flatMap { document -> [NSDocument] in
+            guard let tabGroup = document as? TabGroupDocument else { return [document] }
+            
+            // the selected tab comes first
+            let selected = tabGroup.currentDocument.map { [$0] } ?? []
+            
+            return selected + tabGroup.tabs.items.filter { $0 != tabGroup.currentDocument }
+        }
+        // -> AppKit also lists the documents of the tabs by themselves.
+        .reduce(into: []) { documents, document in
+            if !documents.contains(document) {
+                documents.append(document)
+            }
+        }
+    }
+    
+    
     func application(_ sender: NSApplication, openFiles filenames: [String]) {
         
         assert(Thread.isMainThread)
         
         let urls = filenames.map { URL(filePath: $0) }
-        let isAutomaticTabbing = (DocumentWindow.userTabbingPreference == .inFullScreen) && (urls.count > 1)
         
         Task {
-            var remainingURLs = urls[...]
             var reply: NSApplication.DelegateReply = .failure
             
             @MainActor func handleOpeningError(_ error: any Error) {
@@ -229,25 +268,8 @@ extension Logger {
                 }
             }
             
-            if isAutomaticTabbing {
-                // open the first new window before forcing the rest into tabs
-                while let url = remainingURLs.popFirst() {
-                    do {
-                        let (_, documentWasAlreadyOpen) = try await NSDocumentController.shared.openDocument(withContentsOf: url, display: true)
-                        reply = .success
-                        
-                        if !documentWasAlreadyOpen {
-                            DocumentWindow.tabbingPreference = .always
-                            break
-                        }
-                    } catch {
-                        handleOpeningError(error)
-                    }
-                }
-            }
-            
             await withThrowingTaskGroup { group in
-                for url in remainingURLs {
+                for url in urls {
                     group.addTask { try await NSDocumentController.shared.openDocument(withContentsOf: url, display: true) }
                 }
                 
@@ -259,10 +281,6 @@ extension Logger {
                             handleOpeningError(error)
                     }
                 }
-            }
-            
-            if isAutomaticTabbing {
-                DocumentWindow.tabbingPreference = nil
             }
             
             NSApp.reply(toOpenOrPrint: reply)

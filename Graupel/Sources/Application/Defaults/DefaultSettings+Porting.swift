@@ -53,7 +53,7 @@ extension DefaultSettings {
         .tabOverflow,
         
         // Window
-        .windowTabbing,
+        .opensFilesInNewWindows,
         .windowWidth,
         .windowHeight,
         .showLineNumbers,

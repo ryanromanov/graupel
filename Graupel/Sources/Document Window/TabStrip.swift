@@ -33,6 +33,16 @@ final class TabStrip: NSView, ChromeColoring {
         var isSelected: Bool
         var isPreview: Bool
         var isEdited: Bool
+        var canOpenInNewWindow = true
+        var revealing: Reveal = .fileBrowser(isEnabled: true)
+    }
+    
+    
+    /// Where the tab menu shows the file.
+    enum Reveal: Equatable {
+        
+        case fileBrowser(isEnabled: Bool)
+        case finder(isEnabled: Bool)
     }
 
 
@@ -498,8 +508,14 @@ private final class TabCell: NSView {
             add(String(localized: "Keep Tab Open", table: "Document", comment: "menu item; the preview tab stays"), #selector(keep))
         }
         menu.addItem(.separator())
-        add(String(localized: "Open in New Window", table: "Document", comment: "menu item"), #selector(openInNewWindow))
-        add(String(localized: "Show in File Browser", table: "Document", comment: "menu item"), #selector(reveal))
+        add(String(localized: "Open in New Window", table: "Document", comment: "menu item"), #selector(openInNewWindow),
+            isEnabled: self.item.canOpenInNewWindow)
+        switch self.item.revealing {
+            case .fileBrowser(let isEnabled):
+                add(String(localized: "Show in File Browser", table: "Document", comment: "menu item"), #selector(reveal), isEnabled: isEnabled)
+            case .finder(let isEnabled):
+                add(String(localized: "Show in Finder", table: "Document", comment: "menu item"), #selector(reveal), isEnabled: isEnabled)
+        }
 
         return menu
     }
