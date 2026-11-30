@@ -540,17 +540,25 @@ final class WindowContentViewController: NSSplitViewController {
         let items = zip(tabs.items, names).map { document, name in
             let isAmbiguous = names.count(where: { $0 == name }) > 1
             let path = document.fileURL?.path(percentEncoded: false)
+            // a file from outside the folder says where it's from
+            let isOutside = rootPath.map { rootPath in path?.hasPrefix(rootPath) == false } ?? false
+            let revealing: TabStrip.Reveal = (rootPath == nil)
+                ? .finder(isEnabled: path != nil)
+                : .fileBrowser(isEnabled: path != nil && !isOutside)
             
             return TabStrip.Item(id: ObjectIdentifier(document),
                                  title: name,
-                                 detail: isAmbiguous ? document.fileURL?.deletingLastPathComponent().lastPathComponent : nil,
+                                 detail: isAmbiguous || isOutside ? document.fileURL?.deletingLastPathComponent().lastPathComponent : nil,
                                  toolTip: path.map { path in
                                      guard let rootPath, path.hasPrefix(rootPath) else { return path }
                                      return String(path.dropFirst(rootPath.count).trimmingPrefix("/"))
                                  },
                                  isSelected: document == tabs.selection,
                                  isPreview: document == tabs.preview,
-                                 isEdited: document.isDocumentEdited)
+                                 isEdited: document.isDocumentEdited,
+                                 // -> A file alone in its window has nowhere else to go.
+                                 canOpenInNewWindow: rootPath != nil || (tabs.items.count > 1 && document is TextDocument),
+                                 revealing: revealing)
         }
         
         self.tabStrip.overflow = UserDefaults.standard[.tabOverflow]
@@ -596,12 +604,16 @@ final class WindowContentViewController: NSSplitViewController {
             case .closeOthers:
                 Task { await tabbedDocument.closeTabs(except: document) }
             case .openInNewWindow:
-                if let fileURL = document.fileURL {
+                if let document = document as? TextDocument {
+                    (NSDocumentController.shared as? DocumentController)?.moveToNewWindow(document)
+                } else if let fileURL = document.fileURL {
                     self.directoryDocument?.openInNewWindow(fileURL: fileURL)
                 }
             case .reveal:
-                if let fileURL = document.fileURL {
-                    self.directoryDocument?.revealInFileBrowser(fileURL: fileURL)
+                if let directoryDocument, let fileURL = document.fileURL {
+                    directoryDocument.revealInFileBrowser(fileURL: fileURL)
+                } else {
+                    document.showInFinder(nil)
                 }
             case .move(let index):
                 tabbedDocument.moveTab(of: document, to: index)

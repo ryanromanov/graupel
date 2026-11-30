@@ -32,7 +32,7 @@ struct WindowSettingsView: View {
     
     @Environment(\.layoutDirection) private var layoutDirection
     
-    @AppStorage(.windowTabbing) private var windowTabbing
+    @AppStorage(.opensFilesInNewWindows) private var opensFilesInNewWindows
     @AppStorage(.windowWidth) private var windowWidth
     @AppStorage(.windowHeight) private var windowHeight
     
@@ -66,26 +66,19 @@ struct WindowSettingsView: View {
         
         Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 8) {
             GridRow(alignment: .lastTextBaseline) {
-                Text("Open documents in tabs:", tableName: "WindowSettings",
-                     comment: "Omit “documents” if the text becomes too long.")
-                    .accessibilityLabeledPair(role: .label, id: "windowTabbing", in: self.accessibility)
+                Text("Open files in:", tableName: "WindowSettings")
+                    .accessibilityLabeledPair(role: .label, id: "opensFilesInNewWindows", in: self.accessibility)
                 
-                Picker(selection: $windowTabbing) {
-                    Text(
-                        AttributedString(localized: "Respect System Setting", table: "WindowSettings", comment: "verb; menu item") +
-                        AttributedString(" (\(String(localized: NSWindow.userTabbingPreference.label)))",
-                                         attributes: .init().foregroundColor(.secondary))
-                    ).tag(-1)
-                    
-                    Divider()
-                    
-                    ForEach([NSWindow.UserTabbingPreference.manual, .inFullScreen, .always], id: \.self) {
-                        Text($0.label).tag($0.rawValue)
-                    }
+                Picker(selection: $opensFilesInNewWindows) {
+                    Text("Tabs", tableName: "WindowSettings", comment: "menu item; where files open")
+                        .tag(false)
+                    Text("New windows", tableName: "WindowSettings", comment: "menu item; where files open")
+                        .tag(true)
                 } label: {
                     EmptyView()
                 }
-                .accessibilityLabeledPair(role: .content, id: "windowTabbing", in: self.accessibility)
+                .fixedSize()
+                .accessibilityLabeledPair(role: .content, id: "opensFilesInNewWindows", in: self.accessibility)
             }
             
             GridRow {
@@ -253,30 +246,6 @@ struct WindowSettingsView: View {
             }.padding(.top, -8)
         }
         .frame(minWidth: SettingsPane.width)
-    }
-}
-
-
-private extension NSWindow.UserTabbingPreference {
-    
-    var label: LocalizedStringResource {
-        
-        switch self {
-            case .manual:
-                .init("Never",
-                      table: "WindowSettings",
-                      comment: "window tabbing option")
-            case .always:
-                .init("Always",
-                      table: "WindowSettings",
-                      comment: "window tabbing option")
-            case .inFullScreen:
-                .init("Automatically",
-                      table: "WindowSettings",
-                      comment: "window tabbing option")
-            @unknown default:
-                fatalError()
-        }
     }
 }
 

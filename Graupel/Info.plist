@@ -87,6 +87,18 @@
 			<string>$(PRODUCT_MODULE_NAME).DirectoryDocument</string>
 		</dict>
 		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Tab Group</string>
+			<key>CFBundleTypeRole</key>
+			<string>None</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>$(PRODUCT_BUNDLE_IDENTIFIER).tab-group</string>
+			</array>
+			<key>NSDocumentClass</key>
+			<string>$(PRODUCT_MODULE_NAME).TabGroupDocument</string>
+		</dict>
+		<dict>
 			<key>CFBundleTypeIconSystemGenerated</key>
 			<true/>
 			<key>CFBundleTypeName</key>
@@ -158,6 +170,16 @@
 	<string>$(GRAUPEL_UPDATE_PUBLIC_KEY)</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Graupel Tab Group</string>
+			<key>UTTypeIdentifier</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).tab-group</string>
+		</dict>
 		<dict>
 			<key>UTTypeConformsTo</key>
 			<array>

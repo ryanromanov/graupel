@@ -54,7 +54,7 @@ extension DefaultKeys {
     static let tabOverflow = RawRepresentableDefaultKey<TabOverflow>("tabOverflow")
     
     // Window
-    static let windowTabbing = DefaultKey<Int>("windowTabbing")
+    static let opensFilesInNewWindows = DefaultKey<Bool>("opensFilesInNewWindows")
     static let windowWidth = DefaultKey<Double?>("windowWidth")
     static let windowHeight = DefaultKey<Double?>("windowHeight")
     static let showLineNumbers = DefaultKey<Bool>("showLineNumbers")
