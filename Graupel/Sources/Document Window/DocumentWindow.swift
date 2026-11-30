@@ -256,7 +256,7 @@ final class DocumentWindow: NSWindow {
     /// The document whose tabs the window shows, if it has tabs.
     private var tabbedDocument: TabbedDocument? {
         
-        (self.windowController as? DocumentWindowController)?.directoryDocument
+        (self.windowController as? DocumentWindowController)?.tabbedDocument
     }
     
     

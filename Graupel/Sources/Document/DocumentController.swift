@@ -302,7 +302,7 @@ protocol AdditionalDocumentPreparing: NSDocument {
         switch self.currentDocument {
             case let document as TextDocument:
                 document
-            case let document as DirectoryDocument:
+            case let document as TabbedDocument:
                 document.currentDocument as? TextDocument
             default:
                 nil
@@ -342,8 +342,7 @@ protocol AdditionalDocumentPreparing: NSDocument {
         }
         
         if title != nil {
-            document.windowControllers
-                .forEach { $0.synchronizeWindowTitleWithDocumentName() }
+            document.windowController?.synchronizeWindowTitleWithDocumentName()
         }
         
         return document

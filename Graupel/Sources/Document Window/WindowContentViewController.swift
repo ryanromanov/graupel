@@ -41,7 +41,7 @@ final class WindowContentViewController: NSSplitViewController {
     
     // MARK: Private Properties
     
-    private let directoryDocument: DirectoryDocument?
+    private let tabbedDocument: TabbedDocument?
     
     private var sidebarStateCache: Bool?
     private let statusBarModel: StatusBar.Model
@@ -70,12 +70,12 @@ final class WindowContentViewController: NSSplitViewController {
     
     // MARK: Split View Controller Methods
     
-    init(document: DataDocument?, directoryDocument: DirectoryDocument?) {
+    init(document: DataDocument?, tabbedDocument: TabbedDocument?) {
         
-        assert(document != nil || directoryDocument != nil)
+        assert(document != nil || tabbedDocument != nil)
         
         self.document = document
-        self.directoryDocument = directoryDocument
+        self.tabbedDocument = tabbedDocument
         self.statusBarModel = .init(document: document)
         
         super.init(nibName: nil, bundle: nil)
@@ -394,8 +394,8 @@ final class WindowContentViewController: NSSplitViewController {
                                 inspector: inspector,
                                 title: window?.title ?? "",
                                 subtitle: window?.subtitle ?? "",
-                                // the tabs of a folder window mark their own changes
-                                isEdited: self.directoryDocument == nil && (window?.isDocumentEdited ?? false)))
+                                // tabs mark their own changes
+                                isEdited: self.tabbedDocument == nil && (window?.isDocumentEdited ?? false)))
     }
     
     
@@ -695,10 +695,10 @@ final class WindowContentViewController: NSSplitViewController {
     }
     
     
-    /// The document whose tabs the window shows, if it has tabs.
-    private var tabbedDocument: TabbedDocument? {
+    /// The folder the window shows, if it’s a folder window.
+    private var directoryDocument: DirectoryDocument? {
         
-        self.directoryDocument
+        self.tabbedDocument as? DirectoryDocument
     }
     
     

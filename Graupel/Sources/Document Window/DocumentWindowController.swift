@@ -55,13 +55,17 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
     }
     
     
+    /// The document that owns the window and its tabs, if the window has tabs.
+    private(set) weak var tabbedDocument: TabbedDocument?
+    
     /// The folder the window shows, if it’s a folder window.
-    private(set) weak var directoryDocument: DirectoryDocument?
+    var directoryDocument: DirectoryDocument?  { self.tabbedDocument as? DirectoryDocument }
     
     
     // MARK: Private Properties
     
-    private let isDirectoryDocument: Bool
+    private let hasTabs: Bool
+    private let isFolderWindow: Bool
     
     private let windowAutosaveName: NSWindow.FrameAutosaveName
     private var needsManualOnAppear = false
@@ -78,27 +82,28 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
     
     // MARK: Lifecycle
     
-    required init(document: DataDocument? = nil, directoryDocument: DirectoryDocument? = nil) {
+    required init(document: DataDocument? = nil, tabbedDocument: TabbedDocument? = nil) {
         
-        assert(document != nil || directoryDocument != nil)
+        assert(document != nil || tabbedDocument != nil)
         
         self.fileDocument = document
-        self.directoryDocument = directoryDocument
-        self.isDirectoryDocument = (directoryDocument != nil)
+        self.tabbedDocument = tabbedDocument
+        self.hasTabs = (tabbedDocument != nil)
+        self.isFolderWindow = (tabbedDocument is DirectoryDocument)
         
         // store own autosave name
         // -> `NSWindowController.windowFrameAutosaveName` doesn't work
         //    if multiple window instances have the same name (2024-10, macOS 15).
-        self.windowAutosaveName = self.isDirectoryDocument ? "DirectoryDocument" : "Document"
+        self.windowAutosaveName = self.isFolderWindow ? "DirectoryDocument" : "Document"
         
-        let viewController = WindowContentViewController(document: document, directoryDocument: directoryDocument)
+        let viewController = WindowContentViewController(document: document, tabbedDocument: tabbedDocument)
         let window = DocumentWindow(contentViewController: viewController)
         window.styleMask.update(with: .fullSizeContentView)
         window.animationBehavior = .documentWindow
         window.setFrameAutosaveName(self.windowAutosaveName)
         window.setFrameUsingName(self.windowAutosaveName)
         
-        if self.isDirectoryDocument {
+        if self.hasTabs {
             window.tabbingMode = .disallowed
         }
         
@@ -202,7 +207,7 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
         
         super.synchronizeWindowTitleWithDocumentName()
         
-        if self.isDirectoryDocument {
+        if self.isFolderWindow {
             // display current document title as window subtitle
             self.window?.subtitle = self.fileDocument?.fileURL?.lastPathComponent
                 ?? self.fileDocument?.displayName
@@ -353,7 +358,7 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
         }
         
         self.fileDocumentNameObserver = nil
-        if self.isDirectoryDocument {
+        if self.hasTabs {
             self.fileDocumentNameObserver = document?.publisher(for: \.fileURL, options: .initial)
                 .sink { [weak self] _ in self?.synchronizeWindowTitleWithDocumentName() }
         }

@@ -38,9 +38,9 @@ extension NSDocumentController {
             guard
                 let (document, _) = try? await self.openDocument(withContentsOf: fileURL, display: true),
                 let document = document as? TextDocument,
-                let textView = document.windowControllers
-                    .compactMap({ ($0.window?.contentViewController as? WindowContentViewController)?.documentViewController })
-                    .first(where: { $0.document == document })?.focusedTextView
+                let viewController = (document.windowController?.contentViewController as? WindowContentViewController)?.documentViewController,
+                viewController.document == document,
+                let textView = viewController.focusedTextView
             else { return }
             
             textView.window?.makeKeyAndOrderFront(nil)
