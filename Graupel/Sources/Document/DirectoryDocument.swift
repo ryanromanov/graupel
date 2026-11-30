@@ -62,7 +62,7 @@ final class DirectoryDocument: TabbedDocument {
     
     override func makeDocumentWindowController() -> DocumentWindowController {
         
-        DocumentWindowController(directoryDocument: self)
+        DocumentWindowController(tabbedDocument: self)
     }
     
     
