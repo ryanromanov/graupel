@@ -33,6 +33,15 @@ extension View {
         
         self.modifier(ChromeSurface(color: color, system: AnyShapeStyle(system)))
     }
+    
+    
+    /// Gives a view the chrome of the window it’s in.
+    ///
+    /// - Parameter chrome: Set to the chrome once the view is in a window.
+    func readingChrome(_ chrome: Binding<WindowChrome?>) -> some View {
+        
+        self.background(ChromeReader(chrome: chrome))
+    }
 }
 
 

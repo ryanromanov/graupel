@@ -165,6 +165,7 @@ struct OutlineInspectorView: View, HostedPaneView {
     @AppStorage(.outlineViewFontSize) private var fontSize: Double
     
     @State private var expandedNodeIDs: Set<OutlineItem.ID> = []
+    @State private var chrome: WindowChrome?
     
     
     // MARK: View Methods
@@ -179,7 +180,7 @@ struct OutlineInspectorView: View, HostedPaneView {
                     .accessibilityRemoveTraits(.isHeader)
                 
                 Spacer()
-                Menu(.init("Options", table: "Document"), systemImage: "ellipsis.circle") {
+                Menu(.init("Options", table: "Document"), systemImage: "ellipsis") {
                     Toggle(.init("Wrap Lines", table: "MainMenu", comment: "verb; menu item"), isOn: $wrapsLines)
                     
                     Section(.init("Text Size", table: "MainMenu", comment: "noun; menu item")) {
@@ -192,18 +193,21 @@ struct OutlineInspectorView: View, HostedPaneView {
                 .buttonStyle(.borderless)
                 .menuIndicator(.hidden)
                 .labelStyle(.iconOnly)
+                .foregroundStyle(.secondary)
             }
+            .padding(.horizontal, 12)
             
             List(selection: $model.selection) {
-                OutlineTreeView(nodes: self.model.outlineNodes, expandedNodeIDs: $expandedNodeIDs)
+                OutlineTreeView(nodes: self.model.outlineNodes, expandedNodeIDs: $expandedNodeIDs,
+                                selection: self.model.selection, style: self.chrome?.style)
                     .lineLimit(self.wrapsLines ? nil : 1)
                     .font(.system(size: self.fontSize))
                     .listRowSeparator(.hidden)
             }
+            .flatListSelection(style: self.chrome?.style)
             // show the window’s color behind the list
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, self.fontSize)
-            .clipShape(.rect(cornerRadius: 8, style: .continuous))
             .onChange(of: self.model.outlineAllIDs, initial: true) { oldValue, newValue in
                 if self.model.filterString.isEmpty {
                     let newIDs = Set(newValue)
@@ -234,6 +238,7 @@ struct OutlineInspectorView: View, HostedPaneView {
                 .autosaveName("OutlineSearch")
                 .accessibilityAddTraits(.isSearchField)
                 .controlSize(.regular)
+                .padding(.horizontal, 12)
         }
         .onChange(of: self.document, initial: true) { _, newValue in
             self.model.document = newValue as? TextDocument
@@ -244,7 +249,9 @@ struct OutlineInspectorView: View, HostedPaneView {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(.init("InspectorPane.outline.label", defaultValue: "Outline", table: "Document"))
         .controlSize(.small)
-        .padding(EdgeInsets(top: 16, leading: 12, bottom: 12, trailing: 12))
+        .padding(.top, 16)
+        .padding(.bottom, 12)
+        .readingChrome($chrome)
     }
     
     
@@ -275,6 +282,8 @@ struct OutlineInspectorView: View, HostedPaneView {
 private struct OutlineRowView: View {
     
     var item: FilteredItem<OutlineItem>
+    var isSelected: Bool
+    var style: ChromeStyle?
     
     
     var body: some View {
@@ -299,7 +308,7 @@ private struct OutlineRowView: View {
                     .italic(self.item.value.style.contains(.italic))
                 } icon: {
                     if let kind = self.item.value.kind {
-                        kind.icon()
+                        kind.icon(style: self.style, color: self.isSelected ? self.style.map(kind.selectedColor(in:)) : nil)
                             .imageScale(kind == .mark ? .medium : .large)
                             .accessibilityLabel(kind.label)
                             .padding(.trailing, 4)
@@ -316,6 +325,8 @@ private struct OutlineTreeView: View {
     
     var nodes: [OutlineNode]
     @Binding var expandedNodeIDs: Set<OutlineItem.ID>
+    var selection: OutlineItem.ID?
+    var style: ChromeStyle?
     
     
     var body: some View {
@@ -325,18 +336,28 @@ private struct OutlineTreeView: View {
                 Divider().selectionDisabled()
                 
             } else if node.children.isEmpty {
-                OutlineRowView(item: node.item)
+                self.row(for: node)
                     .tag(node.id)
                 
             } else {
                 DisclosureGroup(isExpanded: $expandedNodeIDs.contains(node.id)) {
-                    OutlineTreeView(nodes: node.children, expandedNodeIDs: $expandedNodeIDs)
+                    OutlineTreeView(nodes: node.children, expandedNodeIDs: $expandedNodeIDs,
+                                    selection: self.selection, style: self.style)
                 } label: {
-                    OutlineRowView(item: node.item)
+                    self.row(for: node)
                 }
                 .tag(node.id)
             }
         }
+    }
+    
+    
+    private func row(for node: OutlineNode) -> some View {
+        
+        let isSelected = (node.id == self.selection)
+        
+        return OutlineRowView(item: node.item, isSelected: isSelected, style: self.style)
+            .flatListRow(isSelected: isSelected, style: self.style)
     }
 }
 

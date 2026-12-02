@@ -33,47 +33,74 @@ extension Syntax.Outline.Kind {
     ///
     /// - Parameters:
     ///   - mode: The symbol rendering mode to apply.
+    ///   - style: The window’s colors, or `nil` to use the system colors.
+    ///   - color: A color to use instead of the kind’s own, such as on a selected row.
     /// - Returns: A view that renders the symbol.
-    func icon(mode: SymbolRenderingMode = .hierarchical) -> some View {
+    func icon(mode: SymbolRenderingMode = .hierarchical, style: ChromeStyle? = nil, color: NSColor? = nil) -> some View {
         
         self.symbol.image
             .symbolRenderingMode(mode)
             .fontWeight(.medium)
-            .foregroundStyle(Color(nsColor: self.color))
+            .foregroundStyle(Color(nsColor: color ?? self.color(in: style)))
     }
     
     
     /// Produces an AppKit `NSImage` for the kind symbol.
-    var iconImage: NSImage {
+    ///
+    /// - Parameter style: The window’s colors, or `nil` to use the system colors.
+    func iconImage(style: ChromeStyle?) -> NSImage {
         
         self.symbol.nsImage(accessibilityDescription: String(localized: self.label))!
-            .withSymbolConfiguration(.init(hierarchicalColor: self.color))!
+            .withSymbolConfiguration(.init(hierarchicalColor: self.color(in: style)))!
+    }
+    
+    
+    /// The color for the symbol on a selected row.
+    func selectedColor(in style: ChromeStyle) -> NSColor {
+        
+        // -> A symbol in one piece looks like a hole in a dark theme if it takes the text’s color.
+        switch self {
+            case .container where style.isDark, .mark where style.isDark: style.deepAccent
+            default: style.onSelection
+        }
+    }
+    
+    
+    /// The color for the symbol.
+    func color(in style: ChromeStyle?) -> NSColor {
+        
+        guard let style else {
+            return switch self {
+                case .container: .systemBlue
+                case .value: .systemGreen
+                case .function: .systemOrange
+                case .title: .systemTeal
+                case .heading: .systemIndigo
+                case .mark: .systemRed
+                case .separator: .systemGray
+            }
+        }
+        
+        return switch self {
+            case .container: style.codeColors.types
+            case .value: style.codeColors.variables
+            case .function: style.codeColors.commands
+            case .title: style.codeColors.keywords
+            case .heading: style.codeColors.keywords
+            case .mark: style.codeColors.attributes
+            case .separator: style.secondaryText
+        }
     }
 }
 
 
 private extension Syntax.Outline.Kind {
     
-    /// The color for the symbol.
-    var color: NSColor {
-        
-        switch self {
-            case .container: .systemBlue
-            case .value: .systemGreen
-            case .function: .systemOrange
-            case .title: .systemTeal
-            case .heading: .systemIndigo
-            case .mark: .systemRed
-            case .separator: .systemGray
-        }
-    }
-    
-    
     /// The base symbol used to represent the kind.
     var symbol: SymbolResource {
         
         switch self {
-            case .container: .system("shippingbox.fill")
+            case .container: .system("hexagon.fill")
             case .value: .system("dot.square.fill")
             case .function: .system("f.square.fill")
             case .title: .system("tag.square.fill")

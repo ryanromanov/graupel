@@ -100,6 +100,7 @@ private struct OutlineNavigationView: View {
     
     @Bindable var navigator: OutlineNavigator
     
+    @State private var chrome: WindowChrome?
     @State private var isLongExtraction = false
     @State private var extractionDelayTask: Task<Void, any Error>?
     
@@ -122,7 +123,8 @@ private struct OutlineNavigationView: View {
                     .labelStyle(.iconOnly)
                     
                     // Use AppKit-based picker to open programmatically (2024-05, macOS 14).
-                    OutlinePicker(items: items, selection: $navigator.selection, isPresented: $navigator.isOutlinePickerPresented) {
+                    OutlinePicker(items: items, selection: $navigator.selection, isPresented: $navigator.isOutlinePickerPresented,
+                                  style: self.chrome?.style) {
                         self.navigator.textView?.select(range: $0.range)
                     }
                     .accessibilityLabel(.init("Outline Menu", table: "Document", comment: "accessibility label"))
@@ -132,6 +134,7 @@ private struct OutlineNavigationView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .readingChrome($chrome)
         .onDisappear {
             self.extractionDelayTask?.cancel()
         }

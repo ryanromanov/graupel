@@ -171,7 +171,7 @@ struct SearchField: NSViewRepresentable {
 }
 
 
-private final class RegexSearchField: NSSearchField {
+private final class RegexSearchField: FlatSearchField {
     
     var isRegexHighlighted = true {
         
@@ -205,14 +205,6 @@ private final class RegexSearchField: NSSearchField {
         super.init(coder: coder)
         
         self.formatter = self.regexFormatter
-    }
-    
-    
-    override func draw(_ dirtyRect: NSRect) {
-        
-        // workaround to disable the Liquid Glass style on macOS 27 (2026-06, macOS 27)
-        
-        super.draw(dirtyRect)
     }
     
     

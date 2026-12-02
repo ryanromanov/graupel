@@ -34,6 +34,7 @@ struct FolderFindView: View {
     @Bindable var model: FolderFinder
     
     @State private var selection: Set<FolderFind.ResultID> = []
+    @State private var chrome: WindowChrome?
     
     
     var body: some View {
@@ -41,7 +42,7 @@ struct FolderFindView: View {
         List(selection: $selection) {
             if case .finished(let summary) = self.model.state {
                 ForEach(summary.files, id: \.resultID) { file in
-                    FolderFindFileResultView(file: file)
+                    FolderFindFileResultView(file: file, selection: self.selection, style: self.chrome?.style)
                 }
                 
                 if summary.metrics.hasUnsearchedFiles {
@@ -61,10 +62,12 @@ struct FolderFindView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .controlSize(.small)
         }
+        .flatListSelection(style: self.chrome?.style)
         .safeAreaBar(edge: .top) {
             VStack(spacing: 0) {
-                FolderFindControlView(model: self.model)
+                FolderFindControlView(model: self.model, style: self.chrome?.style)
                     .padding(.horizontal, 10)
+                    .padding(.top, 8)
                     .padding(.bottom, 10)
                 FolderFindMetricsBarView(state: self.model.state)
             }
@@ -97,6 +100,7 @@ struct FolderFindView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(SidebarPane.find.label)
+        .readingChrome($chrome)
     }
     
     
@@ -130,6 +134,7 @@ struct FolderFindView: View {
 private struct FolderFindControlView: View {
     
     var model: FolderFinder
+    var style: ChromeStyle?
     
     @Bindable private var textFinderSettings: TextFinderSettings = .shared
     @State private var fileScopeSelection = FileScopeSelection()
@@ -169,10 +174,9 @@ private struct FolderFindControlView: View {
                     }
                 }
                 .help(.init("Case Sensitive", table: "TextFind", comment: "toggle button"))
-                .toggleStyle(.button)
+                .toggleStyle(FlatToggleStyle(style: self.style))
                 .fontWeight(self.ignoresCase ? .medium : .bold)
                 .labelStyle(.iconOnly)
-                .frame(width: 16, alignment: .center)
             }
             .buttonStyle(.borderless)
             .controlSize(.small)
@@ -193,10 +197,39 @@ private struct FolderFindControlView: View {
                 self.model.findStringDidChange(to: findString)
             }
             
-            FileScopeMenu(selection: $fileScopeSelection,
+            FileScopeMenu(style: self.style,
+                          selection: $fileScopeSelection,
                           includesHiddenFiles: $includesHiddenFiles,
                           includesOtherFileTypes: $includesOtherFileTypes)
         }
+    }
+}
+
+
+/// A square button that’s filled while it’s on.
+private struct FlatToggleStyle: ToggleStyle {
+    
+    var style: ChromeStyle?
+    
+    
+    func makeBody(configuration: Configuration) -> some View {
+        
+        let fill = self.style?.selection ?? .controlAccentColor
+        let text = configuration.isOn
+            ? self.style?.onSelection ?? .alternateSelectedControlTextColor
+            : self.style?.secondaryText ?? .secondaryLabelColor
+        
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            configuration.label
+                .foregroundStyle(Color(nsColor: text))
+                .frame(width: 24, height: 20)
+                .background(configuration.isOn ? Color(nsColor: fill) : .clear)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(configuration.isOn ? [.isToggle, .isSelected] : .isToggle)
     }
 }
 
@@ -209,6 +242,8 @@ private struct FileScopeSelection {
 
 
 private struct FileScopeMenu: View {
+    
+    var style: ChromeStyle?
     
     @Binding var selection: FileScopeSelection
     @Binding var includesHiddenFiles: Bool
@@ -253,7 +288,9 @@ private struct FileScopeMenu: View {
             }
         } label: {
             Label(self.selection.name ?? String(localized: "Scope", table: "Document", comment: "noun; menu button; file scope label in the Folder Find sidebar pane"), systemImage: "text.magnifyingglass")
-                .foregroundStyle(self.selection.fileScope.isEmpty ? .secondary : Color.accentColor)
+                .foregroundStyle(self.selection.fileScope.isEmpty
+                    ? .secondary
+                    : self.style.map { Color(nsColor: $0.accent) } ?? Color.accentColor)
                 .fontWeight((self.differentiateWithoutColor && !self.selection.fileScope.isEmpty) ? .semibold : .regular)
                 .labelIconToTitleSpacing(6)
         }
@@ -417,6 +454,8 @@ private struct FolderFindOverlayView: View {
 private struct FolderFindFileResultView: View {
     
     var file: FolderFind.FileResult
+    var selection: Set<FolderFind.ResultID>
+    var style: ChromeStyle?
     
     @State private var isExpanded = true
     
@@ -425,7 +464,10 @@ private struct FolderFindFileResultView: View {
         
         DisclosureGroup(isExpanded: $isExpanded) {
             ForEach(self.file.matchRows) { row in
-                ItemView(line: row.match.line, rangeInLine: row.match.rangeInLine)
+                let isSelected = self.selection.contains(row.id)
+                ItemView(line: row.match.line, rangeInLine: row.match.rangeInLine,
+                         emphasisColor: isSelected ? self.style?.onSelection : self.style?.text)
+                    .flatListRow(isSelected: isSelected, style: self.style)
             }
             
             if self.file.isTruncated {
@@ -450,9 +492,11 @@ private struct FolderFindFileResultView: View {
                 }
             } icon: {
                 Image(systemName: "doc.text")
+                    .foregroundStyle(.secondary)
             }
             .lineLimit(1)
             .draggable(item: FolderFindDraggedFile(id: .file(self.file.id)))
+            .flatListRow(isSelected: self.selection.contains(self.file.resultID), style: self.style)
         }
         .labelIconToTitleSpacing(4)
         .listRowSeparator(.hidden)
@@ -466,6 +510,8 @@ private struct FolderFindFileResultView: View {
         
         var line: String
         var rangeInLine: NSRange
+        /// The color of the matched text.
+        var emphasisColor: NSColor?
         
         private static let truncationHeadOffset = 32
         
@@ -506,7 +552,7 @@ private struct FolderFindFileResultView: View {
             }
             
             attributedLine[range].inlinePresentationIntent = .stronglyEmphasized
-            attributedLine[range].foregroundColor = .primary
+            attributedLine[range].foregroundColor = self.emphasisColor.map { Color(nsColor: $0) } ?? .primary
             
             return attributedLine.truncatedHead(until: range.lowerBound, offset: Self.truncationHeadOffset)
         }

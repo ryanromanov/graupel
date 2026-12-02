@@ -5,6 +5,8 @@
 
 ### Improvements
 
+- Draw the outline and Folder Find flat, in the theme’s colors: simpler outline icons in the colors the theme gives
+  code, square selected rows and search boxes, and plain buttons.
 - Choose what the sidebar shows with a strip of buttons on the left edge: File Browser, Folder Find, and Outline.
   Click the selected button to close the sidebar. Outline has moved out of the inspector (⌃⌘3), and windows without
   a folder can show it too. A gear button opens Settings.
