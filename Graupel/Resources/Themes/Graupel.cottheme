@@ -1,6 +1,6 @@
 {
   "attributes" : {
-    "color" : "#a8396b"
+    "color" : "#9d3a8c"
   },
   "background" : {
     "color" : "#fbfbfd"
@@ -51,9 +51,9 @@
     "color" : "#0e7490"
   },
   "values" : {
-    "color" : "#c2410c"
+    "color" : "#b45309"
   },
   "variables" : {
-    "color" : "#4f5688"
+    "color" : "#2b2d3a"
   }
 }
