@@ -186,7 +186,7 @@ struct DefaultSettings {
             .outlineViewFontSize: NSFont.smallSystemFontSize,
             
             // settings not in the Settings window
-            .selectedInspectorPaneIndex: 0,
+            .selectedInspectorPane: 0,
             .colorCodeType: 1,
             .recentSyntaxNames: [String](),
             .showStatusBar: true,

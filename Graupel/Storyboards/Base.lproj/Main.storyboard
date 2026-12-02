@@ -636,6 +636,12 @@ CA
                                                             <action selector="showFolderFinder:" target="Ady-hI-5gd" id="Jip-1U-IHT"/>
                                                         </connections>
                                                     </menuItem>
+                                                    <menuItem title="Outline" secondaryImage="list.bullet.indent" catalog="system" keyEquivalent="3" id="Gch-XD-tRl">
+                                                        <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                                        <connections>
+                                                            <action selector="showOutlineInspector:" target="Ady-hI-5gd" id="HtH-vV-miv"/>
+                                                        </connections>
+                                                    </menuItem>
                                                     <menuItem isSeparatorItem="YES" id="S3l-cD-Qfr"/>
                                                     <menuItem title="Show Sidebar" keyEquivalent="s" id="hEz-VA-6G5">
                                                         <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
@@ -654,12 +660,6 @@ CA
                                                         <modifierMask key="keyEquivalentModifierMask"/>
                                                         <connections>
                                                             <action selector="showDocumentInspector:" target="Ady-hI-5gd" id="Asb-Bw-W0C"/>
-                                                        </connections>
-                                                    </menuItem>
-                                                    <menuItem title="Outline" secondaryImage="list.bullet.indent" catalog="system" id="Gch-XD-tRl">
-                                                        <modifierMask key="keyEquivalentModifierMask"/>
-                                                        <connections>
-                                                            <action selector="showOutlineInspector:" target="Ady-hI-5gd" id="HtH-vV-miv"/>
                                                         </connections>
                                                     </menuItem>
                                                     <menuItem title="Warnings" secondaryImage="exclamationmark.triangle" catalog="system" id="679">

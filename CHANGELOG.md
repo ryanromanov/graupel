@@ -5,6 +5,9 @@
 
 ### Improvements
 
+- Choose what the sidebar shows with a strip of buttons on the left edge: File Browser, Folder Find, and Outline.
+  Click the selected button to close the sidebar. Outline has moved out of the inspector (⌃⌘3), and windows without
+  a folder can show it too. A gear button opens Settings.
 - Open files in tabs in every window. A file or a new document opens as a tab in the front window, including a folder
   window, however you open it; choose New Window (⇧⌘N), or set Window settings > Open files in to New windows, for
   separate windows. Windows use Graupel’s own tabs instead of the macOS tabs, so Show Tab Bar has been removed, and
@@ -12,15 +15,15 @@
 - Open the files of a folder window in tabs. Clicking a file uses a temporary tab until you double-click or edit
   it. In a folder window, Close (⌘W) now closes the tab, and Close Window (⇧⌘W) closes the window. The tabs have
   a row of their own or share the top bar (View > Tab Rows), and scroll or shrink when they don’t fit.
-- Replace the toolbar and title bar with a top bar of square buttons in the window theme’s colors: the sidebar
-  button, Back and Forward, the folder and file name, Run, and the inspector button. The toolbar can no longer be
+- Replace the toolbar and title bar with a top bar of square buttons in the window theme’s colors: Back and
+  Forward, the folder and file name, Run, and the inspector button. The toolbar can no longer be
   customized or hidden; the commands for its optional buttons are in the menus.
 - Move the syntax menu to the status bar, beside the text encoding and line endings.
 - Color the whole window with a theme, and choose the window theme and the editor theme separately in
   Appearance settings, each light, dark, or matching your Mac. The Theme menu, the Appearance setting, and the status
   bar’s Tinted and Opaque setting have been removed, and themes are edited from the Create or Edit Theme button.
-- Draw the sidebar and inspector flat, in the window theme’s colors: square tabs, a solid selected file, and a
-  plain filter field.
+- Draw the sidebar and inspector flat, in the window theme’s colors: square buttons and tabs, a solid selected file,
+  and a plain filter field.
 - Replace the built-in themes with Graupel and Rain, each with a dark variant. Your own themes are kept; if you
   used a removed theme, the editor now matches the window.
 - Simplify the Graupel theme’s colors: variables use the text color, and values (`true`, `false`) share the number

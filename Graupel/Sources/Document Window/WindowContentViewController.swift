@@ -47,6 +47,9 @@ final class WindowContentViewController: NSSplitViewController {
     private let statusBarModel: StatusBar.Model
     
     private var sidebarViewItem: NSSplitViewItem?
+    /// The buttons that choose what the sidebar shows, if the window has one.
+    private var iconRail: IconRail?
+    private var splitViewLeadingConstraint: NSLayoutConstraint?
     @ViewLoading private var contentViewItem: NSSplitViewItem
     @ViewLoading private var inspectorViewItem: NSSplitViewItem
     
@@ -110,10 +113,11 @@ final class WindowContentViewController: NSSplitViewController {
         
         super.viewDidLoad()
         
-        if let directoryDocument {
-            let viewController = SidebarViewController(document: directoryDocument)
+        // -> A window without tabs, such as of the version browser, has no sidebar.
+        if self.tabbedDocument != nil {
+            let viewController = SidebarViewController(directoryDocument: self.directoryDocument, fileDocument: self.document)
+            viewController.paneDidChange = { [weak self] in self?.updateIconRail() }
             let sidebarViewItem = NSSplitViewItem(sidebarWithViewController: viewController)
-            sidebarViewItem.addTopAlignedAccessoryViewController(viewController.makeAccessoryViewController())
             self.addSplitViewItem(sidebarViewItem)
             self.sidebarViewItem = sidebarViewItem
         }
@@ -151,6 +155,7 @@ final class WindowContentViewController: NSSplitViewController {
         self.addSplitViewItem(self.inspectorViewItem)
         
         self.setUpTopBar()
+        self.setUpIconRail()
         
         if let tabbedDocument {
             self.setUpTabs(for: tabbedDocument)
@@ -165,7 +170,14 @@ final class WindowContentViewController: NSSplitViewController {
         // -> Set the `autosaveName` first after the view is placed in the window.
         //    Otherwise, the last state won’t be applied (2025-07, macOS 26).
         // -> Need to set *both* identifier and autosaveName to make autosaving work.
-        let autosaveName = (self.directoryDocument == nil) ? "WindowContentSplitView" : "DirectoryWindowContentSplitView"
+        // -> Each kind of window needs its own name, since the saved widths are of its columns.
+        let autosaveName = if self.directoryDocument != nil {
+            "DirectoryWindowContentSplitView"
+        } else if self.tabbedDocument != nil {
+            "FileWindowContentSplitView"
+        } else {
+            "WindowContentSplitView"
+        }
         self.splitView.identifier = NSUserInterfaceItemIdentifier(autosaveName)
         let hasSavedWidths = (UserDefaults.standard.object(forKey: "NSSplitView Subview Frames \(autosaveName)") != nil)
         self.splitView.autosaveName = autosaveName
@@ -175,8 +187,13 @@ final class WindowContentViewController: NSSplitViewController {
             self.splitView.setPosition(220, ofDividerAt: 0)
         }
         
-        // keep open sidebar at the beginning
-        self.sidebarViewItem?.isCollapsed = false
+        // open the sidebar of a folder window at the beginning
+        // -> Other windows start with it closed, and then leave it as the user left it.
+        if self.directoryDocument != nil {
+            self.sidebarViewItem?.isCollapsed = false
+        } else if !hasSavedWidths {
+            self.sidebarViewItem?.isCollapsed = true
+        }
         
         // forcibly collapse sidebar while version browse
         self.versionBrowserObservers.forEach(NotificationCenter.default.removeObserver)
@@ -191,6 +208,7 @@ final class WindowContentViewController: NSSplitViewController {
                         
                         self.sidebarStateCache = sidebarViewItem.isCollapsed
                         sidebarViewItem.isCollapsed = true
+                        self.setIconRailShown(false)
                     }
                 },
                 NotificationCenter.default.addObserver(forName: NSWindow.didExitVersionBrowserNotification, object: window, queue: .main) { [weak self] _ in
@@ -202,6 +220,7 @@ final class WindowContentViewController: NSSplitViewController {
                         else { return }
                         
                         sidebarViewItem.isCollapsed = sidebarStateCache
+                        self.setIconRailShown(true)
                         self.sidebarStateCache = nil
                     }
                 },
@@ -234,6 +253,7 @@ final class WindowContentViewController: NSSplitViewController {
         if let sidebarStateCache {
             self.sidebarViewItem?.isCollapsed = sidebarStateCache
             self.sidebarStateCache = nil
+            self.setIconRailShown(true)
         }
         
         self.defaultsObserver?.cancel()
@@ -273,18 +293,17 @@ final class WindowContentViewController: NSSplitViewController {
                 (item as? NSMenuItem)?.title = self.sidebarViewItem?.isCollapsed == false
                     ? String(localized: "Hide Sidebar", table: "MainMenu", comment: "verb; menu item")
                     : String(localized: "Show Sidebar", table: "MainMenu", comment: "verb; menu item")
-                (item as? NSMenuItem)?.toolTip = self.sidebarAvailabilityHint
                 return self.canToggleSidebar
                 
             case #selector(showFileBrowser):
                 (item as? NSMenuItem)?.state = self.isSidebarShown(pane: .fileBrowser) ? .on : .off
-                (item as? NSMenuItem)?.toolTip = self.sidebarAvailabilityHint
-                return self.canToggleSidebar
+                (item as? NSMenuItem)?.toolTip = self.folderPaneHint
+                return self.canToggleSidebar && self.directoryDocument != nil
                 
             case #selector(showFolderFinder):
                 (item as? NSMenuItem)?.state = self.isSidebarShown(pane: .find) ? .on : .off
-                (item as? NSMenuItem)?.toolTip = self.sidebarAvailabilityHint
-                return self.canToggleSidebar
+                (item as? NSMenuItem)?.toolTip = self.folderPaneHint
+                return self.canToggleSidebar && self.directoryDocument != nil
                 
             case #selector(toggleInspector):
                 (item as? NSMenuItem)?.title = self.inspectorViewItem.isCollapsed == false
@@ -295,7 +314,8 @@ final class WindowContentViewController: NSSplitViewController {
                 (item as? NSMenuItem)?.state = self.isInspectorShown(pane: .document) ? .on : .off
                 
             case #selector(showOutlineInspector):
-                (item as? NSMenuItem)?.state = self.isInspectorShown(pane: .outline) ? .on : .off
+                (item as? NSMenuItem)?.state = self.isSidebarShown(pane: .outline) ? .on : .off
+                return self.canToggleSidebar
                 
             case #selector(showWarningsInspector):
                 (item as? NSMenuItem)?.state = self.isInspectorShown(pane: .warnings) ? .on : .off
@@ -321,16 +341,13 @@ final class WindowContentViewController: NSSplitViewController {
         
         guard
             let sidebarViewItem,
-            let tabViewController = sidebarViewItem.viewController as? NSTabViewController
+            let paneView = self.sidebarViewController?.select(pane)
         else { return assertionFailure() }
         
         sidebarViewItem.animator().isCollapsed = false
-        tabViewController.selectedTabViewItemIndex = pane.rawValue
         
         // move focus
-        if let paneView = tabViewController.tabViewItems[tabViewController.selectedTabViewItemIndex].viewController?.view,
-           let window = self.view.window
-        {
+        if let window = self.view.window {
             window.discardMarkedTextIfNeeded()
             window.selectKeyView(following: paneView)
         }
@@ -371,13 +388,6 @@ final class WindowContentViewController: NSSplitViewController {
         
         let window = self.view.window
         let isInspectorShown = !self.inspectorViewItem.isCollapsed
-        let sidebar: TopBar.State.Toggle? = self.sidebarViewItem.map { item in
-            .init(isOn: !item.isCollapsed,
-                  isEnabled: self.canToggleSidebar,
-                  toolTip: item.isCollapsed
-                      ? String(localized: "Show Sidebar", table: "MainMenu", comment: "verb; menu item")
-                      : String(localized: "Hide Sidebar", table: "MainMenu", comment: "verb; menu item"))
-        }
         let history = self.directoryDocument.map { document in
             (back: document.documentHistory.canNavigate(forward: false),
              forward: document.documentHistory.canNavigate(forward: true))
@@ -387,8 +397,7 @@ final class WindowContentViewController: NSSplitViewController {
                                                 ? String(localized: "Hide Inspector", table: "MainMenu", comment: "verb; menu item")
                                                 : String(localized: "Show Inspector", table: "MainMenu", comment: "verb; menu item"))
         
-        self.topBar.apply(.init(sidebar: sidebar,
-                                history: history,
+        self.topBar.apply(.init(history: history,
                                 isRunning: self.contentViewController.runController.isRunning,
                                 canRun: self.document is TextDocument,
                                 inspector: inspector,
@@ -396,6 +405,8 @@ final class WindowContentViewController: NSSplitViewController {
                                 subtitle: window?.subtitle ?? "",
                                 // tabs mark their own changes
                                 isEdited: self.tabbedDocument == nil && (window?.isDocumentEdited ?? false)))
+        
+        self.updateIconRail()
     }
     
     
@@ -443,7 +454,8 @@ final class WindowContentViewController: NSSplitViewController {
     /// Shows the outline pane.
     @IBAction func showOutlineInspector(_ sender: Any?) {
         
-        self.showInspector(pane: .outline)
+        // -> The pane left the inspector, but keeps the action name that a user’s shortcut may refer to.
+        self.showSidebar(pane: .outline)
     }
     
     
@@ -483,8 +495,6 @@ final class WindowContentViewController: NSSplitViewController {
             self?.columnWidths ?? .init(leading: 0, trailing: 0)
         }
         
-        topBar.sidebarCell.target = self
-        topBar.sidebarCell.action = #selector(toggleSidebar)
         topBar.inspectorCell.target = self
         topBar.inspectorCell.action = #selector(toggleInspector)
         topBar.runCell.target = self.contentViewController
@@ -498,6 +508,64 @@ final class WindowContentViewController: NSSplitViewController {
             topBar.forwardCell.action = #selector(DirectoryDocument.navigateForwardDocumentHistory)
             topBar.backCell.menu = self.historyMenu(identifier: .backDocumentHistoryMenu)
             topBar.forwardCell.menu = self.historyMenu(identifier: .forwardDocumentHistoryMenu)
+        }
+    }
+    
+    
+    /// Adds the icon rail along the leading edge, below the top bar, and moves the columns beside it.
+    private func setUpIconRail() {
+        
+        guard let sidebarViewController else { return }
+        
+        let rail = IconRail(panes: sidebarViewController.panes)
+        rail.perform = { [weak self] pane in self?.chooseSidebarPane(pane) }
+        rail.translatesAutoresizingMaskIntoConstraints = false
+        self.view.addSubview(rail)
+        self.iconRail = rail
+        
+        let splitViewLeading = self.splitView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor, constant: IconRail.width)
+        self.splitViewLeadingConstraint = splitViewLeading
+        NSLayoutConstraint.activate([
+            rail.topAnchor.constraint(equalTo: self.topBar.bottomAnchor),
+            rail.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
+            rail.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+            rail.widthAnchor.constraint(equalToConstant: IconRail.width),
+            splitViewLeading,
+            self.splitView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+            self.splitView.topAnchor.constraint(equalTo: self.view.topAnchor),
+            self.splitView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
+        ])
+    }
+    
+    
+    /// Shows or hides the icon rail, whose room the columns take while it’s hidden.
+    private func setIconRailShown(_ isShown: Bool) {
+        
+        self.iconRail?.isHidden = !isShown
+        self.splitViewLeadingConstraint?.constant = isShown ? IconRail.width : 0
+    }
+    
+    
+    /// Marks the pane that the sidebar shows.
+    private func updateIconRail() {
+        
+        guard let sidebarViewController else { return }
+        
+        self.iconRail?.selectedPane = (self.sidebarViewItem?.isCollapsed == false)
+            ? sidebarViewController.selectedPane
+            : nil
+    }
+    
+    
+    /// Shows a pane, or closes the sidebar if it shows the pane already.
+    private func chooseSidebarPane(_ pane: SidebarPane) {
+        
+        guard self.canToggleSidebar else { return }
+        
+        if self.isSidebarShown(pane: pane) {
+            self.sidebarViewItem?.animator().isCollapsed = true
+        } else {
+            self.showSidebar(pane: pane)
         }
     }
     
@@ -697,10 +765,10 @@ final class WindowContentViewController: NSSplitViewController {
     }
     
     
-    /// The localized tooltip to show when sidebar commands are unavailable.
-    private var sidebarAvailabilityHint: String? {
+    /// The localized tooltip to show when the commands for the folder’s panes are unavailable.
+    private var folderPaneHint: String? {
         
-        (self.sidebarViewItem == nil)
+        (self.directoryDocument == nil)
             ? String(localized: "The sidebar is only available when a folder is opened as a document.",
                      table: "MainMenu", comment: "tooltip for the “Show Sidebar” menu item")
             : nil
@@ -772,6 +840,7 @@ final class WindowContentViewController: NSSplitViewController {
         
         self.contentViewController.document = self.document
         self.inspectorViewController.document = self.document
+        self.sidebarViewController?.fileDocument = self.document
         self.statusBarModel.document = self.document
         
         if self.directoryDocument != nil {

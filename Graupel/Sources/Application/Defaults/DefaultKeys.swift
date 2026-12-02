@@ -169,7 +169,7 @@ extension DefaultKeys {
     static let outlineViewFontSize = DefaultKey<Double>("outlineViewFontSize")
     
     // settings that are not in the Settings window
-    static let selectedInspectorPaneIndex = DefaultKey<Int>("selectedInspectorPaneIndex")
+    static let selectedInspectorPane = DefaultKey<Int>("selectedInspectorPane")
     static let colorCodeType = DefaultKey<Int>("colorCodeType")
     static let recentSyntaxNames = DefaultKey<[String]>("recentStyleNames")
     static let showStatusBar = DefaultKey<Bool>("showStatusArea")

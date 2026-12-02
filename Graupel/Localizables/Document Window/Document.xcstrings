@@ -14962,6 +14962,9 @@
         }
       }
     },
+    "Settings" : {
+      "comment" : "button that opens the Settings window"
+    },
     "Show Hidden Files" : {
       "comment" : "verb; menu item",
       "localizations" : {

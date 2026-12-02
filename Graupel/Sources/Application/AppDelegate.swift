@@ -159,6 +159,13 @@ extension Logger {
             UserDefaults.standard[.opensFilesInNewWindows] = true
         }
         
+        // the Outline left the inspector, which moved the Warnings pane up
+        if savedSettings[DefaultKeys.selectedInspectorPane.rawValue] == nil,
+           savedSettings["selectedInspectorPaneIndex"] as? Int == 2
+        {
+            UserDefaults.standard[.selectedInspectorPane] = InspectorPane.warnings.rawValue
+        }
+        
         self.prepareMainMenu()
         
         _ = SoftwareUpdater.shared
