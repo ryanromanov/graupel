@@ -23,6 +23,9 @@
   plain filter field.
 - Replace the built-in themes with Graupel and Rain, each with a dark variant. Your own themes are kept; if you
   used a removed theme, the editor now matches the window.
+- Simplify the Graupel theme’s colors: variables use the text color, and values (`true`, `false`) share the number
+  color and attributes share the command color, so each hue means one thing.
+- Boreas: highlight the type `int`, which replaced `integer`.
 - Boreas: highlight `@`, which now marks a write that reaches the caller, and stop highlighting `update`, which
   Boreas no longer has as a keyword.
 - Boreas: highlight the new built-in functions `count`, `findloc`, `lbound`, `maxloc`, `merge`, `minloc`, `norm2`,

@@ -292,15 +292,15 @@ actor BundledSyntaxTests {
         
         // each line, and the words that highlight as types
         let cases: [(line: String, highlighted: [String])] = [
-            ("map[string, integer] :: age", ["map", "string", "integer"]),
+            ("map[string, int] :: age", ["map", "string", "int"]),
             ("set[string] :: seen", ["set", "string"]),
             ("SET[Real] :: s", ["SET", "Real"]),
-            ("map[string, set[integer]] :: groups", ["map", "string", "set", "integer"]),
+            ("map[string, set[int]] :: groups", ["map", "string", "set", "int"]),
             ("map[3] :: x", []),
             ("map[i] = 1", []),
             ("map = 1", []),
             ("x = set + 1", []),
-            ("integer :: set", ["integer"]),
+            ("int :: set", ["int"]),
         ]
         for (line, highlighted) in cases {
             let string = line as NSString
