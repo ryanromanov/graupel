@@ -58,7 +58,7 @@ import Testing
         for name in ["Graupel", "Graupel (Dark)", "Rain", "Rain (Dark)"] {
             let style = ChromeStyle(theme: try ThemeManager.shared.setting(name: name))
             
-            #expect(style.selection.contrastRatio(with: style.onSelection) >= ChromeStyle.minimumContrast, "\(name)")
+            #expect(style.selection.contrastRatio(with: style.onSelection) >= 4.5, "\(name)")
             #expect(style.selection != style.sidebar, "\(name)")
             #expect(style.fill != style.sidebar, "\(name)")
         }

@@ -34,14 +34,13 @@ extension Syntax.Outline.Kind {
     /// - Parameters:
     ///   - mode: The symbol rendering mode to apply.
     ///   - style: The window’s colors, or `nil` to use the system colors.
-    ///   - color: A color to use instead of the kind’s own, such as on a selected row.
     /// - Returns: A view that renders the symbol.
-    func icon(mode: SymbolRenderingMode = .hierarchical, style: ChromeStyle? = nil, color: NSColor? = nil) -> some View {
+    func icon(mode: SymbolRenderingMode = .hierarchical, style: ChromeStyle? = nil) -> some View {
         
         self.symbol.image
             .symbolRenderingMode(mode)
             .fontWeight(.medium)
-            .foregroundStyle(Color(nsColor: color ?? self.color(in: style)))
+            .foregroundStyle(Color(nsColor: self.color(in: style)))
     }
     
     
@@ -52,17 +51,6 @@ extension Syntax.Outline.Kind {
         
         self.symbol.nsImage(accessibilityDescription: String(localized: self.label))!
             .withSymbolConfiguration(.init(hierarchicalColor: self.color(in: style)))!
-    }
-    
-    
-    /// The color for the symbol on a selected row.
-    func selectedColor(in style: ChromeStyle) -> NSColor {
-        
-        // -> A symbol in one piece looks like a hole in a dark theme if it takes the text’s color.
-        switch self {
-            case .container where style.isDark, .mark where style.isDark: style.deepAccent
-            default: style.onSelection
-        }
     }
     
     

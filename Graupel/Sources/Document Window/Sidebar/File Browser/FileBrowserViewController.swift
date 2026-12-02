@@ -1508,7 +1508,7 @@ private final class FileBrowserTableCellView: NSTableCellView, ChromeColoring {
         
         let selectionColor = self.isSelected ? (self.window as? DocumentWindow)?.chrome?.style?.onSelection : nil
         let textColor = selectionColor ?? self.nameColor
-        let tintColor = selectionColor ?? self.tags.last?.color.color
+        let tintColor = self.tags.last?.color.color
         
         if let textField, textField.currentEditor() == nil, textField.textColor != textColor {
             textField.textColor = textColor
