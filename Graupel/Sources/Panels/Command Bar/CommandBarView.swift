@@ -47,6 +47,11 @@ struct CommandBarView: View {
     
     @Bindable var model: Model
     
+    /// The window theme, or `nil` to use the system style.
+    var chrome: WindowChrome?
+    
+    private var style: ChromeStyle?  { self.chrome?.style }
+    
     weak var parent: NSWindow?
     
     
@@ -64,7 +69,7 @@ struct CommandBarView: View {
             HStack(alignment: .firstTextBaseline) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
-                WindowDraggableTextField(.init("Quick Actions", table: "CommandBar"), text: $model.input)
+                WindowDraggableTextField(.init("Quick Actions", table: "CommandBar"), text: $model.input, style: self.style)
                     .onSubmit(self.perform)
                     .fontWeight(.light)
                     .textFieldStyle(.plain)
@@ -130,7 +135,9 @@ struct CommandBarView: View {
             self.move(down: true) ? .handled : .ignored
         }
         .frame(width: 500)
-        .glassEffect(in: .rect)
+        .modifier(CommandBarSurface(style: self.style))
+        .environment(\.commandBarStyle, self.style)
+        .tint(self.style.map { Color(nsColor: $0.accent) })
     }
     
     
@@ -175,6 +182,22 @@ private struct ActionCommandView: View {
     
     var isSelected = false
     
+    @Environment(\.commandBarStyle) private var style
+    
+    
+    /// The fill of the selected row.
+    private var selectionFill: Color {
+        
+        self.style.map { Color(nsColor: $0.selection) } ?? .accentColor
+    }
+    
+    
+    /// The color of text and icons on the selected row.
+    private var selectedText: Color {
+        
+        self.style.map { Color(nsColor: $0.onSelection) } ?? Color.selectedMenuItemText
+    }
+    
     
     var body: some View {
         
@@ -184,7 +207,7 @@ private struct ActionCommandView: View {
                 .scaledToFit()
                 .font(.system(size: 23))
                 .fontWeight(.light)
-                .foregroundStyle(self.isSelected ? .primary : .secondary)
+                .foregroundStyle(self.isSelected ? AnyShapeStyle(self.selectedText) : AnyShapeStyle(.secondary))
                 .frame(width: 26, height: 22, alignment: .center)
                 .accessibilityLabel(self.command.kind.label)
                 .padding(.horizontal, 4)
@@ -202,7 +225,7 @@ private struct ActionCommandView: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
-                .foregroundStyle((self.isSelected && self.colorContrast == .standard) ? Color.selectedMenuItemText.opacity(0.8) : .primary)
+                .foregroundStyle((self.isSelected && self.colorContrast == .standard) ? AnyShapeStyle(self.selectedText.opacity(0.8)) : AnyShapeStyle(.primary))
                 
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     ForEach(self.command.paths.enumerated(), id: \.offset) { offset, path in
@@ -215,7 +238,7 @@ private struct ActionCommandView: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
-                .foregroundStyle(self.isSelected ? .primary : .secondary)
+                .foregroundStyle(self.isSelected ? AnyShapeStyle(self.selectedText) : AnyShapeStyle(.secondary))
                 .controlSize(.small)
             }
             
@@ -223,7 +246,7 @@ private struct ActionCommandView: View {
             
             if let shortcut = self.command.shortcut {
                 ShortcutView(shortcut)
-                    .foregroundStyle(self.isSelected ? .primary : .secondary)
+                    .foregroundStyle(self.isSelected ? AnyShapeStyle(self.selectedText) : AnyShapeStyle(.secondary))
                     .layoutPriority(100)
             }
         }
@@ -231,8 +254,8 @@ private struct ActionCommandView: View {
         .padding(.vertical, 4)
         .padding(.horizontal, 10)
         .contentShape(.rect)  // for clicking
-        .foregroundStyle(self.isSelected ? Color.selectedMenuItemText : .primary)
-        .background(self.isSelected ? Color.accentColor : .clear, in: .rect(cornerRadius: 7))
+        .foregroundStyle(self.isSelected ? AnyShapeStyle(self.selectedText) : AnyShapeStyle(.primary))
+        .background(self.isSelected ? self.selectionFill : .clear, in: .rect(cornerRadius: 7))
     }
     
     
@@ -262,7 +285,7 @@ private struct ActionCommandView: View {
             .compactMap { Range($0, in: attributed) }
             .reduce(into: attributed) { string, range in
                 string[range].font = font.weight(.bold)
-                string[range].foregroundColor = self.isSelected ? Color.selectedMenuItemText : nil
+                string[range].foregroundColor = self.isSelected ? self.selectedText : nil
             }
     }
 }
@@ -316,6 +339,34 @@ private extension View {
 private extension Color {
     
     static let selectedMenuItemText = Color(nsColor: .selectedMenuItemTextColor)
+}
+
+
+private extension EnvironmentValues {
+    
+    /// The window theme's colors for the rows of the command bar.
+    @Entry var commandBarStyle: ChromeStyle?
+}
+
+
+/// The background of the command bar: the window theme's color, or glass when there is no theme.
+private struct CommandBarSurface: ViewModifier {
+    
+    var style: ChromeStyle?
+    
+    
+    func body(content: Content) -> some View {
+        
+        if let style {
+            content
+                .background(Color(nsColor: style.background))
+                .clipShape(.rect(cornerRadius: 12))
+                .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(nsColor: style.border)) }
+        } else {
+            content
+                .glassEffect(in: .rect)
+        }
+    }
 }
 
 
