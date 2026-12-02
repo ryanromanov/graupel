@@ -35,12 +35,35 @@ extension View {
     }
     
     
+    /// Tints the controls of the view with the accent of the window theme.
+    ///
+    /// For windows that aren't drawn from the theme, such as Settings, so that their toggles, links and focus rings
+    /// don't keep a color of their own.
+    func themeTinted() -> some View {
+        
+        self.modifier(ThemeTint())
+    }
+    
+    
     /// Gives a view the chrome of the window it’s in.
     ///
     /// - Parameter chrome: Set to the chrome once the view is in a window.
     func readingChrome(_ chrome: Binding<WindowChrome?>) -> some View {
         
         self.background(ChromeReader(chrome: chrome))
+    }
+}
+
+
+private struct ThemeTint: ViewModifier {
+    
+    @State private var chrome = WindowChrome()
+    
+    
+    func body(content: Content) -> some View {
+        
+        content
+            .tint(self.chrome.style.map { Color(nsColor: $0.accent) })
     }
 }
 

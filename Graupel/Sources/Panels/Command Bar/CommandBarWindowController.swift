@@ -36,6 +36,7 @@ final class CommandBarWindowController: NSWindowController {
     // MARK: Private Properties
     
     private let model = CommandBarView.Model()
+    private let chrome = WindowChrome()
     
     
     // MARK: Lifecycle
@@ -43,7 +44,7 @@ final class CommandBarWindowController: NSWindowController {
     init() {
         
         let panel = CommandBarPanel(contentRect: .zero, styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
-        let hostingView = NSHostingView(rootView: CommandBarView(model: self.model, parent: panel))
+        let hostingView = NSHostingView(rootView: CommandBarView(model: self.model, chrome: self.chrome, parent: panel))
         hostingView.safeAreaRegions = []
         
         panel.contentView = hostingView
@@ -83,6 +84,9 @@ final class CommandBarWindowController: NSWindowController {
             self.model.input = ""
             self.model.commands = NSApp.actionCommands
         }
+        
+        // draw the system controls to match the window theme
+        self.window?.appearance = self.chrome.style.map { NSAppearance(named: $0.isDark ? .darkAqua : .aqua) } ?? nil
         
         super.showWindow(sender)
     }

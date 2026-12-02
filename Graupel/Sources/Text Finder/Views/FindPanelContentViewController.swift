@@ -66,15 +66,15 @@ final class FindPanelContentViewController: NSSplitViewController {
         
         super.viewDidLoad()
         
-        let fieldViewItem = NSSplitViewItem(viewController: NSHostingController(rootView: FindPanelFieldView()))
+        let fieldViewItem = NSSplitViewItem(viewController: NSHostingController(rootView: FindPanelFieldView().themeTinted()))
         self.fieldSplitViewItem = fieldViewItem
         
-        let resultViewItem = NSSplitViewItem(viewController: NSHostingController(rootView: FindPanelResultView(model: self.resultModel)))
+        let resultViewItem = NSSplitViewItem(viewController: NSHostingController(rootView: FindPanelResultView(model: self.resultModel).themeTinted()))
         resultViewItem.isCollapsed = true
         resultViewItem.collapseBehavior = .preferResizingSplitViewWithFixedSiblings
         self.resultSplitViewItem = resultViewItem
         
-        let buttonViewItem = NSSplitViewItem(viewController: NSHostingController(rootView: FindPanelButtonView()))
+        let buttonViewItem = NSSplitViewItem(viewController: NSHostingController(rootView: FindPanelButtonView().themeTinted()))
         
         self.splitViewItems = [fieldViewItem, resultViewItem, buttonViewItem]
         

@@ -32,14 +32,16 @@ struct WindowDraggableTextField: NSViewRepresentable {
     
     @Binding private var text: String
     private var prompt: LocalizedStringResource
+    private var style: ChromeStyle?
     
     private var onSubmit: () -> Void = {}
     
     
-    init(_ prompt: LocalizedStringResource, text: Binding<String>) {
+    init(_ prompt: LocalizedStringResource, text: Binding<String>, style: ChromeStyle? = nil) {
         
         self._text = text
         self.prompt = prompt
+        self.style = style
     }
     
     
@@ -53,6 +55,8 @@ struct WindowDraggableTextField: NSViewRepresentable {
         textField.drawsBackground = false
         textField.focusRingType = .none
         textField.font = .systemFont(ofSize: 20, weight: .light)
+        textField.chromeStyle = self.style
+        textField.applyChromeStyle(prompt: self.prompt)
         
         return textField
     }
@@ -62,6 +66,11 @@ struct WindowDraggableTextField: NSViewRepresentable {
         
         if nsView.stringValue != self.text {
             nsView.stringValue = self.text
+        }
+        
+        if let textField = nsView as? DraggableTextField, textField.chromeStyle != self.style {
+            textField.chromeStyle = self.style
+            textField.applyChromeStyle(prompt: self.prompt)
         }
     }
     
@@ -137,6 +146,24 @@ private final class DraggableTextField: NSTextField {
     }
     
     
+    /// The window theme's colors, or `nil` to use the system style.
+    var chromeStyle: ChromeStyle?
+    
+    
+    /// Draws the text, the placeholder, the insertion point and the selection in the colors of the window theme.
+    ///
+    /// - Parameter prompt: The placeholder text.
+    func applyChromeStyle(prompt: LocalizedStringResource) {
+        
+        self.textColor = self.chromeStyle?.text ?? .labelColor
+        self.placeholderAttributedString = NSAttributedString(string: String(localized: prompt), attributes: [
+            .font: self.font ?? .systemFont(ofSize: 20),
+            .foregroundColor: self.chromeStyle?.secondaryText ?? .placeholderTextColor,
+        ])
+        (self.cell as? DraggableTextFieldCell)?.currentFieldEditor?.applyChromeStyle(self.chromeStyle)
+    }
+    
+    
     override var stringValue: String {
         
         didSet {
@@ -153,7 +180,9 @@ private final class DraggableTextField: NSTextField {
 
 private final class DraggableTextFieldCell: NSTextFieldCell {
     
-    private weak var fieldEditor: NSTextView?
+    private weak var fieldEditor: DraggableFieldEditor?
+    
+    fileprivate var currentFieldEditor: DraggableFieldEditor?  { self.fieldEditor }
     
     
     override func fieldEditor(for controlView: NSView) -> NSTextView? {
@@ -167,6 +196,7 @@ private final class DraggableTextFieldCell: NSTextFieldCell {
             fieldEditor.isFieldEditor = true
             fieldEditor.placeholderString = self.placeholderString
             fieldEditor.parentField = self.controlView
+            fieldEditor.applyChromeStyle((controlView as? DraggableTextField)?.chromeStyle)
             
             self.fieldEditor = fieldEditor
         }
@@ -185,6 +215,18 @@ private final class DraggableFieldEditor: NSTextView {
     override var mouseDownCanMoveWindow: Bool {
         
         self.string.isEmpty
+    }
+    
+    
+    /// Draws the insertion point and the selection in the colors of the window theme.
+    ///
+    /// - Parameter style: The window theme's colors, or `nil` to use the system style.
+    func applyChromeStyle(_ style: ChromeStyle?) {
+        
+        guard let style else { return }
+        
+        self.insertionPointColor = style.accent
+        self.selectedTextAttributes = [.backgroundColor: style.selection, .foregroundColor: style.onSelection]
     }
     
     

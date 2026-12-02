@@ -112,6 +112,12 @@ enum SettingsPane: String, ControlUI.SettingsPane {
     /// The content view.
     @MainActor var view: any View {
         
+        self.paneView.themeTinted()
+    }
+    
+    
+    @MainActor private var paneView: any View {
+        
         switch self {
             case .general: GeneralSettingsView()
             case .appearance: AppearanceSettingsView()

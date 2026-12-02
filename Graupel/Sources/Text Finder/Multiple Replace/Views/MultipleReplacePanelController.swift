@@ -37,7 +37,7 @@ final class MultipleReplacePanelController: NSWindowController {
     
     convenience init() {
         
-        let viewController = NSHostingController(rootView: MultipleReplaceSplitView())
+        let viewController = NSHostingController(rootView: MultipleReplaceSplitView().themeTinted())
         let window = NSPanel(contentViewController: viewController)
         window.styleMask = [.titled, .closable, .resizable, .fullSizeContentView, .utilityWindow]
         window.level = .floating

@@ -255,7 +255,7 @@ private struct RunOutputView: NSViewRepresentable {
             let color: NSColor = switch chunk.stream {
                 case .output: .textColor
                 case .error: .systemRed
-                case .input: .controlAccentColor
+                case .input: (scrollView.window as? DocumentWindow)?.chrome?.style?.accent ?? .controlAccentColor
             }
             textStorage.append(NSAttributedString(string: chunk.text, attributes: [.font: font, .foregroundColor: color,
                                                                                     Self.streamKey: chunk.stream == .error]))
