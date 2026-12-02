@@ -96,37 +96,33 @@ struct FilterField: NSViewRepresentable {
 }
 
 
-class FilterSearchField: NSSearchField {
+/// A search field with square corners and a solid fill.
+class FlatSearchField: NSSearchField {
+    
+    override static var cellClass: AnyClass? {
+        
+        get { FlatSearchFieldCell.self }
+        set { super.cellClass = newValue }
+    }
+    
     
     // MARK: Lifecycle
     
-    required init() {
+    override init(frame frameRect: NSRect) {
         
-        super.init(frame: .zero)
-        
-        self.sendsSearchStringImmediately = true
+        super.init(frame: frameRect)
         
         // a flat field, filled in `draw(_:)`
         self.isBezeled = false
         self.isBordered = false
         self.drawsBackground = false
         self.focusRingType = .none
-        
-        if let searchButtonCell {
-            searchButtonCell.image = NSImage(systemSymbolName: "line.3.horizontal.decrease.circle", accessibilityDescription: nil)
-            searchButtonCell.alternateImage = NSImage(systemSymbolName: "line.3.horizontal.decrease.circle.fill", accessibilityDescription: nil)?
-                .tinted(with: .controlAccentColor)
-            searchButtonCell.setAccessibilityLabel(String(localized: "FilterField.recentMenu.label", defaultValue: "Recent Filters"))
-        }
-        
-        self.placeholderString = String(localized: "FilterField.placeholder", defaultValue: "Filter")
     }
     
     
-    @available(*, unavailable)
     required init?(coder: NSCoder) {
         
-        fatalError("init(coder:) has not been implemented")
+        super.init(coder: coder)
     }
     
     
@@ -169,6 +165,73 @@ class FilterSearchField: NSSearchField {
         super.draw(dirtyRect)
     }
     
+    
+    // MARK: Private Methods
+    
+    /// Returns a rectangle moved to the vertical center of the field.
+    private func centered(_ rect: NSRect, height: CGFloat) -> NSRect {
+        
+        let height = min(height, self.bounds.height)
+        
+        return NSRect(x: rect.minX, y: ((self.bounds.height - height) / 2).rounded(), width: rect.width, height: height)
+    }
+}
+
+
+/// Keeps the text being typed where the field shows it.
+///
+/// Without a bezel, the field editor would cover the whole field, over the search button.
+private final class FlatSearchFieldCell: NSSearchFieldCell {
+    
+    override func edit(withFrame rect: NSRect, in controlView: NSView, editor textObj: NSText, delegate: Any?, event: NSEvent?) {
+        
+        super.edit(withFrame: self.textFrame(in: controlView) ?? rect, in: controlView, editor: textObj, delegate: delegate, event: event)
+    }
+    
+    
+    override func select(withFrame rect: NSRect, in controlView: NSView, editor textObj: NSText, delegate: Any?, start selStart: Int, length selLength: Int) {
+        
+        super.select(withFrame: self.textFrame(in: controlView) ?? rect, in: controlView, editor: textObj, delegate: delegate, start: selStart, length: selLength)
+    }
+    
+    
+    private func textFrame(in controlView: NSView) -> NSRect? {
+        
+        (controlView as? NSSearchField)?.searchTextBounds
+    }
+}
+
+
+class FilterSearchField: FlatSearchField {
+    
+    // MARK: Lifecycle
+    
+    required init() {
+        
+        super.init(frame: .zero)
+        
+        self.sendsSearchStringImmediately = true
+        
+        if let searchButtonCell {
+            searchButtonCell.image = NSImage(systemSymbolName: "line.3.horizontal.decrease.circle", accessibilityDescription: nil)
+            // -> Filled, in the same color as the outlined one, while there's a filter.
+            searchButtonCell.alternateImage = NSImage(systemSymbolName: "line.3.horizontal.decrease.circle.fill", accessibilityDescription: nil)
+            searchButtonCell.setAccessibilityLabel(String(localized: "FilterField.recentMenu.label", defaultValue: "Recent Filters"))
+        }
+        
+        self.placeholderString = String(localized: "FilterField.placeholder", defaultValue: "Filter")
+    }
+    
+    
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    
+    // MARK: Text Field Methods
+    
     override var recentsAutosaveName: NSSearchField.RecentsAutosaveName? {
         
         didSet {
@@ -194,15 +257,6 @@ class FilterSearchField: NSSearchField {
     
     
     // MARK: Private Methods
-    
-    /// Returns a rectangle moved to the vertical center of the field.
-    private func centered(_ rect: NSRect, height: CGFloat) -> NSRect {
-        
-        let height = min(height, self.bounds.height)
-        
-        return NSRect(x: rect.minX, y: ((self.bounds.height - height) / 2).rounded(), width: rect.width, height: height)
-    }
-    
     
     /// Updates the visual highlight state of the search button.
     private func invalidateHighlight() {

@@ -36,6 +36,8 @@ struct OutlinePicker: NSViewRepresentable {
     var items: [OutlineItem]
     @Binding var selection: OutlineItem.ID?
     @Binding var isPresented: Bool
+    /// The window’s colors, for the icons.
+    var style: ChromeStyle?
     var onSelect: (OutlineItem) -> Void
     
     
@@ -52,8 +54,11 @@ struct OutlinePicker: NSViewRepresentable {
     
     func updateNSView(_ nsView: NSPopUpButton, context: Context) {
         
-        if self.items != context.coordinator.items {
-            if self.items.isDisplayEquivalent(to: context.coordinator.items) {
+        let needsRecoloring = (self.style != context.coordinator.style)
+        context.coordinator.style = self.style
+        
+        if self.items != context.coordinator.items || needsRecoloring {
+            if !needsRecoloring, self.items.isDisplayEquivalent(to: context.coordinator.items) {
                 // update only the represented objects to keep the jump ranges fresh
                 // when the changes are only in the ranges by shifting through the user edit
                 for (menuItem, item) in zip(nsView.menu?.items ?? [], self.items) where !item.isSeparator {
@@ -70,7 +75,7 @@ struct OutlinePicker: NSViewRepresentable {
                         menuItem.target = context.coordinator
                         menuItem.action = #selector(Coordinator.itemSelected)
                         menuItem.representedObject = item
-                        menuItem.attributedTitle = item.attributedTitle(font: font)
+                        menuItem.attributedTitle = item.attributedTitle(font: font, style: self.style)
                         menuItem.indentationLevel = item.indent.level ?? 0
                         return menuItem
                     }
@@ -119,6 +124,8 @@ struct OutlinePicker: NSViewRepresentable {
         
         /// The items currently applied to the menu to avoid rebuilding the menu when the items are unchanged.
         var items: [OutlineItem] = []
+        /// The colors the menu is drawn with.
+        var style: ChromeStyle?
         
         
         init(selection: Binding<OutlineItem.ID?>, onSelect: @escaping (OutlineItem) -> Void) {
@@ -181,8 +188,9 @@ private extension [OutlineItem] {
     ///
     /// - Parameters:
     ///   - font: The font for text.
+    ///   - style: The window’s colors, for the icon.
     /// - Returns: The attributed title.
-    func attributedTitle(font: NSFont) -> NSAttributedString {
+    func attributedTitle(font: NSFont, style: ChromeStyle?) -> NSAttributedString {
         
         let indent = switch self.indent {
             case .level: ""
@@ -191,7 +199,9 @@ private extension [OutlineItem] {
         let title = NSMutableAttributedString(string: indent)
         
         if let kind = self.kind {
-            title.append(.init(attachment: kind.cachedAttachment))
+            let attachment = NSTextAttachment()
+            attachment.image = kind.iconImage(style: style)
+            title.append(.init(attachment: attachment))
             title.append(NSAttributedString(string: " "))
         }
         
@@ -199,26 +209,5 @@ private extension [OutlineItem] {
         title.applyFontTraits(self.style.fontTraits, range: title.range)
         
         return title
-    }
-}
-
-
-@MainActor private extension Syntax.Outline.Kind {
-    
-    private static var cachedAttachments: [Self: NSTextAttachment] = [:]
-    
-    
-    /// A shared attachment for the outline kind icon.
-    var cachedAttachment: NSTextAttachment {
-        
-        if let cached = Self.cachedAttachments[self] {
-            return cached
-        }
-        
-        let attachment = NSTextAttachment()
-        attachment.image = self.iconImage
-        Self.cachedAttachments[self] = attachment
-        
-        return attachment
     }
 }

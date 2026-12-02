@@ -59,6 +59,19 @@ struct ChromeStyle: Equatable {
     /// Whether the chrome is dark.
     var isDark: Bool
     
+    /// The colors the theme gives code, for icons that stand for parts of it.
+    var codeColors: CodeColors
+    
+    
+    struct CodeColors: Equatable {
+        
+        var keywords: NSColor
+        var commands: NSColor
+        var types: NSColor
+        var attributes: NSColor
+        var variables: NSColor
+    }
+    
     
     /// The lowest contrast between the selection and the text on it.
     ///
@@ -80,6 +93,11 @@ struct ChromeStyle: Equatable {
         self.accent = theme.keywords.color
         self.fill = background.mixed(with: text, fraction: 0.08)
         self.isDark = theme.isDarkTheme
+        self.codeColors = CodeColors(keywords: theme.keywords.color,
+                                     commands: theme.commands.color,
+                                     types: theme.types.color,
+                                     attributes: theme.attributes.color,
+                                     variables: theme.variables.color)
         
         // a grayed accent, moved away from the text color on it until the text is easy to read
         let onSelection: NSColor = theme.isDarkTheme ? background : .white
@@ -93,6 +111,22 @@ struct ChromeStyle: Equatable {
         self.onSelection = (selection.contrastRatio(with: onSelection) >= Self.minimumContrast)
             ? onSelection
             : [NSColor.black, .white].max { selection.contrastRatio(with: $0) < selection.contrastRatio(with: $1) }!
+    }
+}
+
+
+extension ChromeStyle {
+    
+    /// A darker, richer shade of the accent, which stands out on the selection of a dark theme.
+    var deepAccent: NSColor {
+        
+        guard let accent = self.accent.usingColorSpace(.sRGB) else { return self.accent }
+        
+        return NSColor(colorSpace: .sRGB,
+                       hue: accent.hueComponent,
+                       saturation: min(accent.saturationComponent * 1.2, 1),
+                       brightness: accent.brightnessComponent * 0.58,
+                       alpha: 1)
     }
 }
 
