@@ -79,7 +79,20 @@ struct ChromeStyle: Equatable {
     static let minimumContrast = 3.5
     
     
-    init(theme: Theme) {
+    /// The icon colors of light themes that differ from the colors they give code.
+    ///
+    /// Rain's purple is deep enough for code text, but heavy on an icon, so its icons take the lighter purple of Rain (Dark).
+    private static let lightIconTypes: [String: NSColor] = [
+        "Rain": NSColor(srgbRed: 0xbb / 255, green: 0x8f / 255, blue: 0xce / 255, alpha: 1),
+    ]
+    
+    
+    /// Creates the chrome style of a theme.
+    ///
+    /// - Parameters:
+    ///   - theme: The theme to take the colors from.
+    ///   - name: The name of the theme, for the few themes that color their icons differently from their code.
+    init(theme: Theme, name: String? = nil) {
         
         let background = theme.background.color.usingColorSpace(.sRGB) ?? theme.background.color
         let text = theme.text.color.usingColorSpace(.sRGB) ?? theme.text.color
@@ -95,7 +108,7 @@ struct ChromeStyle: Equatable {
         self.isDark = theme.isDarkTheme
         self.codeColors = CodeColors(keywords: theme.keywords.color,
                                      commands: theme.commands.color,
-                                     types: theme.types.color,
+                                     types: name.flatMap { theme.isDarkTheme ? nil : Self.lightIconTypes[$0] } ?? theme.types.color,
                                      attributes: theme.attributes.color,
                                      variables: theme.variables.color)
         
@@ -226,7 +239,7 @@ extension ChromeStyle {
             let theme = try? ThemeManager.shared.setting(name: themeName)
         else { return }
         
-        let style = ChromeStyle(theme: theme)
+        let style = ChromeStyle(theme: theme, name: themeName)
         
         if self.style != style {
             self.style = style
