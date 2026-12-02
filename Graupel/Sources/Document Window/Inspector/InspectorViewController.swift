@@ -31,7 +31,6 @@ import ControlUI
 enum InspectorPane: Int, CaseIterable {
     
     case document
-    case outline
     case warnings
 }
 
@@ -95,7 +94,7 @@ final class InspectorViewController: NSTabViewController {
         }
         
         // select last used pane
-        if let pane = InspectorPane(rawValue: UserDefaults.standard[.selectedInspectorPaneIndex]) {
+        if let pane = InspectorPane(rawValue: UserDefaults.standard[.selectedInspectorPane]) {
             self.selectedTabViewItemIndex = pane.rawValue
         }
         
@@ -146,7 +145,7 @@ final class InspectorViewController: NSTabViewController {
             // ignore initial setting that select 0
             guard oldValue != -1 else { return }
             
-            UserDefaults.standard[.selectedInspectorPaneIndex] = selectedTabViewItemIndex
+            UserDefaults.standard[.selectedInspectorPane] = selectedTabViewItemIndex
         }
     }
     
@@ -183,9 +182,6 @@ private extension InspectorPane {
             case .document:
                 String(localized: "InspectorPane.document.label",
                        defaultValue: "Document Inspector", table: "Document")
-            case .outline:
-                String(localized: "InspectorPane.outline.label",
-                       defaultValue: "Outline", table: "Document")
             case .warnings:
                 String(localized: "InspectorPane.warnings.label",
                        defaultValue: "Warnings", table: "Document")
@@ -198,7 +194,6 @@ private extension InspectorPane {
         
         switch self {
             case .document: "document"
-            case .outline: "list.bullet.indent"
             case .warnings: "exclamationmark.triangle"
         }
     }
@@ -213,8 +208,6 @@ private extension InspectorPane {
         switch self {
             case .document:
                 InspectorPaneHostingController(rootView: DocumentInspectorView(document: document))
-            case .outline:
-                InspectorPaneHostingController(rootView: OutlineInspectorView(document: document))
             case .warnings:
                 InspectorPaneHostingController(rootView: WarningInspectorView(document: document))
         }

@@ -34,9 +34,6 @@ final class TopBar: NSView, ChromeColoring {
             var toolTip: String
         }
 
-        /// The sidebar toggle, or `nil` if the window has no sidebar.
-        var sidebar: Toggle?
-
         /// Whether the document history can go back and forward, or `nil` if the window has no history.
         var history: (back: Bool, forward: Bool)?
 
@@ -65,7 +62,6 @@ final class TopBar: NSView, ChromeColoring {
     /// Returns the current widths of the side columns.
     var columnProvider: (() -> Columns)?
 
-    let sidebarCell = TopBarCell()
     let backCell = TopBarCell()
     let forwardCell = TopBarCell()
     let runCell = TopBarCell()
@@ -122,7 +118,6 @@ final class TopBar: NSView, ChromeColoring {
         self.editedField.toolTip = String(localized: "Document has unsaved changes", table: "Document",
                                           comment: "tooltip for the “edited” indicator in the window tab")
 
-        self.sidebarCell.symbolName = "sidebar.leading"
         self.backCell.symbolName = "chevron.backward"
         self.forwardCell.symbolName = "chevron.forward"
         self.inspectorCell.symbolName = "sidebar.trailing"
@@ -136,7 +131,7 @@ final class TopBar: NSView, ChromeColoring {
         self.forwardCell.toolTip = String(localized: "Toolbar.documentHistory.forward.tooltip",
                                           defaultValue: "Go to the next document", table: "Document")
 
-        for cell in [self.sidebarCell, self.backCell, self.forwardCell, self.runCell, self.inspectorCell] {
+        for cell in [self.backCell, self.forwardCell, self.runCell, self.inspectorCell] {
             self.addSubview(cell)
         }
 
@@ -195,22 +190,13 @@ final class TopBar: NSView, ChromeColoring {
             view.frame = self.mirrored(NSRect(x: x, y: 0, width: cellWidth, height: height))
         }
 
-        // the sidebar toggle ends the sidebar’s part, but stays clear of the window buttons
+        // the content starts after the sidebar, or else after the window buttons
         var contentStart = (columns.leading > 0) ? columns.leading + 1 : buttonsEnd
-        if state.sidebar != nil {
-            let x = max(columns.leading - cellWidth, buttonsEnd)
-            place(self.sidebarCell, at: x)
-            if x + cellWidth >= contentStart {
-                contentStart = x + cellWidth
-                if columns.leading == 0 {
-                    if x > 0 { line(at: x - 1) }
-                    line(at: contentStart)
-                    contentStart += 1
-                }
-            }
-        }
         if columns.leading > 0 {
             line(at: columns.leading)
+        } else if buttonsEnd > 0 {
+            line(at: buttonsEnd)
+            contentStart = buttonsEnd + 1
         }
 
         if state.history != nil {
@@ -289,14 +275,6 @@ final class TopBar: NSView, ChromeColoring {
 
         self.state = state
 
-        self.sidebarCell.isHidden = (state.sidebar == nil)
-        if let sidebar = state.sidebar {
-            self.sidebarCell.isOn = sidebar.isOn
-            self.sidebarCell.isEnabled = sidebar.isEnabled
-            self.sidebarCell.toolTip = sidebar.toolTip
-            self.sidebarCell.label = sidebar.toolTip
-        }
-
         self.backCell.isHidden = (state.history == nil)
         self.forwardCell.isHidden = (state.history == nil)
         self.backCell.isEnabled = state.history?.back ?? false
@@ -333,7 +311,7 @@ final class TopBar: NSView, ChromeColoring {
         self.subtitleField.textColor = secondaryText
         self.editedField.textColor = secondaryText
 
-        for cell in [self.sidebarCell, self.backCell, self.forwardCell, self.runCell, self.inspectorCell] {
+        for cell in [self.backCell, self.forwardCell, self.runCell, self.inspectorCell] {
             cell.fillColor = cell.isOn ? (style?.selection ?? .controlAccentColor) : nil
             cell.pressedColor = style?.fill ?? .quaternaryLabelColor
             cell.contentTintColor = if cell.isOn {

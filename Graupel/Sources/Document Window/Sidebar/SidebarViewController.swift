@@ -25,34 +25,44 @@
 
 import AppKit
 import SwiftUI
-import ControlUI
 
 enum SidebarPane: Int, CaseIterable {
     
     case fileBrowser
     case find
+    case outline
 }
 
 
-final class SidebarViewController: SidebarTabViewController {
+/// The panes beside the content, which the icon rail chooses among.
+final class SidebarViewController: NSTabViewController {
     
     // MARK: Public Properties
     
-    var document: DirectoryDocument
-    var selectedPane: SidebarPane  { SidebarPane(rawValue: self.selectedTabViewItemIndex) ?? .fileBrowser }
+    /// The panes of the window, in the order the icon rail shows them. Files and Find need a folder.
+    let panes: [SidebarPane]
+    /// The document of the selected tab, which the Outline describes.
+    var fileDocument: DataDocument?  { didSet { self.updateDocument() } }
+    /// Called when another pane is selected.
+    var paneDidChange: (() -> Void)?
+    
+    var selectedPane: SidebarPane  { self.panes[safe: self.selectedTabViewItemIndex] ?? self.panes[0] }
     
     
     // MARK: Private Properties
     
+    private let directoryDocument: DirectoryDocument?
     private let chromeBackgroundView = NSView()
     private var chromeObserver: Task<Void, Never>?
     
     
     // MARK: Lifecycle
     
-    init(document: DirectoryDocument) {
+    init(directoryDocument: DirectoryDocument?, fileDocument: DataDocument?) {
         
-        self.document = document
+        self.directoryDocument = directoryDocument
+        self.fileDocument = fileDocument
+        self.panes = (directoryDocument == nil) ? [.outline] : SidebarPane.allCases
         
         super.init(nibName: nil, bundle: nil)
     }
@@ -69,12 +79,15 @@ final class SidebarViewController: SidebarTabViewController {
         
         super.viewDidLoad()
         
+        // the icon rail switches the panes
+        self.tabStyle = .unspecified
+        
         // set identifier for pane restoration
         self.tabView.identifier = NSUserInterfaceItemIdentifier("SidebarTabView")
         
-        self.tabViewItems = SidebarPane.allCases.map { pane in
-            let item = NSTabViewItem(viewController: pane.viewController(document: self.document))
-            item.image = NSImage(systemSymbolName: pane.systemImage, accessibilityDescription: pane.label)
+        self.tabViewItems = self.panes.map { pane in
+            let item = NSTabViewItem(viewController: pane.viewController(directoryDocument: self.directoryDocument,
+                                                                         fileDocument: self.fileDocument))
             item.label = pane.label
             return item
         }
@@ -90,6 +103,16 @@ final class SidebarViewController: SidebarTabViewController {
         self.view.setAccessibilityElement(true)
         self.view.setAccessibilityRole(.group)
         self.view.setAccessibilityLabel(String(localized: "Sidebar", table: "Document", comment: "accessibility label"))
+    }
+    
+    
+    override var selectedTabViewItemIndex: Int {
+        
+        didSet {
+            guard selectedTabViewItemIndex != oldValue else { return }
+            
+            self.paneDidChange?()
+        }
     }
     
     
@@ -116,6 +139,34 @@ final class SidebarViewController: SidebarTabViewController {
         self.chromeObserver?.cancel()
         self.chromeObserver = nil
     }
+    
+    
+    // MARK: Public Methods
+    
+    /// Shows the given pane, if the window has it.
+    ///
+    /// - Returns: The view of the pane, or `nil` if the window doesn’t have it.
+    @discardableResult func select(_ pane: SidebarPane) -> NSView? {
+        
+        guard let index = self.panes.firstIndex(of: pane) else { return nil }
+        
+        self.selectedTabViewItemIndex = index
+        
+        return self.tabViewItems[index].viewController?.view
+    }
+    
+    
+    // MARK: Private Methods
+    
+    /// Updates the document in the panes that describe it.
+    private func updateDocument() {
+        
+        guard self.isViewLoaded else { return }
+        
+        for case let viewController as any InspectorPaneHosting in self.tabViewItems.map(\.viewController) {
+            viewController.document = self.fileDocument
+        }
+    }
 }
 
 
@@ -131,6 +182,19 @@ extension SidebarPane {
                 String(localized: "SidebarPane.find.label",
                        defaultValue: "Folder Find", table: "Document",
                        comment: "noun; feature searching for text in documents within a folder")
+            case .outline:
+                String(localized: "InspectorPane.outline.label",
+                       defaultValue: "Outline", table: "Document")
+        }
+    }
+    
+    
+    var systemImage: String {
+        
+        switch self {
+            case .fileBrowser: "folder"
+            case .find: "magnifyingglass"
+            case .outline: "list.bullet.indent"
         }
     }
 }
@@ -138,22 +202,15 @@ extension SidebarPane {
 
 private extension SidebarPane {
     
-    var systemImage: String {
-        
-        switch self {
-            case .fileBrowser: "folder"
-            case .find: "magnifyingglass"
-        }
-    }
-    
-    
-    @MainActor func viewController(document: DirectoryDocument) -> sending NSViewController {
+    @MainActor func viewController(directoryDocument: DirectoryDocument?, fileDocument: DataDocument?) -> sending NSViewController {
         
         switch self {
             case .fileBrowser:
-                FileBrowserViewController(document: document)
+                FileBrowserViewController(document: directoryDocument!)
             case .find:
-                NSHostingController(rootView: FolderFindView(model: FolderFinder(document: document)))
+                NSHostingController(rootView: FolderFindView(model: FolderFinder(document: directoryDocument!)))
+            case .outline:
+                InspectorPaneHostingController(rootView: OutlineInspectorView(document: fileDocument))
         }
     }
 }
@@ -168,6 +225,5 @@ private extension SidebarViewController {
         
         self.chromeBackgroundView.isHidden = (style == nil)
         self.chromeBackgroundView.layer?.backgroundColor = style?.sidebar.cgColor
-        self.tabBarColors = style?.tabBarColors
     }
 }
