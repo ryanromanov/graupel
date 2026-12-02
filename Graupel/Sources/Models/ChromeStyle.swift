@@ -47,10 +47,10 @@ struct ChromeStyle: Equatable {
     /// The color of the active item.
     var accent: NSColor
     
-    /// The solid fill of the selected tab or row.
+    /// The fill of the selected tab or row: the theme's selection color.
     var selection: NSColor
     
-    /// The color of text and icons on the selection.
+    /// The color of text on the selection.
     var onSelection: NSColor
     
     /// The fill of text fields.
@@ -73,10 +73,6 @@ struct ChromeStyle: Equatable {
     }
     
     
-    /// The lowest contrast between the selection and the text on it.
-    ///
-    /// Short labels stay readable here, and a higher value would lose the muted color.
-    static let minimumContrast = 3.5
     
     
     /// The icon colors of light themes that differ from the colors they give code.
@@ -102,7 +98,6 @@ struct ChromeStyle: Equatable {
         self.border = background.mixed(with: text, fraction: 0.12)
         self.text = text
         self.secondaryText = background.mixed(with: text, fraction: 0.55)
-        let accent = theme.keywords.color.usingColorSpace(.sRGB) ?? theme.keywords.color
         self.accent = theme.keywords.color
         self.fill = background.mixed(with: text, fraction: 0.08)
         self.isDark = theme.isDarkTheme
@@ -112,34 +107,10 @@ struct ChromeStyle: Equatable {
                                      attributes: theme.attributes.color,
                                      variables: theme.variables.color)
         
-        // a grayed accent, moved away from the text color on it until the text is easy to read
-        let onSelection: NSColor = theme.isDarkTheme ? background : .white
-        let away: NSColor = theme.isDarkTheme ? .white : .black
-        var selection = accent.mixed(with: background.mixed(with: text, fraction: 0.45), fraction: 0.45)
-        for _ in 0..<40 where selection.contrastRatio(with: onSelection) < Self.minimumContrast {
-            selection = selection.mixed(with: away.usingColorSpace(.sRGB) ?? away, fraction: 0.04)
-        }
-        self.selection = selection
-        // a custom theme can leave too little room, so fall back to black or white
-        self.onSelection = (selection.contrastRatio(with: onSelection) >= Self.minimumContrast)
-            ? onSelection
-            : [NSColor.black, .white].max { selection.contrastRatio(with: $0) < selection.contrastRatio(with: $1) }!
-    }
-}
-
-
-extension ChromeStyle {
-    
-    /// A darker, richer shade of the accent, which stands out on the selection of a dark theme.
-    var deepAccent: NSColor {
-        
-        guard let accent = self.accent.usingColorSpace(.sRGB) else { return self.accent }
-        
-        return NSColor(colorSpace: .sRGB,
-                       hue: accent.hueComponent,
-                       saturation: min(accent.saturationComponent * 1.2, 1),
-                       brightness: accent.brightnessComponent * 0.58,
-                       alpha: 1)
+        // the theme's own selection color, so a selected row matches selected text in the editor
+        let selection = theme.selectionColor.usingColorSpace(.sRGB) ?? theme.selectionColor
+        self.selection = (selection.alphaComponent < 1) ? background.mixed(with: selection, fraction: selection.alphaComponent) : selection
+        self.onSelection = text
     }
 }
 
@@ -191,7 +162,7 @@ extension ChromeStyle {
     /// The colors of the sidebar’s and inspector’s pane switchers.
     var tabBarColors: FlatTabBar.Colors {
         
-        FlatTabBar.Colors(selection: self.selection, onSelection: self.onSelection,
+        FlatTabBar.Colors(selection: self.selection, onSelection: self.accent,
                           icon: self.secondaryText, border: self.border)
     }
 }

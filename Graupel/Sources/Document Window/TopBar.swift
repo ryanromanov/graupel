@@ -315,7 +315,7 @@ final class TopBar: NSView, ChromeColoring {
             cell.fillColor = cell.isOn ? (style?.selection ?? .controlAccentColor) : nil
             cell.pressedColor = style?.fill ?? .quaternaryLabelColor
             cell.contentTintColor = if cell.isOn {
-                style?.onSelection ?? .alternateSelectedControlTextColor
+                style?.accent ?? .alternateSelectedControlTextColor
             } else if !cell.isEnabled {
                 secondaryText.withAlphaComponent(0.4)
             } else if cell === self.runCell {

@@ -308,7 +308,7 @@ private struct OutlineRowView: View {
                     .italic(self.item.value.style.contains(.italic))
                 } icon: {
                     if let kind = self.item.value.kind {
-                        kind.icon(style: self.style, color: self.isSelected ? self.style.map(kind.selectedColor(in:)) : nil)
+                        kind.icon(style: self.style)
                             .imageScale(kind == .mark ? .medium : .large)
                             .accessibilityLabel(kind.label)
                             .padding(.trailing, 4)

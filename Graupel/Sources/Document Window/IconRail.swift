@@ -157,7 +157,7 @@ final class IconRail: NSView, ChromeColoring {
         for cell in self.paneCells + [self.settingsCell] {
             cell.fillColor = cell.isOn ? (style?.selection ?? .controlAccentColor) : nil
             cell.pressedColor = style?.fill ?? .quaternaryLabelColor
-            cell.contentTintColor = cell.isOn ? (style?.onSelection ?? .alternateSelectedControlTextColor) : secondaryText
+            cell.contentTintColor = cell.isOn ? (style?.accent ?? .alternateSelectedControlTextColor) : secondaryText
         }
         
         self.needsDisplay = true
