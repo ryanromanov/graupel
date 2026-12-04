@@ -80,6 +80,19 @@ struct FormatSettingsView: View {
     }
     
     
+    /// The syntaxes to choose as the default, with the current one kept if it doesn’t exist any more.
+    private var syntaxChoices: [FlatChoice<String>] {
+        
+        var choices: [FlatChoice<String>] = [.item(SyntaxName.none, Text(.init("SyntaxName.none", defaultValue: "None"))), .divider]
+        
+        if !(self.syntaxNames + [SyntaxName.none]).contains(self.syntax) {
+            choices.append(.item(self.syntax, Text(self.syntax)))
+        }
+        
+        return choices + self.syntaxNames.map { .item($0, Text($0)) }
+    }
+    
+    
     var body: some View {
         
         Grid(alignment: .leadingFirstTextBaseline) {
@@ -88,14 +101,8 @@ struct FormatSettingsView: View {
                     .accessibilityLabeledPair(role: .label, id: "lineEnding", in: self.accessibility)
                     .gridColumnAlignment(.trailing)
                 
-                Picker(selection: $lineEnding) {
-                    ForEach(LineEnding.allCases.filter(\.isBasic), id: \.self) {
-                        Text(verbatim: "\($0.description) (\($0.label))")
-                            .tag($0.index)
-                    }
-                } label: {
-                    EmptyView()
-                }
+                FlatMenu(selection: $lineEnding,
+                         choices: LineEnding.allCases.filter(\.isBasic).map { .item($0.index, Text(verbatim: "\($0.description) (\($0.label))")) })
                 .accessibilityLabeledPair(role: .content, id: "lineEnding", in: self.accessibility)
             }
             
@@ -107,20 +114,10 @@ struct FormatSettingsView: View {
                     .accessibilityLabeledPair(role: .label, id: "fileEncoding", in: self.accessibility)
                     .gridColumnAlignment(.trailing)
                 
-                Picker(selection: self.fileEncoding) {
-                    ForEach(self.encodingManager.fileEncodings.enumerated(), id: \.offset) { _, encoding in
-                        if let encoding {
-                            Text(encoding.localizedName)
-                                .tag(encoding)
-                        } else {
-                            Divider()
-                        }
-                    }
-                } label: {
-                    EmptyView()
-                }
-                .buttonSizing(.flexible)
-                .frame(maxWidth: 260)
+                FlatMenu(selection: self.fileEncoding,
+                         choices: self.encodingManager.fileEncodings.map { encoding in
+                             encoding.map { .item($0, Text($0.localizedName)) } ?? .divider
+                         })
                 .accessibilityLabeledPair(role: .content, id: "fileEncoding", in: self.accessibility)
             }
             
@@ -153,27 +150,7 @@ struct FormatSettingsView: View {
                     .accessibilityLabeledPair(role: .label, id: "syntax", in: self.accessibility)
                     .gridColumnAlignment(.trailing)
                 
-                Picker(selection: $syntax) {
-                    Text(.init("SyntaxName.none", defaultValue: "None"))
-                        .tag(SyntaxName.none)
-                    
-                    Divider()
-                    
-                    if !(self.syntaxNames + [SyntaxName.none]).contains(self.syntax) {
-                        Text(self.syntax).tag(self.syntax)
-                            .help(.init("This syntax does not exist",
-                                        table: "FormatSettings", comment: "tooltip"))
-                            .foregroundStyle(.secondary)
-                    }
-                    
-                    ForEach(self.syntaxNames, id: \.self) {
-                        Text($0).tag($0)
-                    }
-                } label: {
-                    EmptyView()
-                }
-                .buttonSizing(.flexible)
-                .frame(maxWidth: 260)
+                FlatMenu(selection: $syntax, choices: self.syntaxChoices)
                 .accessibilityLabeledPair(role: .content, id: "syntax", in: self.accessibility)
             }
             
@@ -283,8 +260,7 @@ private struct SyntaxListView: View {
         }
         .scrollEdgeEffectStyle(.hard, for: .bottom)
         .listStyle(.plain)
-        .clipShape(.rect(cornerRadius: 7, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.separator))
+        .flatListFrame()
         .dragContainer { draggedItemIDs in
             draggedItemIDs.compactMap { name in
                 self.manager.urlForUserSetting(name: name)

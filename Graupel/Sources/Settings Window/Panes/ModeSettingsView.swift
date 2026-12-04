@@ -91,6 +91,7 @@ private struct ModeListView: View {
                 ForEach(Syntax.Kind.allCases, id: \.self) { kind in
                     Text(kind.label)
                         .tag(Mode.kind(kind))
+                        .flatRowSelection(self.selection == .kind(kind))
                         .listRowSeparator(.hidden)
                 }
             }
@@ -108,6 +109,7 @@ private struct ModeListView: View {
                             }
                         }
                         .tag(mode)
+                        .flatRowSelection(self.selection == mode)
                         .foregroundStyle(available ? .primary : .secondary)
                         .lineLimit(1)
                         .help(available ? "" : String(localized: "This syntax does not exist", table: "ModeSettings", comment: "tooltip"))
@@ -129,8 +131,7 @@ private struct ModeListView: View {
             }
         }
         .scrollEdgeEffectStyle(.hard, for: .bottom)
-        .clipShape(.rect(cornerRadius: 7, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.separator))
+        .flatListFrame()
         .contextMenu(forSelectionType: Mode.self) { selections in
             if let selection = selections.first {
                 self.contextMenu(for: selection)
@@ -315,12 +316,10 @@ private struct ModeIndentOptionsView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(.init("Prefer using", table: "EditSettings"))
                         .accessibilityLabeledPair(role: .label, id: "expandsTab", in: self.accessibility)
-                    Picker(selection: self.expandsTab) {
-                        Text("Spaces", tableName: "EditSettings", comment: "noun; menu item; indent style").tag(true)
-                        Text("Tabs", tableName: "EditSettings", comment: "noun; menu item; indent style").tag(false)
-                    } label: {
-                        EmptyView()
-                    }
+                    FlatMenu(selection: self.expandsTab, choices: [
+                        .item(true, Text("Spaces", tableName: "EditSettings", comment: "noun; menu item; indent style")),
+                        .item(false, Text("Tabs", tableName: "EditSettings", comment: "noun; menu item; indent style")),
+                    ])
                     .accessibilityLabeledPair(role: .content, id: "expandsTab", in: self.accessibility)
                 }
                 

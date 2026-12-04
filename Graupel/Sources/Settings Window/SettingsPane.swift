@@ -93,7 +93,7 @@ enum SettingsPane: String, CaseIterable {
     /// The content view.
     @MainActor var view: any View {
         
-        self.paneView.themeTinted()
+        AnyView(self.paneView).flatControls().flatCard().themeTinted()
     }
     
     

@@ -97,6 +97,7 @@ private struct LanguageServerListView: View {
             ForEach(self.syntaxNames, id: \.self) { syntaxName in
                 Text(syntaxName)
                     .tag(syntaxName)
+                    .flatRowSelection(self.selection == syntaxName)
                     .lineLimit(1)
                     .listRowSeparator(.hidden)
             }
@@ -114,8 +115,7 @@ private struct LanguageServerListView: View {
             }
         }
         .scrollEdgeEffectStyle(.hard, for: .bottom)
-        .clipShape(.rect(cornerRadius: 7, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.separator))
+        .flatListFrame()
         .accessibilityLabel(.init("Languages", table: "LanguageServerSettings"))
     }
     
@@ -219,6 +219,7 @@ private struct LanguageServerOptionsView: View {
                               prompt: Text(defaultCommand?.commandLine ?? ""))
                     .labelsVisibility(.hidden)
                     .font(.body.monospaced())
+                    .flatTextField()
                     .focused($isCommandFocused)
                     .onSubmit { self.saveCommandLine() }
                     .onChange(of: self.isCommandFocused) { _, isFocused in
@@ -274,6 +275,7 @@ private struct LanguageServerOptionsView: View {
                               prompt: Text(defaultRunCommand?.commandLine ?? ""))
                     .labelsVisibility(.hidden)
                     .font(.body.monospaced())
+                    .flatTextField()
                     .focused($isRunCommandFocused)
                     .onSubmit { self.saveRunCommandLine() }
                     .onChange(of: self.isRunCommandFocused) { _, isFocused in

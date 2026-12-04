@@ -64,7 +64,15 @@ private struct ThemeTint: ViewModifier {
         
         content
             .tint(self.chrome.style.map { Color(nsColor: $0.accent) })
+            .environment(\.chromeStyle, self.chrome.style)
     }
+}
+
+
+extension EnvironmentValues {
+    
+    /// The chrome of the window theme, for views that draw their own controls. `nil` draws with the system style.
+    @Entry var chromeStyle: ChromeStyle?
 }
 
 

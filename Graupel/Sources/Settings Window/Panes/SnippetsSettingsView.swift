@@ -130,8 +130,8 @@ private struct CommandSnippetsView: View {
                 
                 self.items[id: id]?.format = format
             }
-            .tableStyle(.bordered)
-            .border(Color(nsColor: .gridColor))
+            .tableStyle(.inset)
+            .flatListFrame()
             
             HStack(alignment: .firstTextBaseline) {
                 AddRemoveButton($items, selection: $selection, newItem: self.manager.createUntitledSetting())
@@ -222,8 +222,8 @@ private struct FileDropView: View {
                 
                 self.items[id: id]?.format = format
             }
-            .tableStyle(.bordered)
-            .border(Color(nsColor: .gridColor))
+            .tableStyle(.inset)
+            .flatListFrame()
             
             HStack(alignment: .firstTextBaseline) {
                 AddRemoveButton($items, selection: $selection, newItem: Item())
@@ -306,18 +306,9 @@ private struct SyntaxPicker: View {
     
     var body: some View {
         
-        Picker(selection: $selection) {
-            Text("All", tableName: "SnippetsSettings")
-                .foregroundStyle(.tertiary)
-                .tag(String?.none)
-            Divider()
-            ForEach(self.syntaxes, id: \.self) {
-                Text($0)
-                    .tag($0, includeOptional: true)
-            }
-        } label: {
-            EmptyView()
-        }
+        FlatMenu(selection: $selection,
+                 choices: [.item(nil, Text("All", tableName: "SnippetsSettings")), .divider]
+                          + self.syntaxes.map { .item(Optional($0), Text($0)) })
     }
 }
 
@@ -347,8 +338,7 @@ private struct InsertionFormatView<Variable: TokenRepresentable, MenuContent: Vi
             
             TokenTextEditor<Variable>(text: $text)
                 .accessibilityLabeledPair(role: .content, id: "insertionFormat", in: self.accessibility)
-                .clipShape(.rect(cornerRadius: 7, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.separator))
+                .flatListFrame()
                 .frame(height: 100)
                 .overlay {
                     if let prompt {

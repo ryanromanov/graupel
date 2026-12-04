@@ -24,7 +24,7 @@ import SwiftUI
 /// The list of panes at the left edge of the Settings window: plain labels, the selected one on the theme’s selection color.
 struct SettingsRail: View {
     
-    static let width: Double = 150
+    static let width: Double = 160
     
     let panes: [SettingsPane]
     @Binding var selection: SettingsPane
@@ -43,7 +43,7 @@ struct SettingsRail: View {
                     Text(pane.label)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, 10)
                         .frame(height: 34)
                         .contentShape(Rectangle())
                 }
@@ -52,6 +52,7 @@ struct SettingsRail: View {
             }
             Spacer(minLength: 0)
         }
+        .padding(.horizontal, 8)
         .padding(.top, 44)  // below the window buttons
         .frame(width: Self.width)
         .frame(maxHeight: .infinity)
@@ -74,7 +75,7 @@ struct SettingsRail: View {
             
             configuration.label
                 .foregroundStyle(self.foreground)
-                .background(self.isSelected ? self.selection : .clear)
+                .background(self.isSelected ? self.selection : .clear, in: RoundedRectangle(cornerRadius: ChromeStyle.Radius.control, style: .continuous))
         }
         
         

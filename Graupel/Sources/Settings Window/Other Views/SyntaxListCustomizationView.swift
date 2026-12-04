@@ -55,8 +55,7 @@ struct SyntaxListCustomizationView: View {
                     .listRowSeparator(.hidden)
             }
             .scrollContentBackground(.hidden)
-            .clipShape(.rect(cornerRadius: 7, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.separator))
+            .flatListFrame()
             .frame(minHeight: 100, idealHeight: 250)
             
             HStack {

@@ -64,8 +64,7 @@ struct ThemeView: View {
                 }
         }
         .background()
-        .clipShape(.rect(cornerRadius: 7, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.separator))
+        .flatListFrame()
         .onAppear {
             // show the editor’s theme, including after a change in the menus above
             // -> Subscribe once. A publisher made in `body` would be subscribed again on every update,
