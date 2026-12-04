@@ -72,8 +72,7 @@ struct FindPanelFieldView: View {
                 }
             }
             .onModifierKeysChanged(mask: .shift) { _, new in self.isPressingShift = new.contains(.shift) }
-            .clipShape(.rect(cornerRadius: 7))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(.separator))
+            .flatListFrame()
             .overlay(alignment: .top) {
                 HStack(alignment: .firstTextBaseline) {
                     HistoryMenu(.init("Recent Searches", table: "TextFind", comment: "menu item header"),
@@ -95,8 +94,7 @@ struct FindPanelFieldView: View {
                           mode: .replacement(unescapes: self.unescapesReplacementString),
                           isRegularExpression: self.usesRegularExpression,
                           trailingInset: self.replaceMessageWidth)
-            .clipShape(.rect(cornerRadius: 7))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(.separator))
+            .flatListFrame()
             .overlay(alignment: .top) {
                 HStack(alignment: .firstTextBaseline) {
                     HistoryMenu(.init("Recent Replacements", table: "TextFind", comment: "menu item header"),

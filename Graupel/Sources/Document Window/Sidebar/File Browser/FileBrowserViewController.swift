@@ -1434,7 +1434,8 @@ private final class FileBrowserTableRowView: NSTableRowView {
         
         // the same solid block whether or not the list has the focus
         style.selection.setFill()
-        self.bounds.fill()
+        let radius = ChromeStyle.Radius.control
+        NSBezierPath(roundedRect: self.bounds.insetBy(dx: 6, dy: 0), xRadius: radius, yRadius: radius).fill()
     }
     
     

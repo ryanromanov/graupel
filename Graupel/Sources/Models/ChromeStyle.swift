@@ -163,13 +163,13 @@ extension ChromeStyle {
     enum Radius {
         
         /// Checkboxes and small badges.
-        static let small: CGFloat = 3
+        static let small: CGFloat = CornerRadius.small
         
         /// Fields, segmented controls, buttons, and rows of a list.
-        static let control: CGFloat = 4
+        static let control: CGFloat = CornerRadius.control
         
         /// Cards, popovers and panels.
-        static let panel: CGFloat = 8
+        static let panel: CGFloat = CornerRadius.panel
     }
     
     

@@ -202,7 +202,6 @@ final class TopBar: NSView, ChromeColoring {
         if state.history != nil {
             for cell in [self.backCell, self.forwardCell] {
                 place(cell, at: contentStart)
-                line(at: contentStart + cellWidth)
                 contentStart += cellWidth + 1
             }
         }
@@ -215,7 +214,6 @@ final class TopBar: NSView, ChromeColoring {
             line(at: contentEnd)
         } else {
             contentEnd = width - cellWidth - 1
-            line(at: contentEnd)
         }
         contentEnd = min(contentEnd, width - cellWidth)
         place(self.runCell, at: contentEnd - cellWidth)
@@ -416,7 +414,8 @@ final class TopBarCell: NSButton {
 
         if let color = self.fillColor ?? (self.isHighlighted ? self.pressedColor : nil) {
             color.setFill()
-            self.bounds.fill()
+            let radius = ChromeStyle.Radius.control
+            NSBezierPath(roundedRect: self.bounds.insetBy(dx: 3, dy: 3), xRadius: radius, yRadius: radius).fill()
         }
 
         super.draw(dirtyRect)

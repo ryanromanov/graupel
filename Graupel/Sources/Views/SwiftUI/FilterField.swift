@@ -96,7 +96,7 @@ struct FilterField: NSViewRepresentable {
 }
 
 
-/// A search field with square corners and a solid fill.
+/// A search field with rounded corners and a solid fill.
 class FlatSearchField: NSSearchField {
     
     override static var cellClass: AnyClass? {
@@ -160,7 +160,8 @@ class FlatSearchField: NSSearchField {
     override func draw(_ dirtyRect: NSRect) {
         
         ((self.window as? DocumentWindow)?.chrome?.style?.fill ?? .quaternarySystemFill).setFill()
-        self.bounds.fill()
+        let radius = ChromeStyle.Radius.control
+        NSBezierPath(roundedRect: self.bounds, xRadius: radius, yRadius: radius).fill()
         
         super.draw(dirtyRect)
     }

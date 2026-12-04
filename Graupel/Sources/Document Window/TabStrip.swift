@@ -422,7 +422,7 @@ private final class TabCell: NSView {
 
         let buttonSize: CGFloat = 18
         let padding: CGFloat = (width < 100) ? 6 : 12
-        self.closeButton.frame = mirrored(NSRect(x: width - buttonSize - 5, y: ((self.bounds.height - buttonSize) / 2).rounded(), width: buttonSize, height: buttonSize))
+        self.closeButton.frame = mirrored(NSRect(x: width - buttonSize - 7, y: ((self.bounds.height - buttonSize) / 2).rounded(), width: buttonSize, height: buttonSize))
 
         let labelEnd = self.closeButton.isHidden ? width - padding : width - buttonSize - 8
         let labelHeight = ceil(self.label.cell?.cellSize.height ?? 16)
@@ -441,17 +441,19 @@ private final class TabCell: NSView {
 
         let style = self.strip?.style
 
-        if self.item.isSelected {
-            (style?.selection ?? .controlAccentColor).setFill()
-            self.bounds.fill()
+        // a rounded tab inside its slot, which leaves the gap between tabs
+        let fill: NSColor? = if self.item.isSelected {
+            style?.selection ?? .controlAccentColor
         } else if self.isHovered {
-            (style?.fill ?? .quaternaryLabelColor).setFill()
-            self.bounds.fill()
+            style?.fill ?? .quaternaryLabelColor
+        } else {
+            nil
         }
-
-        (style?.border ?? .separatorColor).setFill()
-        let lineX = (self.userInterfaceLayoutDirection == .rightToLeft) ? 0 : self.bounds.width - 1
-        NSRect(x: lineX, y: 0, width: 1, height: self.bounds.height).fill()
+        if let fill {
+            fill.setFill()
+            let radius = ChromeStyle.Radius.control
+            NSBezierPath(roundedRect: self.bounds.insetBy(dx: 2, dy: 4), xRadius: radius, yRadius: radius).fill()
+        }
     }
 
 
