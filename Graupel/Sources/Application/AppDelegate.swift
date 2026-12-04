@@ -89,7 +89,7 @@ extension Logger {
     
     private var menuUpdateObservers: [Task<Void, Never>] = []
     
-    private lazy var settingsWindowController = SettingsWindowController<SettingsPane>()
+    private lazy var settingsWindowController = SettingsWindowController()
     private weak var aboutPanel: NSPanel?
     
     @IBOutlet private weak var encodingsMenu: NSMenu?
