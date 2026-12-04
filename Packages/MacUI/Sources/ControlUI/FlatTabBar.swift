@@ -221,7 +221,7 @@ private final class FlatTabButton: NSButton {
         
         if let fillColor {
             fillColor.setFill()
-            self.bounds.fill()
+            NSBezierPath(roundedRect: self.bounds.insetBy(dx: 3, dy: 4), xRadius: CornerRadius.control, yRadius: CornerRadius.control).fill()
         }
         
         super.draw(dirtyRect)

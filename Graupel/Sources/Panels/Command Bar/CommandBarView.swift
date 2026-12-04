@@ -255,7 +255,7 @@ private struct ActionCommandView: View {
         .padding(.horizontal, 10)
         .contentShape(.rect)  // for clicking
         .foregroundStyle(self.isSelected ? AnyShapeStyle(self.selectedText) : AnyShapeStyle(.primary))
-        .background(self.isSelected ? self.selectionFill : .clear, in: .rect(cornerRadius: 7))
+        .background(self.isSelected ? self.selectionFill : .clear, in: .rect(cornerRadius: ChromeStyle.Radius.control, style: .continuous))
     }
     
     
@@ -360,8 +360,8 @@ private struct CommandBarSurface: ViewModifier {
         if let style {
             content
                 .background(Color(nsColor: style.background))
-                .clipShape(.rect(cornerRadius: 12))
-                .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(nsColor: style.border)) }
+                .clipShape(.rect(cornerRadius: ChromeStyle.Radius.panel + 2, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: ChromeStyle.Radius.panel + 2, style: .continuous).strokeBorder(Color(nsColor: style.border)) }
         } else {
             content
                 .glassEffect(in: .rect)
