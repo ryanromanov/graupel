@@ -24,9 +24,8 @@
 //
 
 import SwiftUI
-import ControlUI
 
-enum SettingsPane: String, ControlUI.SettingsPane {
+enum SettingsPane: String, CaseIterable {
     
     case general
     case appearance
@@ -87,24 +86,6 @@ enum SettingsPane: String, ControlUI.SettingsPane {
                 String(localized: "SettingsPane.integration.label",
                        defaultValue: "Integration",
                        table: "Settings")
-        }
-    }
-    
-    
-    /// The symbol image for tab item.
-    var systemSymbolName: String {
-        
-        switch self {
-            case .general: "gearshape"
-            case .appearance: "eyeglasses"
-            case .window: "uiwindow.split.2x1"
-            case .edit: "square.and.pencil"
-            case .mode: "switch.2"
-            case .format: "text.document"
-            case .snippets: "text.viewfinder"
-            case .shortcuts: "keyboard"
-            case .languageServers: "checkmark.seal"
-            case .integration: "apple.terminal.fill"
         }
     }
     

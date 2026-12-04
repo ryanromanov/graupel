@@ -30,6 +30,8 @@
   used a removed theme, the editor now matches the window.
 - Simplify the Graupel theme’s colors: variables use the text color, and values (`true`, `false`) share the number
   color and attributes share the command color, so each hue means one thing.
+- Redraw the Settings window in the window theme’s colors, with a list of the panes at the left instead of a toolbar
+  that ran off the edge, so every pane is visible. It follows the window theme, and changes with it.
 - Boreas: highlight the type `int`, which replaced `integer`.
 - Boreas: highlight `@`, which now marks a write that reaches the caller, and stop highlighting `update`, which
   Boreas no longer has as a keyword.
