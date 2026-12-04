@@ -46,6 +46,8 @@
   (Edit > Complete) or Option-Esc instead.
 - Draw the selected sidebar tab in the window theme’s own color in light themes.
 - Open a folder window for the first time with a narrower sidebar.
+- Fix AppleScript: the selection, a folder document’s current document, and commands such as `jump`, `find` and
+  `write to console` did nothing since the rename; they work again.
 - Help: say that the Boreas server can format a document, and fix the README's statements that Graupel doesn't
   update itself and that `brew upgrade` keeps it current.
 

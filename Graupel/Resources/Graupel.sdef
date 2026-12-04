@@ -42,7 +42,7 @@
         </enumeration>
         
         <class-extension extends="document" description="A Graupel document.">
-            <cocoa class="CotEditor.TextDocument"/>
+            <cocoa class="Graupel.TextDocument"/>
             <access-group identifier="com.ryanromanov.Graupel.edit" access="rw"/>
             <contents name="text" code="ctxt" type="attribute run" access="rw" description="The whole text of the document.">
                 <cocoa key="scriptTextStorage"/>
@@ -105,14 +105,14 @@
         </class-extension>
         
         <class name="folder document" plural="folder documents" code="dDoc" inherits="document" description="A Graupel folder document.">
-            <cocoa class="CotEditor.DirectoryDocument"/>
+            <cocoa class="Graupel.DirectoryDocument"/>
             <property name="current document" code="cDoc" type="document" access="r" optional="yes" description="The current document in the folder document.">
                 <cocoa key="scriptCurrentDocument"/>
             </property>
         </class>
         
         <class name="text selection" plural="text selections" code="tSel" description="A way to refer to the state of the current selection.">
-            <cocoa class="CotEditor.TextSelection"/>
+            <cocoa class="Graupel.TextSelection"/>
             <access-group identifier="com.ryanromanov.Graupel.edit" access="rw"/>
             <contents code="PCnt" type="attribute run" name="contents" access="rw" description="The contents of the selection."/>
             <property name="line range" code="lRng" access="rw" description="The range of lines of the selection. The format is “{location, length}”. The length can be omitted, and one line is selected when the length is 0 or 1.">
@@ -171,7 +171,7 @@
         
         
         <command name="write to console" code="cEd1cnsl" description="Display text on the console.">
-            <cocoa class="CotEditor.WriteToConsoleCommand"/>
+            <cocoa class="Graupel.WriteToConsoleCommand"/>
             <access-group identifier="*"/>
             <direct-parameter code="cLog" type="text" description="The message to display on the console."/>
             <parameter name="title" code="cstt" type="boolean" optional="yes" description="Should the script name be displayed?">
