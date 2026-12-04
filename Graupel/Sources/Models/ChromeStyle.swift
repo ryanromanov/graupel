@@ -159,6 +159,20 @@ private extension NSColor {
 
 extension ChromeStyle {
     
+    /// The corner radii of the chrome, so every surface rounds by the same scale.
+    enum Radius {
+        
+        /// Checkboxes and small badges.
+        static let small: CGFloat = 3
+        
+        /// Fields, segmented controls, buttons, and rows of a list.
+        static let control: CGFloat = 4
+        
+        /// Cards, popovers and panels.
+        static let panel: CGFloat = 8
+    }
+    
+    
     /// The colors of the sidebar’s and inspector’s pane switchers.
     var tabBarColors: FlatTabBar.Colors {
         

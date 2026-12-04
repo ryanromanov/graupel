@@ -40,8 +40,7 @@ struct ShortcutsSettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
             
             ShortcutTreeView(model: self.model)
-                .clipShape(.rect(cornerRadius: 7, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.separator))
+                .flatListFrame()
                 .frame(height: 280)
             
             HStack(alignment: .firstTextBaseline) {

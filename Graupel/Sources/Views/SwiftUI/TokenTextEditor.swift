@@ -51,6 +51,7 @@ struct TokenTextEditor<Variable: TokenRepresentable>: NSViewRepresentable {
     @Binding var text: String?
     
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.chromeStyle) private var style
     
     
     func makeNSView(context: Context) -> NSScrollView {
@@ -72,6 +73,14 @@ struct TokenTextEditor<Variable: TokenRepresentable>: NSViewRepresentable {
         guard let textView = nsView.documentView as? NSTextView else { return assertionFailure() }
         
         textView.isEditable = self.isEnabled
+        
+        // draw in the window theme where there is one
+        if let style {
+            textView.drawsBackground = true
+            textView.backgroundColor = style.fill
+            textView.textColor = style.text
+            textView.insertionPointColor = style.text
+        }
         
         guard textView.string != self.text else { return }
         

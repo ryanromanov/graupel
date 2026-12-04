@@ -69,15 +69,10 @@ struct WindowSettingsView: View {
                 Text("Open files in:", tableName: "WindowSettings")
                     .accessibilityLabeledPair(role: .label, id: "opensFilesInNewWindows", in: self.accessibility)
                 
-                Picker(selection: $opensFilesInNewWindows) {
-                    Text("Tabs", tableName: "WindowSettings", comment: "menu item; where files open")
-                        .tag(false)
-                    Text("New windows", tableName: "WindowSettings", comment: "menu item; where files open")
-                        .tag(true)
-                } label: {
-                    EmptyView()
-                }
-                .fixedSize()
+                FlatMenu(selection: $opensFilesInNewWindows, choices: [
+                    .item(false, Text("Tabs", tableName: "WindowSettings", comment: "menu item; where files open")),
+                    .item(true, Text("New windows", tableName: "WindowSettings", comment: "menu item; where files open")),
+                ])
                 .accessibilityLabeledPair(role: .content, id: "opensFilesInNewWindows", in: self.accessibility)
             }
             
@@ -92,6 +87,7 @@ struct WindowSettingsView: View {
                             TextField(value: $windowWidth, format: .number, prompt: Text("Auto", tableName: "WindowSettings", comment: "placeholder for window size field"), label: EmptyView.init)
                                 .monospacedDigit()
                                 .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
+                                .flatTextField()
                                 .frame(width: 72)
                                 .accessibilityLabeledPair(role: .content, id: "windowWidth", in: self.accessibility)
                             Text("Width", tableName: "WindowSettings")
@@ -109,6 +105,7 @@ struct WindowSettingsView: View {
                             TextField(value: $windowHeight, format: .number, prompt: Text("Auto", tableName: "WindowSettings", comment: "placeholder for window size field"), label: EmptyView.init)
                                 .monospacedDigit()
                                 .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
+                                .flatTextField()
                                 .frame(width: 72)
                                 .accessibilityLabeledPair(role: .content, id: "windowHeight", in: self.accessibility)
                             Text("Height", tableName: "WindowSettings")
@@ -210,7 +207,7 @@ struct WindowSettingsView: View {
                     .accessibilityLabeledPair(role: .label, id: "overscrollRate", in: self.accessibility)
                     .gridColumnAlignment(.trailing)
                 
-                Stepper(value: $overscrollRate, in: 0...1, step: 0.1, format: .percent.precision(.fractionLength(0)), label: EmptyView.init)
+                FlatValueStepper(value: $overscrollRate, bounds: 0...1, step: 0.1, format: .percent.precision(.fractionLength(0)))
                     .monospacedDigit()
                     .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
                     .accessibilityLabeledPair(role: .content, id: "overscrollRate", in: self.accessibility)

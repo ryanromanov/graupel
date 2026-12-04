@@ -58,10 +58,10 @@ struct EditSettingsView: View {
                     .gridColumnAlignment(.trailing)
                 
                 VStack(alignment: .leading) {
-                    Picker(.init("Prefer using", table: "EditSettings", comment: "label followed by either \"Spaces\" or \"Tabs\""), selection: $autoExpandTab) {
-                        Text("Spaces", tableName: "EditSettings", comment: "noun; menu item; indent style").tag(true)
-                        Text("Tabs", tableName: "EditSettings", comment: "noun; menu item; indent style").tag(false)
-                    }
+                    FlatMenu(.init("Prefer using", table: "EditSettings", comment: "label followed by either \"Spaces\" or \"Tabs\""), selection: $autoExpandTab, choices: [
+                        .item(true, Text("Spaces", tableName: "EditSettings", comment: "noun; menu item; indent style")),
+                        .item(false, Text("Tabs", tableName: "EditSettings", comment: "noun; menu item; indent style")),
+                    ])
                     
                     HStack(alignment: .firstTextBaseline) {
                         Text("Indent width:", tableName: "EditSettings")
@@ -109,7 +109,7 @@ struct EditSettingsView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("Delay:", tableName: "EditSettings")
                             .accessibilityLabeledPair(role: .label, id: "selectionInstanceHighlightDelay", in: self.accessibility)
-                        Stepper(value: $selectionInstanceHighlightDelay, in: 0...10, step: 0.25, format: .number.precision(.fractionLength(2)).numberLocale, label: EmptyView.init)
+                        FlatValueStepper(value: $selectionInstanceHighlightDelay, bounds: 0...10, step: 0.25, format: .number.precision(.fractionLength(2)).numberLocale)
                             .monospacedDigit()
                             .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)  // width: 40
                             .accessibilityValue(Duration.seconds(self.selectionInstanceHighlightDelay)

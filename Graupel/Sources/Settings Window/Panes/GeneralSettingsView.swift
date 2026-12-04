@@ -70,15 +70,8 @@ struct GeneralSettingsView: View {
                     
                     Text("When nothing else is open:", tableName: "GeneralSettings")
                         .accessibilityLabeledPair(role: .label, id: "noDocumentOnLaunchOption", in: self.accessibility)
-                    Picker(selection: $noDocumentOnLaunchOption) {
-                        ForEach(NoDocumentOnLaunchOption.allCases, id: \.self) {
-                            Text($0.label)
-                        }
-                    } label: {
-                        EmptyView()
-                    }
-                    .pickerStyle(.menu)
-                    .labelsVisibility(.hidden)
+                    FlatMenu(selection: $noDocumentOnLaunchOption,
+                             choices: NoDocumentOnLaunchOption.allCases.map { .item($0, Text($0.label)) })
                     .accessibilityLabeledPair(role: .content, id: "noDocumentOnLaunchOption", in: self.accessibility)
                     .padding(.leading, 20)
                 }

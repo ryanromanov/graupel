@@ -62,9 +62,10 @@ struct StepperNumberField: View {
             TextField(value: self.clampedValue, format: .number, prompt: self.prompt, label: EmptyView.init)
                 .monospacedDigit()
                 .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
+                .flatTextField()
                 .frame(width: self.fieldWidth)
             
-            Stepper(value: $value, in: self.bounds, step: self.step, label: EmptyView.init)
+            FlatStepper(value: $value, in: self.bounds, step: self.step)
                 .accessibilityValue(self.value.formatted())
         }
         .labelsVisibility(.hidden)

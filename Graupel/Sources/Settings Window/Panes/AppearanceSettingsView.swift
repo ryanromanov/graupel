@@ -96,7 +96,7 @@ struct AppearanceSettingsView: View {
                 
                 LabeledContent(.init("Line height:", table: "AppearanceSettings")) {
                     HStack(alignment: .firstTextBaseline) {
-                        Stepper(value: $lineHeight, in: 0.1...10, step: 0.1, format: .number.precision(.fractionLength(1...2)).numberLocale, label: EmptyView.init)
+                        FlatValueStepper(value: $lineHeight, bounds: 0.1...10, step: 0.1, format: .number.precision(.fractionLength(1...2)).numberLocale)
                             .monospacedDigit()
                             .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
                             .accessibilityValue(.init("\(self.lineHeight, format: .number) times", table: "AppearanceSettings",
@@ -120,19 +120,19 @@ struct AppearanceSettingsView: View {
                 }
                 .padding(.bottom, Self.verticalSpace)
                 
-                Picker(.init("Tab rows:", table: "AppearanceSettings"), selection: $tabRows) {
-                    Text("Two Rows", tableName: "AppearanceSettings", comment: "option; the tabs have a row of their own").tag(TabRows.two)
-                    Text("One Row", tableName: "AppearanceSettings", comment: "option; the tabs share the top bar").tag(TabRows.one)
+                LabeledContent(.init("Tab rows:", table: "AppearanceSettings")) {
+                    FlatSegmented(.init("Tab rows:", table: "AppearanceSettings"), selection: $tabRows, options: [
+                        (TabRows.two, Text("Two Rows", tableName: "AppearanceSettings", comment: "option; the tabs have a row of their own")),
+                        (TabRows.one, Text("One Row", tableName: "AppearanceSettings", comment: "option; the tabs share the top bar")),
+                    ])
                 }
-                .pickerStyle(.segmented)
-                .fixedSize()
                 
-                Picker(.init("When tabs don’t fit:", table: "AppearanceSettings"), selection: $tabOverflow) {
-                    Text("Scroll", tableName: "AppearanceSettings", comment: "option for tabs that don’t fit").tag(TabOverflow.scroll)
-                    Text("Shrink", tableName: "AppearanceSettings", comment: "option for tabs that don’t fit").tag(TabOverflow.shrink)
+                LabeledContent(.init("When tabs don’t fit:", table: "AppearanceSettings")) {
+                    FlatSegmented(.init("When tabs don’t fit:", table: "AppearanceSettings"), selection: $tabOverflow, options: [
+                        (TabOverflow.scroll, Text("Scroll", tableName: "AppearanceSettings", comment: "option for tabs that don’t fit")),
+                        (TabOverflow.shrink, Text("Shrink", tableName: "AppearanceSettings", comment: "option for tabs that don’t fit")),
+                    ])
                 }
-                .pickerStyle(.segmented)
-                .fixedSize()
                 .padding(.bottom, Self.verticalSpace)
                 
                 LabeledContent(.init("Editor opacity:", table: "AppearanceSettings")) {
@@ -237,12 +237,8 @@ private struct ThemeSelectionView: View {
         
         LabeledContent(.init("Window theme:", table: "AppearanceSettings")) {
             HStack {
-                Picker(.init("Window theme:", table: "AppearanceSettings"), selection: $windowTheme) {
-                    ForEach(ThemeManager.windowThemeNames, id: \.self) {
-                        Text($0)
-                    }
-                }
-                .fixedSize()
+                FlatMenu(.init("Window theme:", table: "AppearanceSettings"), selection: $windowTheme,
+                         choices: ThemeManager.windowThemeNames.map { .item($0, Text($0)) })
                 
                 AppearanceModePicker(.init("Window theme appearance", table: "AppearanceSettings"), selection: $windowThemeAppearance)
             }
@@ -251,15 +247,10 @@ private struct ThemeSelectionView: View {
         
         LabeledContent(.init("Editor theme:", table: "AppearanceSettings")) {
             HStack {
-                Picker(.init("Editor theme:", table: "AppearanceSettings"), selection: self.editorSelection) {
-                    Text("Match Window", tableName: "AppearanceSettings", comment: "menu item; the editor uses the window’s theme")
-                        .tag(String?.none)
-                    Divider()
-                    ForEach(self.editorThemeNames, id: \.self) {
-                        Text($0).tag(String?.some($0))
-                    }
-                }
-                .fixedSize()
+                FlatMenu(.init("Editor theme:", table: "AppearanceSettings"), selection: self.editorSelection,
+                         choices: [.item(nil, Text("Match Window", tableName: "AppearanceSettings", comment: "menu item; the editor uses the window’s theme")),
+                                   .divider]
+                                  + self.editorThemeNames.map { .item(Optional($0), Text($0)) })
                 
                 if !self.editorMatchesWindowTheme {
                     AppearanceModePicker(.init("Editor theme appearance", table: "AppearanceSettings"), selection: $editorThemeAppearance)
@@ -308,12 +299,8 @@ private struct AppearanceModePicker: View {
     
     var body: some View {
         
-        Picker(self.title, selection: $selection) {
-            ForEach(AppearanceMode.allCases, id: \.self) {
-                Text($0.label)
-            }
-        }
-        .fixedSize()
+        FlatMenu(self.title, selection: $selection,
+                 choices: AppearanceMode.allCases.map { .item($0, Text($0.label)) })
     }
 }
 
