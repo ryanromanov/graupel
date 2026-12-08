@@ -189,16 +189,8 @@ struct WindowSettingsView: View {
                     .accessibilityLabeledPair(role: .label, id: "writingDirection", in: self.accessibility)
                     .gridColumnAlignment(.trailing)
                 
-                Picker(selection: $writingDirection) {
-                    ForEach(WritingDirection.allCases, id: \.self) {
-                        Text($0.label)
-                    }
-                } label: {
-                    EmptyView()
-                }
-                .pickerStyle(.radioGroup)
-                .horizontalRadioGroupLayout()
-                .labelsHidden()
+                FlatRadioGroup(.init("Writing direction:", table: "WindowSettings"), selection: $writingDirection,
+                               options: WritingDirection.allCases.map { ($0, Text($0.label)) }, isHorizontal: true)
                 .accessibilityLabeledPair(role: .content, id: "writingDirection", in: self.accessibility)
             }
             

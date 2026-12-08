@@ -122,15 +122,8 @@ struct GeneralSettingsView: View {
                     .gridCellUnsizedAxes([.horizontal, .vertical])
                     .accessibilityHidden(true)
                 
-                Picker(selection: $documentConflictOption) {
-                    ForEach(DocumentConflictOption.allCases, id: \.self) {
-                        Text($0.label)
-                    }
-                } label: {
-                    EmptyView()
-                }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
+                FlatRadioGroup(.init("When document is changed by another application:", table: "GeneralSettings"), selection: $documentConflictOption,
+                               options: DocumentConflictOption.allCases.map { ($0, Text($0.label)) })
                 .accessibilityLabeledPair(role: .content, id: "documentConflictOption", in: self.accessibility)
             }
             

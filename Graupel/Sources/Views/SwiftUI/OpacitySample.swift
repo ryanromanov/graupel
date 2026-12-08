@@ -29,6 +29,8 @@ struct OpacitySample: View {
     
     var opacity: Double
     
+    @Environment(\.chromeStyle) private var style
+    
     
     /// The opacity indicator with a shaded triangle inside a rounded square.
     var body: some View {
@@ -37,11 +39,11 @@ struct OpacitySample: View {
             let shape = RoundedRectangle(cornerRadius: geometry.size.height / 3, style: .continuous)
             
             shape
-                .fill(.background)
-                .strokeBorder(.tertiary)
+                .fill(self.style.map { Color(nsColor: $0.fill) } ?? Color(nsColor: .windowBackgroundColor))
+                .strokeBorder(self.style.map { Color(nsColor: $0.border) } ?? Color(nsColor: .tertiaryLabelColor))
                 .overlay {
                     Triangle()
-                        .fill(.primary)
+                        .fill(self.style.map { Color(nsColor: $0.text) } ?? Color(nsColor: .labelColor))
                         .opacity(1 - self.opacity)
                         .clipShape(shape.inset(by: 3))
                 }

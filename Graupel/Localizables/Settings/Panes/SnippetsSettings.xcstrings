@@ -1254,6 +1254,17 @@
         }
       }
     },
+    "Snippet type" : {
+      "comment" : "accessibility label for the switcher between command snippets and file drop",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snippet type"
+          }
+        }
+      }
+    },
     "Syntax" : {
       "comment" : "table column header",
       "localizations" : {
