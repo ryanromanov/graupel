@@ -34,6 +34,7 @@ struct AppearanceSettingsView: View {
     private static let verticalSpace: CGFloat = 6
     
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.chromeStyle) private var chromeStyle
     
     @AppStorage(.font) private var font
     @AppStorage(.shouldAntialias) private var shouldAntialias
@@ -137,28 +138,43 @@ struct AppearanceSettingsView: View {
                 
                 LabeledContent(.init("Editor opacity:", table: "AppearanceSettings")) {
                     HStack(alignment: .firstTextBaseline) {
-                        Slider(value: self.windowAlphaBinding, enabledBounds: Self.windowAlphaRange) {
-                            EmptyView()
-                        } currentValueLabel: {
-                            Text(self.windowAlphaBinding.wrappedValue, format: .percent)
-                        } minimumValueLabel: {
-                            OpacitySample(opacity: Self.windowAlphaRange.lowerBound)
-                                .frame(height: 20)
-                                .help(.init("OpacitySlider.minimumValue.label", defaultValue: "Transparent", table: "AppearanceSettings"))
-                        } maximumValueLabel: {
-                            OpacitySample(opacity: Self.windowAlphaRange.upperBound)
-                                .frame(height: 20)
-                                .help(.init("OpacitySlider.maximumValue.label", defaultValue: "Opaque", table: "AppearanceSettings"))
-                        } ticks: {
-                            SliderTickContentForEach(Array(stride(from: ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 ? 0.2 : 0, through: 1, by: 0.1)), id: \.self) { value in
-                                SliderTick(value)
+                        if self.chromeStyle != nil {
+                            HStack(spacing: 8) {
+                                OpacitySample(opacity: Self.windowAlphaRange.lowerBound)
+                                    .frame(height: 20)
+                                    .help(.init("OpacitySlider.minimumValue.label", defaultValue: "Transparent", table: "AppearanceSettings"))
+                                FlatSlider(value: self.windowAlphaBinding, in: Self.windowAlphaRange)
+                                    .frame(maxWidth: 220)
+                                OpacitySample(opacity: Self.windowAlphaRange.upperBound)
+                                    .frame(height: 20)
+                                    .help(.init("OpacitySlider.maximumValue.label", defaultValue: "Opaque", table: "AppearanceSettings"))
                             }
+                        } else {
+                            Slider(value: self.windowAlphaBinding, enabledBounds: Self.windowAlphaRange) {
+                                EmptyView()
+                            } currentValueLabel: {
+                                Text(self.windowAlphaBinding.wrappedValue, format: .percent)
+                            } minimumValueLabel: {
+                                OpacitySample(opacity: Self.windowAlphaRange.lowerBound)
+                                    .frame(height: 20)
+                                    .help(.init("OpacitySlider.minimumValue.label", defaultValue: "Transparent", table: "AppearanceSettings"))
+                            } maximumValueLabel: {
+                                OpacitySample(opacity: Self.windowAlphaRange.upperBound)
+                                    .frame(height: 20)
+                                    .help(.init("OpacitySlider.maximumValue.label", defaultValue: "Opaque", table: "AppearanceSettings"))
+                            } ticks: {
+                                SliderTickContentForEach(Array(stride(from: ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 ? 0.2 : 0, through: 1, by: 0.1)), id: \.self) { value in
+                                    SliderTick(value)
+                                }
+                            }
+                            .frame(maxWidth: 260)
+                        
                         }
-                        .frame(maxWidth: 260)
                         
                         TextField(value: self.windowAlphaBinding, format: .percent.precision(.fractionLength(0)), prompt: Text(1, format: .percent), label: EmptyView.init)
                             .monospacedDigit()
                             .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
+                            .flatTextField()
                             .frame(width: 64)
                     }
                     .labelsHidden()
@@ -328,6 +344,7 @@ private struct FontSettingView: View {
                 AntialiasingText(font.displayNameAndSize)
                     .antialiasDisabled(!self.antialias)
                     .font(nsFont: font.withSize(0))
+                    .flatFieldBackground()
                     .help(font.displayNameAndSize)
                     .frame(maxWidth: 260)
                     .alignmentGuide(.firstTextBaseline, computeValue: \.height)

@@ -31,6 +31,8 @@ struct AntialiasingText: NSViewRepresentable {
     typealias NSViewType = NSTextField
     
     
+    @Environment(\.chromeStyle) private var style
+    
     private var text: String
     private var antialiasDisabled: Bool = false
     private var font: NSFont?
@@ -63,6 +65,11 @@ struct AntialiasingText: NSViewRepresentable {
         
         nsView.stringValue = self.text
         nsView.font = self.font
+        if let style = self.style {
+            nsView.isBezeled = false
+            nsView.drawsBackground = false
+            nsView.textColor = style.text
+        }
         (nsView as! AntialiasingTextField).antialiasDisabled = self.antialiasDisabled
     }
     

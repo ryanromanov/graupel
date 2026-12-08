@@ -6,7 +6,7 @@
 ### Improvements
 
 - Draw the outline and Folder Find flat, in the theme’s colors: simpler outline icons in the colors the theme gives
-  code, square selected rows and search boxes, and plain buttons.
+  code, rounded selected rows and search boxes, and plain buttons.
 - Choose what the sidebar shows with a strip of buttons on the left edge: File Browser, Folder Find, and Outline.
   Click the selected button to close the sidebar. Outline has moved out of the inspector (⌃⌘3), and windows without
   a folder can show it too. A gear button opens Settings.
@@ -17,21 +17,21 @@
 - Open the files of a folder window in tabs. Clicking a file uses a temporary tab until you double-click or edit
   it. In a folder window, Close (⌘W) now closes the tab, and Close Window (⇧⌘W) closes the window. The tabs have
   a row of their own or share the top bar (View > Tab Rows), and scroll or shrink when they don’t fit.
-- Replace the toolbar and title bar with a top bar of square buttons in the window theme’s colors: Back and
+- Replace the toolbar and title bar with a top bar of rounded buttons in the window theme’s colors: Back and
   Forward, the folder and file name, Run, and the inspector button. The toolbar can no longer be
   customized or hidden; the commands for its optional buttons are in the menus.
 - Move the syntax menu to the status bar, beside the text encoding and line endings.
 - Color the whole window with a theme, and choose the window theme and the editor theme separately in
   Appearance settings, each light, dark, or matching your Mac. The Theme menu, the Appearance setting, and the status
   bar’s Tinted and Opaque setting have been removed, and themes are edited from the Create or Edit Theme button.
-- Draw the sidebar and inspector flat, in the window theme’s colors: square buttons and tabs, a solid selected file,
+- Draw the sidebar and inspector flat, in the window theme’s colors: rounded buttons and tabs, a solid selected file,
   and a plain filter field.
 - Replace the built-in themes with Graupel and Rain, each with a dark variant. Your own themes are kept; if you
   used a removed theme, the editor now matches the window.
 - Simplify the Graupel theme’s colors: variables use the text color, and values (`true`, `false`) share the number
   color and attributes share the command color, so each hue means one thing.
 - Redraw the Settings window in the window theme’s colors, with a list of the panes at the left instead of a toolbar
-  that ran off the edge, so every pane is visible. It follows the window theme, and changes with it. Draw the controls in it flat with rounded corners, in the same colors.
+  that ran off the edge, so every pane is visible. It follows the window theme, and changes with it. Draw the controls in it flat with rounded corners, in the same colors, including the radio buttons, the opacity slider, the font fields, and the Snippets tabs.
 - Boreas: highlight the type `int`, which replaced `integer`.
 - Boreas: highlight `@`, which now marks a write that reaches the caller, and stop highlighting `update`, which
   Boreas no longer has as a keyword.

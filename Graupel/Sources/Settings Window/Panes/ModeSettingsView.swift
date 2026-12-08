@@ -225,13 +225,10 @@ private struct ModeOptionsView: View {
     var body: some View {
         
         Form {
-            Picker(.init("Font:", table: "ModeSettings"), selection: $options.fontType) {
-                ForEach(FontType.allCases, id: \.self) { type in
-                    Text(type.label)
-                }
+            LabeledContent(.init("Font:", table: "ModeSettings")) {
+                FlatRadioGroup(.init("Font:", table: "ModeSettings"), selection: $options.fontType,
+                               options: FontType.allCases.map { ($0, Text($0.label)) }, isHorizontal: true)
             }
-            .pickerStyle(.radioGroup)
-            .horizontalRadioGroupLayout()
             .padding(.bottom, 12)
             
             LabeledContent(.init("Substitution:", table: "ModeSettings")) {

@@ -48,10 +48,24 @@ extension View {
     }
     
     
+    /// Draws the selected rows of a table as rounded pills in the window theme's selection color, in place of the system's highlight.
+    func flatTableSelection() -> some View {
+        
+        self.modifier(FlatTableSelection())
+    }
+    
+    
     /// Draws a text field as a rounded field of the window theme.
     func flatTextField() -> some View {
         
         self.modifier(FlatTextField())
+    }
+    
+    
+    /// Gives the view a rounded field background of the window theme, without changing its padding.
+    func flatFieldBackground() -> some View {
+        
+        self.modifier(FlatFieldBackground())
     }
     
     
@@ -70,8 +84,9 @@ private struct FlatControls: ViewModifier {
     
     func body(content: Content) -> some View {
         
-        if self.style != nil {
+        if let style = self.style {
             content
+                .tint(Color(nsColor: style.accent))
                 .toggleStyle(CheckboxToggleStyle())
                 .buttonStyle(FlatButtonStyle())
                 .groupBoxStyle(FlatGroupBoxStyle())
@@ -156,6 +171,26 @@ private struct FlatTextField: ViewModifier {
                 .textFieldStyle(.plain)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
+                .background(Color(nsColor: style.fill), in: shape)
+                .overlay(shape.strokeBorder(Color(nsColor: style.border)))
+        } else {
+            content
+        }
+    }
+}
+
+
+private struct FlatFieldBackground: ViewModifier {
+    
+    @Environment(\.chromeStyle) private var style
+    
+    
+    func body(content: Content) -> some View {
+        
+        if let style {
+            let shape = RoundedRectangle(cornerRadius: ChromeStyle.Radius.control, style: .continuous)
+            content
+                .padding(.horizontal, 8)
                 .background(Color(nsColor: style.fill), in: shape)
                 .overlay(shape.strokeBorder(Color(nsColor: style.border)))
         } else {
@@ -488,5 +523,369 @@ struct FlatValueStepper<F: ParseableFormatStyle>: View where F.FormatInput == Do
             FlatStepper(value: $value, in: self.bounds, step: self.step)
         }
         .fixedSize()
+    }
+}
+
+
+
+// MARK: - Radio Group
+
+/// A group of radio buttons, drawn in the window theme.
+struct FlatRadioGroup<Value: Hashable>: View {
+    
+    var title: LocalizedStringResource
+    @Binding var selection: Value
+    var options: [(Value, Text)]
+    var isHorizontal = false
+    
+    @Environment(\.chromeStyle) private var style
+    
+    
+    init(_ title: LocalizedStringResource, selection: Binding<Value>, options: [(Value, Text)], isHorizontal: Bool = false) {
+        
+        self.title = title
+        self._selection = selection
+        self.options = options
+        self.isHorizontal = isHorizontal
+    }
+    
+    
+    var body: some View {
+        
+        if let style {
+            let layout = self.isHorizontal ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 16))
+                                           : AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            
+            layout {
+                ForEach(self.options.indices, id: \.self) { index in
+                    let (value, label) = self.options[index]
+                    let isSelected = (value == self.selection)
+                    
+                    Button {
+                        self.selection = value
+                    } label: {
+                        HStack(spacing: 8) {
+                            Circle()
+                                .fill(isSelected ? Color(nsColor: style.accent) : Color(nsColor: style.fill))
+                                .overlay(Circle().strokeBorder(Color(nsColor: style.border)))
+                                .overlay {
+                                    if isSelected {
+                                        Circle().fill(.white).frame(width: 6, height: 6)
+                                    }
+                                }
+                                .frame(width: 16, height: 16)
+                            label
+                                .foregroundStyle(Color(nsColor: style.text))
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .accessibilityRepresentation { self.picker.pickerStyle(.radioGroup) }
+        } else if self.isHorizontal {
+            self.picker.pickerStyle(.radioGroup).horizontalRadioGroupLayout()
+        } else {
+            self.picker.pickerStyle(.radioGroup)
+        }
+    }
+    
+    
+    private var picker: some View {
+        
+        Picker(selection: $selection) {
+            ForEach(self.options.indices, id: \.self) { index in
+                self.options[index].1.tag(self.options[index].0)
+            }
+        } label: {
+            Text(self.title)
+        }
+        .labelsHidden()
+    }
+}
+
+
+// MARK: - Slider
+
+/// A slider with a thin track and a light knob, drawn in the window theme.
+struct FlatSlider: View {
+    
+    @Binding var value: Double
+    var bounds: ClosedRange<Double>
+    
+    @Environment(\.chromeStyle) private var style
+    
+    private static let knobSize: CGFloat = 16
+    
+    
+    init(value: Binding<Double>, in bounds: ClosedRange<Double>) {
+        
+        self._value = value
+        self.bounds = bounds
+    }
+    
+    
+    var body: some View {
+        
+        if let style {
+            GeometryReader { geometry in
+                let travel = max(geometry.size.width - Self.knobSize, 1)
+                let span = self.bounds.upperBound - self.bounds.lowerBound
+                let fraction = ((self.value - self.bounds.lowerBound) / span).clamped(to: 0...1)
+                
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(Color(nsColor: style.border))
+                        .frame(height: 4)
+                    Capsule()
+                        .fill(Color(nsColor: style.accent))
+                        .frame(width: travel * fraction + Self.knobSize / 2, height: 4)
+                    Circle()
+                        .fill(Color(white: 0.97))
+                        .overlay(Circle().strokeBorder(Color(nsColor: style.secondaryText).opacity(0.6)))
+                        .shadow(color: Color(nsColor: style.text).opacity(0.25), radius: 1.5, y: 1)
+                        .frame(width: Self.knobSize, height: Self.knobSize)
+                        .offset(x: travel * fraction)
+                }
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+                    let position = ((drag.location.x - Self.knobSize / 2) / travel).clamped(to: 0...1)
+                    self.value = self.bounds.lowerBound + position * span
+                })
+            }
+            .frame(height: 20)
+            .accessibilityRepresentation { Slider(value: $value, in: self.bounds) }
+        } else {
+            Slider(value: $value, in: self.bounds)
+        }
+    }
+}
+
+
+
+// MARK: - Table Selection
+
+private struct FlatTableSelection: ViewModifier {
+    
+    @Environment(\.chromeStyle) private var style
+    
+    
+    func body(content: Content) -> some View {
+        
+        if let style {
+            content.background(TableSelectionHook(style: style))
+        } else {
+            content
+        }
+    }
+}
+
+
+/// Finds the table view that a SwiftUI `Table` is built on, and draws its selection itself, because `Table` ignores `listRowBackground`.
+private struct TableSelectionHook: NSViewRepresentable {
+    
+    var style: ChromeStyle
+    
+    
+    func makeNSView(context: Context) -> HookView {
+        
+        let view = HookView()
+        view.style = self.style
+        return view
+    }
+    
+    
+    func updateNSView(_ view: HookView, context: Context) {
+        
+        view.style = self.style
+        DispatchQueue.main.async { view.refresh() }
+    }
+    
+    
+    final class HookView: NSView {
+        
+        var style: ChromeStyle?
+        
+        private weak var table: NSTableView?
+        private var observers: [any NSObjectProtocol] = []
+        private var monitor: Any?
+        private var responderObservation: NSKeyValueObservation?
+        
+        deinit {
+            
+            self.observers.forEach(NotificationCenter.default.removeObserver)
+            self.monitor.map(NSEvent.removeMonitor)
+        }
+        
+        
+        override func viewDidMoveToWindow() {
+            
+            super.viewDidMoveToWindow()
+            
+            // wait for SwiftUI to add the table next to this view
+            DispatchQueue.main.async { [weak self] in
+                self?.attach()
+            }
+        }
+        
+        
+        private func attach() {
+            
+            guard self.table == nil, self.window != nil else { return }
+            
+            var ancestor = self.superview
+            while let view = ancestor {
+                if let table = view.firstDescendant(ofType: NSTableView.self) {
+                    self.table = table
+                    break
+                }
+                ancestor = view.superview
+            }
+            
+            guard let table else { return }
+            
+            table.postsFrameChangedNotifications = true
+            for name in [NSTableView.selectionDidChangeNotification, NSView.frameDidChangeNotification] {
+                self.observers.append(NotificationCenter.default.addObserver(forName: name, object: table, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.refresh() }
+                })
+            }
+            if let clipView = table.enclosingScrollView?.contentView {
+                clipView.postsBoundsChangedNotifications = true
+                self.observers.append(NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: clipView, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.refresh() }
+                })
+            }
+            // style the field editor as soon as it takes focus, before it is drawn
+            self.responderObservation = self.window?.observe(\.firstResponder, options: [.new]) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.styleEditor() }
+            }
+            
+            // SwiftUI's table doesn't post the selection notification for clicks, so refresh after the events that change it
+            self.monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .keyDown, .keyUp]) { [weak self] event in
+                DispatchQueue.main.async { self?.refresh() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self?.refresh() }
+                return event
+            }
+            self.refresh()
+            
+            // the rows may not exist yet
+            for delay in [0.2, 0.6, 1.5] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.refresh() }
+            }
+        }
+        
+        
+        /// Sets the background of the editable fields in advance, because the field editor takes its background from the field and would flash the system's dark box.
+        private func prepareFields(in table: NSTableView) {
+            
+            guard let style = self.style else { return }
+            
+            var queue = table.subviews
+            while !queue.isEmpty {
+                let view = queue.removeFirst()
+                if let field = view as? NSTextField, field.isEditable {
+                    field.backgroundColor = style.fill
+                    
+                    // create the window's shared field editor now, or its first use shows the system's dark box
+                    if let editor = field.window?.fieldEditor(true, for: field) as? NSTextView {
+                        self.style(editor)
+                    }
+                } else {
+                    queue.append(contentsOf: view.subviews)
+                }
+            }
+        }
+        
+        
+        /// Colors the field editor of a cell of the table while it is being edited, in place of the system's dark box.
+        private func styleEditor() {
+            
+            guard let style = self.style,
+                  let table = self.table,
+                  let editor = table.window?.firstResponder as? NSTextView,
+                  editor.isFieldEditor,
+                  let field = editor.delegate as? NSTextField,
+                  field.isDescendant(of: table) else { return }
+            
+            self.style(editor)
+        }
+        
+        
+        private func style(_ editor: NSTextView) {
+            
+            guard let style = self.style else { return }
+            
+            editor.drawsBackground = true
+            editor.backgroundColor = style.fill
+            editor.textColor = style.text
+            editor.insertionPointColor = style.accent
+            editor.selectedTextAttributes = [.backgroundColor: style.selection, .foregroundColor: style.onSelection]
+        }
+        
+        
+        func refresh() {
+            
+            guard let table else { return }
+            
+            table.selectionHighlightStyle = .none
+            self.prepareFields(in: table)
+            self.styleEditor()
+            
+            let radius = ChromeStyle.Radius.control
+            
+            for row in 0..<table.numberOfRows {
+                guard let rowView = table.rowView(atRow: row, makeIfNecessary: false) else { continue }
+                
+                let pill = rowView.subviews.lazy.compactMap { $0 as? PillView }.first ?? {
+                    let pill = PillView()
+                    rowView.addSubview(pill, positioned: .below, relativeTo: nil)
+                    return pill
+                }()
+                
+                pill.frame = rowView.bounds.insetBy(dx: 4, dy: 1)
+                pill.layer?.cornerRadius = radius
+                pill.layer?.backgroundColor = self.style?.selection.cgColor
+                pill.isHidden = !table.selectedRowIndexes.contains(row)
+            }
+        }
+    }
+    
+    
+    /// The rounded fill behind a selected row.
+    private final class PillView: NSView {
+        
+        override init(frame frameRect: NSRect) {
+            
+            super.init(frame: frameRect)
+            self.wantsLayer = true
+            self.layer?.cornerCurve = .continuous
+        }
+        
+        
+        required init?(coder: NSCoder) {
+            
+            fatalError("init(coder:) has not been implemented")
+        }
+        
+        
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
+}
+
+
+private extension NSView {
+    
+    /// Returns the first view of the type in the view's subtree, breadth first.
+    func firstDescendant<T: NSView>(ofType type: T.Type) -> T? {
+        
+        var queue = self.subviews
+        while !queue.isEmpty {
+            let view = queue.removeFirst()
+            if let match = view as? T { return match }
+            queue.append(contentsOf: view.subviews)
+        }
+        return nil
     }
 }

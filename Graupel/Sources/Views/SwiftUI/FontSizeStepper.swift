@@ -47,7 +47,7 @@ struct FontSizeStepper: View {
     
     var body: some View {
         
-        Stepper(self.titleResource, value: self.fontSize, in: 1...100, step: 1)
-            .labelsVisibility(.hidden)
+        FlatStepper(value: self.fontSize, in: 1...100, step: 1)
+            .accessibilityLabel(Text(self.titleResource))
     }
 }

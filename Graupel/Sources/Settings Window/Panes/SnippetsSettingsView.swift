@@ -29,28 +29,29 @@ import Shortcut
 
 struct SnippetsSettingsView: View {
     
+    private enum Tab { case command, fileDrop }
+    
+    
     private var insets = EdgeInsets(top: 4, leading: 10, bottom: 10, trailing: 10)
+    
+    @State private var tab: Tab = .command
     
     
     var body: some View {
         
         VStack {
-            TabView {
-                Tab {
-                    CommandSnippetsView()
-                        .padding(self.insets)
-                } label: {
-                    Text("Command", tableName: "SnippetsSettings", comment: "tab")
-                }
-                
-                Tab {
-                    FileDropView()
-                        .padding(self.insets)
-                } label: {
-                    Text("File Drop", tableName: "SnippetsSettings", comment: "tab")
+            FlatSegmented(.init("Snippet type", table: "SnippetsSettings"), selection: self.$tab, options: [
+                (.command, Text("Command", tableName: "SnippetsSettings", comment: "tab")),
+                (.fileDrop, Text("File Drop", tableName: "SnippetsSettings", comment: "tab")),
+            ])
+            
+            Group {
+                switch self.tab {
+                    case .command: CommandSnippetsView()
+                    case .fileDrop: FileDropView()
                 }
             }
-            .tabViewStyle(.tabBarOnly)
+            .padding(self.insets)
             .frame(height: 380)
             
             HStack {
@@ -132,6 +133,7 @@ private struct CommandSnippetsView: View {
             }
             .tableStyle(.inset)
             .flatListFrame()
+            .flatTableSelection()
             
             HStack(alignment: .firstTextBaseline) {
                 AddRemoveButton($items, selection: $selection, newItem: self.manager.createUntitledSetting())
@@ -224,6 +226,7 @@ private struct FileDropView: View {
             }
             .tableStyle(.inset)
             .flatListFrame()
+            .flatTableSelection()
             
             HStack(alignment: .firstTextBaseline) {
                 AddRemoveButton($items, selection: $selection, newItem: Item())
