@@ -712,6 +712,8 @@ private struct TableSelectionHook: NSViewRepresentable {
         private var monitor: Any?
         private var responderObservation: NSKeyValueObservation?
         private var drawObserver: CFRunLoopObserver?
+        private weak var editingField: NSTextField?
+        private var editorObservations: [ObjectIdentifier: [NSKeyValueObservation]] = [:]
 
         deinit {
 
@@ -797,7 +799,9 @@ private struct TableSelectionHook: NSViewRepresentable {
                 let view = queue.removeFirst()
                 if let field = view as? NSTextField, field.isEditable {
                     field.backgroundColor = style.fill
-                    
+                    // the rounded editing box marks the focus in place of the system's ring
+                    field.focusRingType = .none
+
                     // create the window's shared field editor now, or its first use shows the system's dark box
                     if let editor = field.window?.fieldEditor(true, for: field) as? NSTextView {
                         self.style(editor)
@@ -809,29 +813,74 @@ private struct TableSelectionHook: NSViewRepresentable {
         }
         
         
-        /// Colors the field editor of a cell of the table while it is being edited, in place of the system's dark box.
+        /// Colors the field editor of a cell of the table while it is being edited,
+        /// and puts a rounded box behind its field in place of the system's square dark box.
         private func styleEditor() {
-            
+
             guard let style = self.style,
                   let table = self.table,
                   let editor = table.window?.firstResponder as? NSTextView,
                   editor.isFieldEditor,
                   editor.isDescendant(of: table)  // SwiftUI's editor has its own delegate, not the field
-            else { return }
-            
+            else { return self.setEditingField(nil) }
+
             self.style(editor)
+
+            var ancestor = editor.superview
+            while let view = ancestor, !(view is NSTextField) {
+                ancestor = view.superview
+            }
+            self.setEditingField(ancestor as? NSTextField)
+
+            if let layer = self.editingField?.layer, layer.backgroundColor != style.fill.cgColor {
+                layer.backgroundColor = style.fill.cgColor
+                layer.cornerRadius = ChromeStyle.Radius.control
+                layer.cornerCurve = .continuous
+            }
         }
-        
-        
+
+
+        /// Keeps the editor from drawing a box of its own: its box would be square, so the field's layer draws a rounded one.
+        /// The color is cleared too, as editing turns the background on again and the table resets the color to the system's dark one.
+        private static func clearBackground(of editor: NSTextView) {
+
+            // set only what differs, as setting fires the observations again
+            if editor.drawsBackground { editor.drawsBackground = false }
+            if editor.backgroundColor != .clear { editor.backgroundColor = .clear }
+        }
+
+
+        /// Moves the rounded editing box to the given field.
+        private func setEditingField(_ field: NSTextField?) {
+
+            guard field !== self.editingField else { return }
+
+            self.editingField?.layer?.backgroundColor = nil
+            self.editingField = field
+            field?.wantsLayer = true
+        }
+
+
         private func style(_ editor: NSTextView) {
-            
+
             guard let style = self.style else { return }
 
+            // the table and the editing setup change the background in the middle of a click, sometimes right before a draw,
+            // so put it back the moment it changes
+            if self.editorObservations[ObjectIdentifier(editor)] == nil {
+                self.editorObservations[ObjectIdentifier(editor)] = [
+                    editor.observe(\.backgroundColor) { editor, _ in MainActor.assumeIsolated { Self.clearBackground(of: editor) } },
+                    editor.observe(\.drawsBackground) { editor, _ in MainActor.assumeIsolated { Self.clearBackground(of: editor) } },
+                ]
+            }
+
             // set only what differs, as this also runs before every draw while editing
-            if !editor.drawsBackground { editor.drawsBackground = true }
-            if editor.backgroundColor != style.fill { editor.backgroundColor = style.fill }
+            Self.clearBackground(of: editor)
             if editor.textColor != style.text { editor.textColor = style.text }
-            if editor.insertionPointColor != style.accent { editor.insertionPointColor = style.accent }
+            // the shortcut field hides the caret on purpose while it waits for keys
+            if editor.insertionPointColor.alphaComponent > 0, editor.insertionPointColor != style.accent {
+                editor.insertionPointColor = style.accent
+            }
             if editor.selectedTextAttributes[.backgroundColor] as? NSColor != style.selection {
                 editor.selectedTextAttributes = [.backgroundColor: style.selection, .foregroundColor: style.onSelection]
             }
