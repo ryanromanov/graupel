@@ -711,11 +711,13 @@ private struct TableSelectionHook: NSViewRepresentable {
         private var observers: [any NSObjectProtocol] = []
         private var monitor: Any?
         private var responderObservation: NSKeyValueObservation?
-        
+        private var drawObserver: CFRunLoopObserver?
+
         deinit {
-            
+
             self.observers.forEach(NotificationCenter.default.removeObserver)
             self.monitor.map(NSEvent.removeMonitor)
+            self.drawObserver.map { CFRunLoopObserverInvalidate($0) }
         }
         
         
@@ -761,6 +763,14 @@ private struct TableSelectionHook: NSViewRepresentable {
             self.responderObservation = self.window?.observe(\.firstResponder, options: [.new]) { [weak self] _, _ in
                 MainActor.assumeIsolated { self?.styleEditor() }
             }
+
+            // the table resets the editor to the system's dark text background when the editing row changes,
+            // after the responder change, so style it again right before each pass draws the window
+            let drawObserver = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, 0) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.styleEditor() }
+            }
+            CFRunLoopAddObserver(CFRunLoopGetMain(), drawObserver, .commonModes)
+            self.drawObserver = drawObserver
             
             // SwiftUI's table doesn't post the selection notification for clicks, so refresh after the events that change it
             self.monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .keyDown, .keyUp]) { [weak self] event in
@@ -806,8 +816,8 @@ private struct TableSelectionHook: NSViewRepresentable {
                   let table = self.table,
                   let editor = table.window?.firstResponder as? NSTextView,
                   editor.isFieldEditor,
-                  let field = editor.delegate as? NSTextField,
-                  field.isDescendant(of: table) else { return }
+                  editor.isDescendant(of: table)  // SwiftUI's editor has its own delegate, not the field
+            else { return }
             
             self.style(editor)
         }
@@ -816,12 +826,15 @@ private struct TableSelectionHook: NSViewRepresentable {
         private func style(_ editor: NSTextView) {
             
             guard let style = self.style else { return }
-            
-            editor.drawsBackground = true
-            editor.backgroundColor = style.fill
-            editor.textColor = style.text
-            editor.insertionPointColor = style.accent
-            editor.selectedTextAttributes = [.backgroundColor: style.selection, .foregroundColor: style.onSelection]
+
+            // set only what differs, as this also runs before every draw while editing
+            if !editor.drawsBackground { editor.drawsBackground = true }
+            if editor.backgroundColor != style.fill { editor.backgroundColor = style.fill }
+            if editor.textColor != style.text { editor.textColor = style.text }
+            if editor.insertionPointColor != style.accent { editor.insertionPointColor = style.accent }
+            if editor.selectedTextAttributes[.backgroundColor] as? NSColor != style.selection {
+                editor.selectedTextAttributes = [.backgroundColor: style.selection, .foregroundColor: style.onSelection]
+            }
         }
         
         
