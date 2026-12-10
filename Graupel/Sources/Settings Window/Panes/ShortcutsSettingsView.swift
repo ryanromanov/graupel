@@ -41,6 +41,7 @@ struct ShortcutsSettingsView: View {
             
             ShortcutTreeView(model: self.model)
                 .flatListFrame()
+                .flatTableSelection()
                 .frame(height: 280)
             
             HStack(alignment: .firstTextBaseline) {
