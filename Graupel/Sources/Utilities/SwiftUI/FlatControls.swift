@@ -881,8 +881,10 @@ private struct TableSelectionHook: NSViewRepresentable {
             if editor.insertionPointColor.alphaComponent > 0, editor.insertionPointColor != style.accent {
                 editor.insertionPointColor = style.accent
             }
-            if editor.selectedTextAttributes[.backgroundColor] as? NSColor != style.selection {
-                editor.selectedTextAttributes = [.backgroundColor: style.selection, .foregroundColor: style.onSelection]
+            // tint the selected text with the accent, as the selection color is the one of the selected row behind the field
+            let highlight = style.accent.withAlphaComponent(0.4)
+            if editor.selectedTextAttributes[.backgroundColor] as? NSColor != highlight {
+                editor.selectedTextAttributes = [.backgroundColor: highlight, .foregroundColor: style.text]
             }
         }
         
