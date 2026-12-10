@@ -134,6 +134,7 @@ struct FormatSettingsView: View {
                         EncodingListView(defaultEncoding: self.encodingManager.defaultEncoding)
                             .scenePadding()
                             .presentationSizing(.fitted)
+                            .themedSheet()
                     }
                     
                     Toggle(.init("Refer to encoding declaration in document", table: "FormatSettings", comment: "verb; checkbox"), isOn: $referToEncodingTag)
@@ -245,6 +246,7 @@ private struct SyntaxListView: View {
                 }
             }
             .tag(state)
+            .flatRowSelection(self.selection == state)
         }
         .safeAreaBar(edge: .bottom) {
             if #available(macOS 27, *) {
@@ -373,17 +375,20 @@ private struct SyntaxListView: View {
                 try self.manager.validate(settingName: name, originalName: state?.name)
             }
             .presentationSizing(.fitted)
+            .themedSheet()
         }
         .sheet(isPresented: $isListCustomizationViewPresented) {
             SyntaxListCustomizationView(items: self.settingNames)
                 .scenePadding()
                 .presentationSizing(.fitted)
+                .themedSheet()
             
         }
         .sheet(isPresented: $isFileMappingConflictPresented) {
             SyntaxMappingConflictView(table: self.manager.mappingConflicts)
                 .scenePadding()
                 .presentationSizing(.fitted)
+                .themedSheet()
         }
         .alert(error: $error)
     }

@@ -128,7 +128,7 @@ private struct ConflictTable: View {
             .onChange(of: self.sortOrder) { _, newValue in
                 self.items.sort(using: newValue)
             }
-            .tableStyle(.bordered)
+            .flatTable(gridBorder: false)
             .frame(minHeight: 80, idealHeight: 120)
             
         } header: {

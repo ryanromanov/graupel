@@ -56,6 +56,7 @@ struct SyntaxListCustomizationView: View {
             }
             .scrollContentBackground(.hidden)
             .flatListFrame()
+            .flatTableSelection()
             .frame(minHeight: 100, idealHeight: 250)
             
             HStack {

@@ -74,6 +74,61 @@ extension View {
         
         self.modifier(FlatCard())
     }
+    
+    
+    /// Draws a table in the window theme: unstriped, in a rounded frame, with rounded selected rows.
+    /// Without a theme, the table keeps the system's bordered style.
+    ///
+    /// - Parameter gridBorder: Whether the system-styled table gets a border in the grid color.
+    func flatTable(gridBorder: Bool = true) -> some View {
+        
+        self.modifier(FlatTable(isList: false, gridBorder: gridBorder))
+    }
+    
+    
+    /// Draws a list in the window theme: unstriped, in a rounded frame, with rounded selected rows.
+    /// Without a theme, the list keeps the system's bordered style with striped rows.
+    func flatList() -> some View {
+        
+        self.modifier(FlatTable(isList: true, gridBorder: true))
+    }
+}
+
+
+private struct FlatTable: ViewModifier {
+    
+    var isList: Bool
+    var gridBorder: Bool
+    
+    @Environment(\.chromeStyle) private var style
+    
+    
+    func body(content: Content) -> some View {
+        
+        if self.style != nil {
+            content
+                .modifier { content in
+                    if self.isList {
+                        content.listStyle(.inset)
+                    } else {
+                        content.tableStyle(.inset)
+                    }
+                }
+                .alternatingRowBackgrounds(.disabled)
+                .scrollContentBackground(.hidden)
+                .flatListFrame()
+                .flatTableSelection()
+        } else if self.isList {
+            content
+                .alternatingRowBackgrounds()
+                .listStyle(.bordered)
+                .border(Color(nsColor: .gridColor))
+        } else {
+            content
+                .tableStyle(.bordered)
+                .border(self.gridBorder ? Color(nsColor: .gridColor) : .clear)
+        }
+    }
 }
 
 

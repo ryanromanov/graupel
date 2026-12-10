@@ -166,8 +166,7 @@ private struct InlineCommentsEditView: View {
             }
             .alignment(.center)
         }
-        .tableStyle(.bordered)
-        .border(Color(nsColor: .gridColor))
+        .flatTable()
         .frame(height: 100)
         
         AddRemoveButton($items, selection: $selection, newItem: Item()) { item in
@@ -202,8 +201,7 @@ private struct BlockCommentsEditView: View {
             }
             .alignment(.center)
         }
-        .tableStyle(.bordered)
-        .border(Color(nsColor: .gridColor))
+        .flatTable()
         .frame(height: 100)
         
         AddRemoveButton($items, selection: $selection, newItem: Item()) { item in
@@ -253,8 +251,7 @@ private struct StringDelimitersEditView: View {
                 TextField(text: $item.value.description ?? "", label: EmptyView.init)
             }
         }
-        .tableStyle(.bordered)
-        .border(Color(nsColor: .gridColor))
+        .flatTable()
         .frame(height: 100)
         
         AddRemoveButton($items, selection: $selection, newItem: Item()) { item in
@@ -297,8 +294,7 @@ private struct CharacterDelimitersEditView: View {
                 TextField(text: $item.value.description ?? "", label: EmptyView.init)
             }
         }
-        .tableStyle(.bordered)
-        .border(Color(nsColor: .gridColor))
+        .flatTable()
         .frame(height: 100)
         
         AddRemoveButton($items, selection: $selection, newItem: Item()) { item in
@@ -349,8 +345,7 @@ private struct BlockEditView: View {
                 TextField(text: $item.value.description ?? "", label: EmptyView.init)
             }
         }
-        .tableStyle(.bordered)
-        .border(Color(nsColor: .gridColor))
+        .flatTable()
         .frame(height: 100)
         
         AddRemoveButton($items, selection: $selection, newItem: Item()) { item in

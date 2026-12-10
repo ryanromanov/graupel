@@ -34,6 +34,8 @@ struct ThemeView: View {
     
     private var manager: ThemeManager = .shared
     
+    @Environment(\.chromeStyle) private var chromeStyle
+    
     @State private var selection: String = ""
     @State private var theme: Theme = .init()
     @State private var isBundled: Bool = false
@@ -63,7 +65,7 @@ struct ThemeView: View {
                     }
                 }
         }
-        .background()
+        .background(self.chromeStyle.map { AnyShapeStyle(Color(nsColor: $0.background)) } ?? AnyShapeStyle(.background))
         .flatListFrame()
         .onAppear {
             // show the editor’s theme, including after a change in the menus above
@@ -177,6 +179,7 @@ private struct ThemeListView: View {
             }
         }
         .scrollEdgeEffectStyle(.hard, for: .bottom)
+        .flatTableSelection()
         .dragConfiguration(DragConfiguration(allowMove: false, allowDelete: true))
         .dropDestination(for: URL.self) { urls, session in
             guard session.localSession == nil else { return }

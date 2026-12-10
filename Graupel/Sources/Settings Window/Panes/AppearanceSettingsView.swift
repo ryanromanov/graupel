@@ -191,6 +191,7 @@ struct AppearanceSettingsView: View {
         .frame(width: SettingsPane.width)
         .sheet(isPresented: $isThemeEditorPresented) {
             ThemeEditorSheet()
+                .themedSheet()
         }
     }
     
