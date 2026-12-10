@@ -108,9 +108,7 @@ struct SyntaxFileMappingEditView: View {
                         }
                     }
                 }
-                .alternatingRowBackgrounds()
-                .listStyle(.bordered)
-                .border(Color(nsColor: .gridColor))
+                .flatList()
                 
                 AddRemoveButton($items, selection: $selection, newItem: Item()) { item in
                     self.focusedField = item.id

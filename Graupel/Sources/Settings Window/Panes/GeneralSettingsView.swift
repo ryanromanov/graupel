@@ -161,6 +161,7 @@ struct GeneralSettingsView: View {
                         .scenePadding()
                         .frame(width: 420)
                         .presentationSizing(.fitted)
+                        .themedSheet()
                 }
             }
             
@@ -176,6 +177,7 @@ struct GeneralSettingsView: View {
                 .sheet(isPresented: $isWarningsSettingPresented) {
                     WarningsSettingView()
                         .scenePadding()
+                        .themedSheet()
                 }
             }
             
@@ -238,6 +240,7 @@ private struct SettingsImportMenu: View {
                 .scenePadding()
                 .frame(width: 420)
                 .presentationSizing(.fitted)
+                .themedSheet()
         }
         .alert(error: $error)
     }

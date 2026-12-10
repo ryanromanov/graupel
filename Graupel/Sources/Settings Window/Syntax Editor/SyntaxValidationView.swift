@@ -44,8 +44,9 @@ struct SyntaxValidationView: View {
                 List(self.errors.enumerated(), id: \.offset, selection: $selection) { _, error in
                     ErrorView(error: error)
                 }
-                .clipShape(.rect(cornerRadius: 7, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.separator))
+                .scrollContentBackground(.hidden)
+                .flatListFrame()
+                .flatTableSelection()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

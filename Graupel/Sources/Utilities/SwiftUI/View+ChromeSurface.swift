@@ -45,6 +45,15 @@ extension View {
     }
     
     
+    /// Draws a sheet in the window theme: its background, appearance, tint, and the flat controls.
+    ///
+    /// Sheets are windows of their own, so they don't get the theme of the window that presents them.
+    func themedSheet() -> some View {
+        
+        self.modifier(ThemedSheet())
+    }
+    
+    
     /// Gives a view the chrome of the window it’s in.
     ///
     /// - Parameter chrome: Set to the chrome once the view is in a window.
@@ -65,6 +74,76 @@ private struct ThemeTint: ViewModifier {
         content
             .tint(self.chrome.style.map { Color(nsColor: $0.accent) })
             .environment(\.chromeStyle, self.chrome.style)
+    }
+}
+
+
+private struct ThemedSheet: ViewModifier {
+    
+    @State private var chrome = WindowChrome()
+    
+    
+    func body(content: Content) -> some View {
+        
+        let style = self.chrome.style
+        
+        content
+            .flatControls()
+            .tint(style.map { Color(nsColor: $0.accent) })
+            .environment(\.chromeStyle, style)
+            .modifier { content in
+                if let style {
+                    content.presentationBackground(Color(nsColor: style.background))
+                } else {
+                    content
+                }
+            }
+            .background(SheetAppearance(isDark: style?.isDark))
+    }
+}
+
+
+/// Sets the appearance of the sheet window to the one of the theme, so that system-drawn parts and text read on its background.
+private struct SheetAppearance: NSViewRepresentable {
+    
+    var isDark: Bool?
+    
+    
+    func makeNSView(context: Context) -> AppearanceView {
+        
+        AppearanceView()
+    }
+    
+    
+    func updateNSView(_ nsView: AppearanceView, context: Context) {
+        
+        nsView.isDark = self.isDark
+    }
+    
+    
+    final class AppearanceView: NSView {
+        
+        var isDark: Bool? {
+            didSet { self.apply() }
+        }
+        
+        
+        override func viewDidMoveToWindow() {
+            
+            super.viewDidMoveToWindow()
+            self.apply()
+        }
+        
+        
+        private func apply() {
+            
+            guard let window = self.window else { return }
+            
+            let appearance = self.isDark.map { NSAppearance(named: $0 ? .darkAqua : .aqua) } ?? nil
+            if window.appearance != appearance {
+                window.appearance = appearance
+            }
+        }
     }
 }
 

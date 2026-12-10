@@ -105,6 +105,7 @@ struct EncodingListView: View {
             .scrollContentBackground(.hidden)
             .background(.fill.quaternary, in: .rect(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(.separator))
+            .flatTableSelection()
             .environment(\.defaultMinListRowHeight, 14)
             .frame(minHeight: 100, idealHeight: 250)
             

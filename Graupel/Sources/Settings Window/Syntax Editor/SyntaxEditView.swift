@@ -70,6 +70,7 @@ struct SyntaxEditView: View {
     
     
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.chromeStyle) private var chromeStyle
     
     private var isBundled: Bool = false
     private var customizableFeatures: ParserFeatures = .all
@@ -139,6 +140,17 @@ struct SyntaxEditView: View {
             .focused($focus, equals: .sidebar)
             .simultaneousGesture(TapGesture().onEnded { self.focus = .sidebar })  // workaround (2026-08, macOS 27)
             .environment(\.sidebarRowSize, .medium)
+            .modifier { list in
+                // the sidebar in the theme's sidebar color, as the Settings rail
+                if let style = self.chromeStyle {
+                    list
+                        .scrollContentBackground(.hidden)
+                        .background(Color(nsColor: style.sidebar))
+                        .flatTableSelection()
+                } else {
+                    list
+                }
+            }
             .navigationSplitViewColumnWidth(min: 80, ideal: 180)
             
         } detail: {
@@ -153,6 +165,7 @@ struct SyntaxEditView: View {
                         TextField(.init("Syntax name", table: "SyntaxEditor"), text: $name)
                             .focused($focus, equals: .nameField)
                             .fontWeight(.medium)
+                            .flatTextField()
                             .frame(minWidth: 80, maxWidth: 160)
                             .onChange(of: self.name) { _, newValue in
                                 self.validate(name: newValue)
@@ -167,10 +180,10 @@ struct SyntaxEditView: View {
                     }
                     
                     Spacer()
-                    Picker(.init("Kind:", table: "SyntaxEditor"), selection: $syntax.kind) {
-                        ForEach(Syntax.Kind.allCases, id: \.self) {
-                            Text($0.label)
-                        }
+                    LabeledContent(.init("Kind:", table: "SyntaxEditor")) {
+                        FlatMenu(.init("Kind:", table: "SyntaxEditor"), selection: $syntax.kind,
+                                 choices: Syntax.Kind.allCases.map { .item($0, Text($0.label)) })
+                            .fixedSize()
                     }
                 }
                 .padding(.bottom)

@@ -88,8 +88,7 @@ struct SyntaxOutlineEditView: View {
                 }
                 .width(min: 40, ideal: 100)
             }
-            .tableStyle(.bordered)
-            .border(Color(nsColor: .gridColor))
+            .flatTable()
             
             HStack {
                 AddRemoveButton($items, selection: $selection, newItem: Item()) { item in
