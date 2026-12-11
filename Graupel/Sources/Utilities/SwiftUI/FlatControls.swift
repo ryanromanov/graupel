@@ -76,6 +76,21 @@ extension View {
     }
     
     
+    /// Gives the view the baseline of a line of system text centered in it,
+    /// so that a row aligned by baseline centers it on its labels.
+    ///
+    /// For controls without text, whose baseline would otherwise be their bottom edge or the one of a symbol in them.
+    func textBaselineAtCenter() -> some View {
+        
+        let font = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        let offset = (font.ascender + font.descender) / 2
+        
+        return self
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + offset }
+            .alignmentGuide(.lastTextBaseline) { $0[VerticalAlignment.center] + offset }
+    }
+    
+    
     /// Draws a table in the window theme: unstriped, in a rounded frame, with rounded selected rows.
     /// Without a theme, the table keeps the system's bordered style.
     ///
@@ -529,6 +544,9 @@ struct FlatStepper<Value: Strideable & Comparable>: View where Value.Stride: Sig
             .background(Color(nsColor: style.fill), in: shape)
             .clipShape(shape)
             .overlay(shape.strokeBorder(Color(nsColor: style.border)))
+            // the arrow symbols have a text baseline near the top, which would drop the stepper and its field
+            // below the label of a row aligned by baseline
+            .textBaselineAtCenter()
             .accessibilityRepresentation {
                 Stepper(value: $value, in: self.bounds, step: self.step) { EmptyView() }
             }
@@ -754,7 +772,7 @@ private struct TableSelectionHook: NSViewRepresentable {
     func updateNSView(_ view: HookView, context: Context) {
         
         view.style = self.style
-        DispatchQueue.main.async { view.refresh() }
+        view.scheduleRefresh()
     }
     
     
@@ -768,6 +786,7 @@ private struct TableSelectionHook: NSViewRepresentable {
         private var responderObservation: NSKeyValueObservation?
         private var drawObserver: CFRunLoopObserver?
         private weak var editingField: NSTextField?
+        private var isRefreshScheduled = false
         private var editorObservations: [ObjectIdentifier: [NSKeyValueObservation]] = [:]
 
         deinit {
@@ -807,13 +826,13 @@ private struct TableSelectionHook: NSViewRepresentable {
             table.postsFrameChangedNotifications = true
             for name in [NSTableView.selectionDidChangeNotification, NSView.frameDidChangeNotification] {
                 self.observers.append(NotificationCenter.default.addObserver(forName: name, object: table, queue: .main) { [weak self] _ in
-                    MainActor.assumeIsolated { self?.refresh() }
+                    MainActor.assumeIsolated { self?.scheduleRefresh() }
                 })
             }
             if let clipView = table.enclosingScrollView?.contentView {
                 clipView.postsBoundsChangedNotifications = true
                 self.observers.append(NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: clipView, queue: .main) { [weak self] _ in
-                    MainActor.assumeIsolated { self?.refresh() }
+                    MainActor.assumeIsolated { self?.scheduleRefresh() }
                 })
             }
             // style the field editor as soon as it takes focus, before it is drawn
@@ -830,9 +849,13 @@ private struct TableSelectionHook: NSViewRepresentable {
             self.drawObserver = drawObserver
             
             // SwiftUI's table doesn't post the selection notification for clicks, so refresh after the events that change it
+            // (only for the events of its own window, as every table of the app has its own monitor)
             self.monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .keyDown, .keyUp]) { [weak self] event in
-                DispatchQueue.main.async { self?.refresh() }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self?.refresh() }
+                MainActor.assumeIsolated {
+                    guard let self, event.window === self.window else { return }
+                    self.scheduleRefresh()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in self?.scheduleRefresh() }
+                }
                 return event
             }
             self.refresh()
@@ -845,11 +868,11 @@ private struct TableSelectionHook: NSViewRepresentable {
         
         
         /// Sets the background of the editable fields in advance, because the field editor takes its background from the field and would flash the system's dark box.
-        private func prepareFields(in table: NSTableView) {
+        private func prepareFields(in rowViews: [NSTableRowView]) {
             
             guard let style = self.style else { return }
             
-            var queue = table.subviews
+            var queue: [NSView] = rowViews
             while !queue.isEmpty {
                 let view = queue.removeFirst()
                 if let field = view as? NSTextField, field.isEditable {
@@ -944,18 +967,36 @@ private struct TableSelectionHook: NSViewRepresentable {
         }
         
         
+        /// Refreshes once on the next pass of the run loop, however many times it's asked until then.
+        func scheduleRefresh() {
+            
+            guard !self.isRefreshScheduled else { return }
+            
+            self.isRefreshScheduled = true
+            DispatchQueue.main.async { [weak self] in
+                self?.isRefreshScheduled = false
+                self?.refresh()
+            }
+        }
+        
+        
         func refresh() {
             
             guard let table else { return }
             
             table.selectionHighlightStyle = .none
-            self.prepareFields(in: table)
+            
+            // only the rows on screen: the others have no row views, or ones the table will reuse and refresh on scroll
+            let visibleRows = table.rows(in: table.visibleRect)
+            let rows = (visibleRows.location..<(visibleRows.location + visibleRows.length))
+                .compactMap { row in table.rowView(atRow: row, makeIfNecessary: false).map { (row, $0) } }
+            
+            self.prepareFields(in: rows.map(\.1))
             self.styleEditor()
             
             let radius = ChromeStyle.Radius.control
             
-            for row in 0..<table.numberOfRows {
-                guard let rowView = table.rowView(atRow: row, makeIfNecessary: false) else { continue }
+            for (row, rowView) in rows {
                 
                 let pill = rowView.subviews.lazy.compactMap { $0 as? PillView }.first ?? {
                     let pill = PillView()

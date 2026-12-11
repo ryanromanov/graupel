@@ -193,7 +193,7 @@ private struct LanguageServerOptionsView: View {
         
         let defaultCommand = LanguageServerCommand.defaultCommand(syntaxName: self.syntaxName)
         
-        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 14) {
+        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 18) {
             GridRow {
                 Text("Server:", tableName: "LanguageServerSettings")
                     .gridColumnAlignment(.trailing)
