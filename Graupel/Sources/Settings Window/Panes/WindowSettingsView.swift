@@ -64,7 +64,7 @@ struct WindowSettingsView: View {
     
     var body: some View {
         
-        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 8) {
+        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 10) {
             GridRow(alignment: .lastTextBaseline) {
                 Text("Open files in:", tableName: "WindowSettings")
                     .accessibilityLabeledPair(role: .label, id: "opensFilesInNewWindows", in: self.accessibility)

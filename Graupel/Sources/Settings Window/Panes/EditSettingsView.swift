@@ -52,7 +52,7 @@ struct EditSettingsView: View {
     
     var body: some View {
         
-        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 18) {
+        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 22) {
             GridRow {
                 Text("Indentation:", tableName: "EditSettings")
                     .gridColumnAlignment(.trailing)
@@ -120,7 +120,6 @@ struct EditSettingsView: View {
                     }
                     .disabled(!self.highlightSelectionInstance)
                     .foregroundStyle(self.highlightSelectionInstance ? .primary : .tertiary)
-                    .controlSize(.small)
                     .padding(.leading, 20)
                 }
             }

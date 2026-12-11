@@ -34,7 +34,7 @@ struct IntegrationSettingsView: View {
 
     var body: some View {
         
-        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 18) {
+        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 22) {
             GridRow {
                 Text("Command-line tool:", tableName: "IntegrationSettings")
                     .gridColumnAlignment(.trailing)

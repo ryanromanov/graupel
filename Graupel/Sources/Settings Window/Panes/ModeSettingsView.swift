@@ -225,68 +225,72 @@ private struct ModeOptionsView: View {
     var body: some View {
         
         Form {
-            LabeledContent(.init("Font:", table: "ModeSettings")) {
-                FlatRadioGroup(.init("Font:", table: "ModeSettings"), selection: $options.fontType,
-                               options: FontType.allCases.map { ($0, Text($0.label)) }, isHorizontal: true)
-            }
-            .padding(.bottom, 12)
-            
-            LabeledContent(.init("Substitution:", table: "ModeSettings")) {
-                VStack(alignment: .leading) {
-                    Toggle(.init("Smart copy/paste", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                           isOn: $options.smartInsertDelete)
-                    Toggle(.init("Smart quotes", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                           isOn: $options.automaticQuoteSubstitution)
-                    Toggle(.init("Smart dashes", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                           isOn: $options.automaticDashSubstitution)
-                    Toggle(.init("Text replacement", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                           isOn: $options.automaticTextReplacement)
-                    Toggle(.init("Add period with double-space", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                           isOn: $options.automaticPeriodSubstitution)
-                    Toggle(.init("Automatically insert closing brackets and quotes", table: "ModeSettings", comment: "checkbox"),
-                           isOn: $options.automaticSymbolBalancing)
+            // a little more room between the rows than the form gives
+            Group {
+                LabeledContent(.init("Font:", table: "ModeSettings")) {
+                    FlatRadioGroup(.init("Font:", table: "ModeSettings"), selection: $options.fontType,
+                                   options: FontType.allCases.map { ($0, Text($0.label)) }, isHorizontal: true)
                 }
-                .fixedSize(horizontal: false, vertical: true)  // allow line break in Toggle
-            }
-            .padding(.bottom, 12)
-            
-            LabeledContent(.init("Spelling:", table: "ModeSettings")) {
-                VStack(alignment: .leading) {
-                    Toggle(.init("Check spelling while typing", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                           isOn: $options.continuousSpellChecking)
-                    Toggle(.init("Check grammar with spelling", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                           isOn: $options.grammarChecking)
-                    Toggle(.init("Correct spelling automatically", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                           isOn: $options.automaticSpellingCorrection)
-                }
-                .fixedSize(horizontal: false, vertical: true)  // allow line break in Toggle
-            }
-            .padding(.bottom, 12)
-            
-            LabeledContent(.init("Completion:", table: "ModeSettings", comment: "noun, word completion")) {
-                VStack(alignment: .leading) {
-                    Text("Completion list includes:", tableName: "ModeSettings")
-                        .foregroundStyle(self.isEnabled ? .primary : .tertiary)
-                    Group {
-                        Toggle(.init("CompletionWordTypes.standard.label", defaultValue: "Standard words", table: "ModeSettings"),
-                               isOn: $options.completionWordTypes.bind(.standard))
-                        Toggle(.init("CompletionWordTypes.document.label", defaultValue: "Words in document", table: "ModeSettings"),
-                               isOn: $options.completionWordTypes.bind(.document))
-                        Toggle(.init("CompletionWordTypes.syntax.label", defaultValue: "Words defined in syntax", table: "ModeSettings"),
-                               isOn: $options.completionWordTypes.bind(.syntax))
+                .padding(.bottom, 12)
+                
+                LabeledContent(.init("Substitution:", table: "ModeSettings")) {
+                    VStack(alignment: .leading) {
+                        Toggle(.init("Smart copy/paste", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                               isOn: $options.smartInsertDelete)
+                        Toggle(.init("Smart quotes", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                               isOn: $options.automaticQuoteSubstitution)
+                        Toggle(.init("Smart dashes", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                               isOn: $options.automaticDashSubstitution)
+                        Toggle(.init("Text replacement", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                               isOn: $options.automaticTextReplacement)
+                        Toggle(.init("Add period with double-space", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                               isOn: $options.automaticPeriodSubstitution)
+                        Toggle(.init("Automatically insert closing brackets and quotes", table: "ModeSettings", comment: "checkbox"),
+                               isOn: $options.automaticSymbolBalancing)
                     }
-                    .padding(.leading, 20)
-                    Toggle(.init("Suggest completions while typing", table: "ModeSettings", comment: "checkbox; refer to the same expression in Script Editor.app"),
-                           isOn: $options.automaticCompletion)
-                    .disabled(self.options.completionWordTypes.isEmpty)
+                    .fixedSize(horizontal: false, vertical: true)  // allow line break in Toggle
+                }
+                .padding(.bottom, 12)
+                
+                LabeledContent(.init("Spelling:", table: "ModeSettings")) {
+                    VStack(alignment: .leading) {
+                        Toggle(.init("Check spelling while typing", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                               isOn: $options.continuousSpellChecking)
+                        Toggle(.init("Check grammar with spelling", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                               isOn: $options.grammarChecking)
+                        Toggle(.init("Correct spelling automatically", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                               isOn: $options.automaticSpellingCorrection)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)  // allow line break in Toggle
+                }
+                .padding(.bottom, 12)
+                
+                LabeledContent(.init("Completion:", table: "ModeSettings", comment: "noun, word completion")) {
+                    VStack(alignment: .leading) {
+                        Text("Completion list includes:", tableName: "ModeSettings")
+                            .foregroundStyle(self.isEnabled ? .primary : .tertiary)
+                        Group {
+                            Toggle(.init("CompletionWordTypes.standard.label", defaultValue: "Standard words", table: "ModeSettings"),
+                                   isOn: $options.completionWordTypes.bind(.standard))
+                            Toggle(.init("CompletionWordTypes.document.label", defaultValue: "Words in document", table: "ModeSettings"),
+                                   isOn: $options.completionWordTypes.bind(.document))
+                            Toggle(.init("CompletionWordTypes.syntax.label", defaultValue: "Words defined in syntax", table: "ModeSettings"),
+                                   isOn: $options.completionWordTypes.bind(.syntax))
+                        }
+                        .padding(.leading, 20)
+                        Toggle(.init("Suggest completions while typing", table: "ModeSettings", comment: "checkbox; refer to the same expression in Script Editor.app"),
+                               isOn: $options.automaticCompletion)
+                        .disabled(self.options.completionWordTypes.isEmpty)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)  // allow line break in Toggle
+                .padding(.bottom, 12)
+                
+                LabeledContent(.init("Indentation:", table: "ModeSettings")) {
+                    ModeIndentOptionsView(options: $options.indentOptions)
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)  // allow line break in Toggle
-            .padding(.bottom, 12)
-            
-            LabeledContent(.init("Indentation:", table: "ModeSettings")) {
-                ModeIndentOptionsView(options: $options.indentOptions)
-            }
+            .padding(.vertical, 1)
         }
     }
 }

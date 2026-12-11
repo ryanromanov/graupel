@@ -57,129 +57,134 @@ struct AppearanceSettingsView: View {
         
         VStack {
             Form {
-                LabeledContent(.init("Standard font:", table: "AppearanceSettings")) {
-                    FontSettingView(data: $font, fallback: FontType.standard.systemFont(), antialias: $shouldAntialias, ligature: $ligature)
-                }
-                .padding(.bottom, Self.verticalSpace)
-                
-                LabeledContent(.init("Monospaced font:", table: "AppearanceSettings")) {
-                    FontSettingView(data: $monospacedFont, fallback: FontType.monospaced.systemFont(), antialias: $monospacedShouldAntialias, ligature: $monospacedLigature)
-                        .onChange(of: self.monospacedFont) { oldValue, newValue in
-                            if self.isRestoringMonospacedFont {
-                                self.isRestoringMonospacedFont = false
-                                return
-                            }
-                            guard
-                                let newValue,
-                                let font = NSFont(archivedData: newValue),
-                                !font.isFixedPitch
-                            else { return }
-                            
-                            // ignore if only font size changed
-                            if let oldValue,
-                               let oldFont = NSFont(archivedData: oldValue),
-                               font.fontName == oldFont.fontName
-                            { return }
-                            
-                            self.monospacedAlertFont = oldValue
-                        }
-                        .alert(.init("MonospacedFontAlert.title", defaultValue: "The selected font doesn’t seem to be monospaced.", table: "AppearanceSettings"), item: $monospacedAlertFont) { font in
-                            Button(.ok) { }
-                            Button(role: .cancel) {
-                                self.isRestoringMonospacedFont = true
-                                self.monospacedFont = font
-                            }
-                        } message: { _ in
-                            Text(.init("MonospacedFontAlert.message", defaultValue: "Do you want to use it for the monospaced font?", table: "AppearanceSettings", comment: "“it” is the selected font in the title."))
-                        }
-                }
-                .padding(.bottom, Self.verticalSpace)
-                
-                LabeledContent(.init("Line height:", table: "AppearanceSettings")) {
-                    HStack(alignment: .firstTextBaseline) {
-                        FlatValueStepper(value: $lineHeight, bounds: 0.1...10, step: 0.1, format: .number.precision(.fractionLength(1...2)).numberLocale)
-                            .monospacedDigit()
-                            .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
-                            .accessibilityValue(.init("\(self.lineHeight, format: .number) times", table: "AppearanceSettings",
-                                                      comment: "accessibility label for line height"))
-                        
-                        Text("times", tableName: "AppearanceSettings", comment: "unit for line height")
-                            .accessibilityHidden(true)
+                // a little more room between the rows than the form gives
+                Group {
+                    LabeledContent(.init("Standard font:", table: "AppearanceSettings")) {
+                        FontSettingView(data: $font, fallback: FontType.standard.systemFont(), antialias: $shouldAntialias, ligature: $ligature)
                     }
-                    .labelsHidden()
-                }
-                .padding(.bottom, Self.verticalSpace)
-                
-                ThemeSelectionView()
-                
-                LabeledContent {
-                    Button(.init("Create or Edit Theme…", table: "AppearanceSettings", comment: "button; opens the theme editor")) {
-                        self.isThemeEditorPresented = true
-                    }
-                } label: {
-                    EmptyView()
-                }
-                .padding(.bottom, Self.verticalSpace)
-                
-                LabeledContent(.init("Tab rows:", table: "AppearanceSettings")) {
-                    FlatSegmented(.init("Tab rows:", table: "AppearanceSettings"), selection: $tabRows, options: [
-                        (TabRows.two, Text("Two Rows", tableName: "AppearanceSettings", comment: "option; the tabs have a row of their own")),
-                        (TabRows.one, Text("One Row", tableName: "AppearanceSettings", comment: "option; the tabs share the top bar")),
-                    ])
-                }
-                
-                LabeledContent(.init("When tabs don’t fit:", table: "AppearanceSettings")) {
-                    FlatSegmented(.init("When tabs don’t fit:", table: "AppearanceSettings"), selection: $tabOverflow, options: [
-                        (TabOverflow.scroll, Text("Scroll", tableName: "AppearanceSettings", comment: "option for tabs that don’t fit")),
-                        (TabOverflow.shrink, Text("Shrink", tableName: "AppearanceSettings", comment: "option for tabs that don’t fit")),
-                    ])
-                }
-                .padding(.bottom, Self.verticalSpace)
-                
-                LabeledContent(.init("Editor opacity:", table: "AppearanceSettings")) {
-                    HStack(alignment: .firstTextBaseline) {
-                        if self.chromeStyle != nil {
-                            HStack(spacing: 8) {
-                                OpacitySample(opacity: Self.windowAlphaRange.lowerBound)
-                                    .frame(height: 20)
-                                    .help(.init("OpacitySlider.minimumValue.label", defaultValue: "Transparent", table: "AppearanceSettings"))
-                                FlatSlider(value: self.windowAlphaBinding, in: Self.windowAlphaRange)
-                                    .frame(maxWidth: 220)
-                                OpacitySample(opacity: Self.windowAlphaRange.upperBound)
-                                    .frame(height: 20)
-                                    .help(.init("OpacitySlider.maximumValue.label", defaultValue: "Opaque", table: "AppearanceSettings"))
-                            }
-                        } else {
-                            Slider(value: self.windowAlphaBinding, enabledBounds: Self.windowAlphaRange) {
-                                EmptyView()
-                            } currentValueLabel: {
-                                Text(self.windowAlphaBinding.wrappedValue, format: .percent)
-                            } minimumValueLabel: {
-                                OpacitySample(opacity: Self.windowAlphaRange.lowerBound)
-                                    .frame(height: 20)
-                                    .help(.init("OpacitySlider.minimumValue.label", defaultValue: "Transparent", table: "AppearanceSettings"))
-                            } maximumValueLabel: {
-                                OpacitySample(opacity: Self.windowAlphaRange.upperBound)
-                                    .frame(height: 20)
-                                    .help(.init("OpacitySlider.maximumValue.label", defaultValue: "Opaque", table: "AppearanceSettings"))
-                            } ticks: {
-                                SliderTickContentForEach(Array(stride(from: ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 ? 0.2 : 0, through: 1, by: 0.1)), id: \.self) { value in
-                                    SliderTick(value)
+                    .padding(.bottom, Self.verticalSpace)
+                    
+                    LabeledContent(.init("Monospaced font:", table: "AppearanceSettings")) {
+                        FontSettingView(data: $monospacedFont, fallback: FontType.monospaced.systemFont(), antialias: $monospacedShouldAntialias, ligature: $monospacedLigature)
+                            .onChange(of: self.monospacedFont) { oldValue, newValue in
+                                if self.isRestoringMonospacedFont {
+                                    self.isRestoringMonospacedFont = false
+                                    return
                                 }
+                                guard
+                                    let newValue,
+                                    let font = NSFont(archivedData: newValue),
+                                    !font.isFixedPitch
+                                else { return }
+                                
+                                // ignore if only font size changed
+                                if let oldValue,
+                                   let oldFont = NSFont(archivedData: oldValue),
+                                   font.fontName == oldFont.fontName
+                                { return }
+                                
+                                self.monospacedAlertFont = oldValue
                             }
-                            .frame(maxWidth: 260)
-                        
-                        }
-                        
-                        TextField(value: self.windowAlphaBinding, format: .percent.precision(.fractionLength(0)), prompt: Text(1, format: .percent), label: EmptyView.init)
-                            .monospacedDigit()
-                            .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
-                            .flatTextField()
-                            .frame(width: 64)
+                            .alert(.init("MonospacedFontAlert.title", defaultValue: "The selected font doesn’t seem to be monospaced.", table: "AppearanceSettings"), item: $monospacedAlertFont) { font in
+                                Button(.ok) { }
+                                Button(role: .cancel) {
+                                    self.isRestoringMonospacedFont = true
+                                    self.monospacedFont = font
+                                }
+                            } message: { _ in
+                                Text(.init("MonospacedFontAlert.message", defaultValue: "Do you want to use it for the monospaced font?", table: "AppearanceSettings", comment: "“it” is the selected font in the title."))
+                            }
                     }
-                    .labelsHidden()
+                    .padding(.bottom, Self.verticalSpace)
+                    
+                    LabeledContent(.init("Line height:", table: "AppearanceSettings")) {
+                        HStack(alignment: .firstTextBaseline) {
+                            FlatValueStepper(value: $lineHeight, bounds: 0.1...10, step: 0.1, format: .number.precision(.fractionLength(1...2)).numberLocale)
+                                .monospacedDigit()
+                                .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
+                                .accessibilityValue(.init("\(self.lineHeight, format: .number) times", table: "AppearanceSettings",
+                                                          comment: "accessibility label for line height"))
+                            
+                            Text("times", tableName: "AppearanceSettings", comment: "unit for line height")
+                                .accessibilityHidden(true)
+                        }
+                        .labelsHidden()
+                    }
+                    .padding(.bottom, Self.verticalSpace)
+                    
+                    ThemeSelectionView()
+                    
+                    LabeledContent {
+                        Button(.init("Create or Edit Theme…", table: "AppearanceSettings", comment: "button; opens the theme editor")) {
+                            self.isThemeEditorPresented = true
+                        }
+                    } label: {
+                        EmptyView()
+                    }
+                    .padding(.bottom, Self.verticalSpace)
+                    
+                    LabeledContent(.init("Tab rows:", table: "AppearanceSettings")) {
+                        FlatSegmented(.init("Tab rows:", table: "AppearanceSettings"), selection: $tabRows, options: [
+                            (TabRows.two, Text("Two Rows", tableName: "AppearanceSettings", comment: "option; the tabs have a row of their own")),
+                            (TabRows.one, Text("One Row", tableName: "AppearanceSettings", comment: "option; the tabs share the top bar")),
+                        ])
+                    }
+                    
+                    LabeledContent(.init("When tabs don’t fit:", table: "AppearanceSettings")) {
+                        FlatSegmented(.init("When tabs don’t fit:", table: "AppearanceSettings"), selection: $tabOverflow, options: [
+                            (TabOverflow.scroll, Text("Scroll", tableName: "AppearanceSettings", comment: "option for tabs that don’t fit")),
+                            (TabOverflow.shrink, Text("Shrink", tableName: "AppearanceSettings", comment: "option for tabs that don’t fit")),
+                        ])
+                    }
+                    .padding(.bottom, Self.verticalSpace)
+                    
+                    LabeledContent(.init("Editor opacity:", table: "AppearanceSettings")) {
+                        HStack(alignment: .firstTextBaseline) {
+                            if self.chromeStyle != nil {
+                                HStack(spacing: 8) {
+                                    OpacitySample(opacity: Self.windowAlphaRange.lowerBound)
+                                        .frame(height: 20)
+                                        .help(.init("OpacitySlider.minimumValue.label", defaultValue: "Transparent", table: "AppearanceSettings"))
+                                    FlatSlider(value: self.windowAlphaBinding, in: Self.windowAlphaRange)
+                                        .frame(maxWidth: 220)
+                                    OpacitySample(opacity: Self.windowAlphaRange.upperBound)
+                                        .frame(height: 20)
+                                        .help(.init("OpacitySlider.maximumValue.label", defaultValue: "Opaque", table: "AppearanceSettings"))
+                                }
+                                .textBaselineAtCenter()
+                            } else {
+                                Slider(value: self.windowAlphaBinding, enabledBounds: Self.windowAlphaRange) {
+                                    EmptyView()
+                                } currentValueLabel: {
+                                    Text(self.windowAlphaBinding.wrappedValue, format: .percent)
+                                } minimumValueLabel: {
+                                    OpacitySample(opacity: Self.windowAlphaRange.lowerBound)
+                                        .frame(height: 20)
+                                        .help(.init("OpacitySlider.minimumValue.label", defaultValue: "Transparent", table: "AppearanceSettings"))
+                                } maximumValueLabel: {
+                                    OpacitySample(opacity: Self.windowAlphaRange.upperBound)
+                                        .frame(height: 20)
+                                        .help(.init("OpacitySlider.maximumValue.label", defaultValue: "Opaque", table: "AppearanceSettings"))
+                                } ticks: {
+                                    SliderTickContentForEach(Array(stride(from: ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 ? 0.2 : 0, through: 1, by: 0.1)), id: \.self) { value in
+                                        SliderTick(value)
+                                    }
+                                }
+                                .frame(maxWidth: 260)
+                            
+                            }
+                            
+                            TextField(value: self.windowAlphaBinding, format: .percent.precision(.fractionLength(0)), prompt: Text(1, format: .percent), label: EmptyView.init)
+                                .monospacedDigit()
+                                .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
+                                .flatTextField()
+                                .frame(width: 64)
+                        }
+                        .labelsHidden()
+                    }
+                    .accessibilityElement(children: .contain)
                 }
-                .accessibilityElement(children: .contain)
+                .padding(.vertical, 1)
             }
             .padding(.bottom)
             

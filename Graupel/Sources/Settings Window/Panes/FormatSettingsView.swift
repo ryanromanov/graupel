@@ -95,7 +95,7 @@ struct FormatSettingsView: View {
     
     var body: some View {
         
-        Grid(alignment: .leadingFirstTextBaseline) {
+        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 10) {
             GridRow {
                 Text("Default line endings:", tableName: "FormatSettings")
                     .accessibilityLabeledPair(role: .label, id: "lineEnding", in: self.accessibility)
