@@ -31,7 +31,7 @@
 - Simplify the Graupel theme’s colors: variables use the text color, and values (`true`, `false`) share the number
   color and attributes share the command color, so each hue means one thing.
 - Redraw the Settings window in the window theme’s colors, with a list of the panes at the left instead of a toolbar
-  that ran off the edge, so every pane is visible. It follows the window theme, and changes with it. Draw the controls in it flat with rounded corners, in the same colors, including the radio buttons, the opacity slider, the font fields, and the Snippets tabs.
+  that ran off the edge, so every pane is visible. It follows the window theme, and changes with it. Draw the controls in it flat with rounded corners, in the same colors, including the radio buttons, the opacity slider, the font fields, and the Snippets tabs. Draw its sheets (encoding list, theme editor, syntax editor and the others) in the theme too, with rounded selected rows in their lists and tables, and give the panes a little more room between rows.
 - Boreas: highlight the type `int`, which replaced `integer`.
 - Boreas: highlight `@`, which now marks a write that reaches the caller, and stop highlighting `update`, which
   Boreas no longer has as a keyword.
