@@ -117,6 +117,8 @@ extension Logger {
     
     func applicationWillFinishLaunching(_ notification: Notification) {
         
+        NSMenu.hideDuplicateCheckmarksInSwiftUIMenus()
+        
         if TextDocument.autosavesInPlace {
             ProcessInfo.processInfo.enableSuddenTermination()
         }
