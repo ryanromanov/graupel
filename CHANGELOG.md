@@ -1,5 +1,14 @@
 # Change Log
 
+0.5.1 (unreleased)
+--------------------------
+
+### Fixes
+
+- Fix menus in Settings, such as Window theme and Editor theme, showing two checkmarks next to the chosen item
+  on macOS 27.
+
+
 0.5.0 (2026-12-11)
 --------------------------
 
