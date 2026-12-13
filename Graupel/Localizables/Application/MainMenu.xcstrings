@@ -1809,6 +1809,28 @@
         }
       }
     },
+    "Hide Run Panel" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ocultar panel de ejecución"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Masquer le panneau d’exécution"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nascondi riquadro di esecuzione"
+          }
+        }
+      }
+    },
     "Hide Sidebar" : {
       "comment" : "verb; menu item",
       "localizations" : {
@@ -4743,6 +4765,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示頁面指引"
+          }
+        }
+      }
+    },
+    "Show Run Panel" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar panel de ejecución"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher le panneau d’exécution"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra riquadro di esecuzione"
           }
         }
       }

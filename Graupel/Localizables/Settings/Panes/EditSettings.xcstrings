@@ -1703,7 +1703,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferovat:"
+            "value" : "Preferovat"
           }
         },
         "de" : {
@@ -1715,7 +1715,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prefer using:"
+            "value" : "Prefer using"
           }
         },
         "es" : {
@@ -1727,7 +1727,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Préférer :"
+            "value" : "Préférer"
           }
         },
         "hi" : {
@@ -1739,13 +1739,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferisci l’uso di:"
+            "value" : "Preferisci l’uso di"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用する文字:"
+            "value" : "使用する文字"
           }
         },
         "ko" : {
@@ -1769,7 +1769,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preferir Usar:"
+            "value" : "Preferir Usar"
           }
         },
         "ru" : {
@@ -1799,7 +1799,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "縮進專用字元："
+            "value" : "縮進專用字元"
           }
         },
         "zh-HK" : {

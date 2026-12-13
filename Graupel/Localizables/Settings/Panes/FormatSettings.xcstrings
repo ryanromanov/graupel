@@ -900,6 +900,50 @@
         }
       }
     },
+    "Encodings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Codificaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encodages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Codifiche"
+          }
+        }
+      }
+    },
+    "New documents" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Documentos nuevos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nouveaux documents"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuovi documenti"
+          }
+        }
+      }
+    },
     "Refer to encoding declaration in document" : {
       "comment" : "verb; checkbox",
       "localizations" : {
@@ -1478,6 +1522,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此語法是自訂的。"
+          }
+        }
+      }
+    },
+    "Which encodings Graupel offers and tries, and in what order." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qué codificaciones ofrece y prueba Graupel, y en qué orden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les encodages que Graupel propose et essaie, et dans quel ordre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quali codifiche Graupel propone e prova, e in che ordine."
           }
         }
       }

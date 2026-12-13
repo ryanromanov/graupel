@@ -477,6 +477,35 @@
         }
       }
     },
+    "SettingsPane.languageServers.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Language Servers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Servidores LSP"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serveurs de langage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Server di linguaggio"
+          }
+        }
+      }
+    },
     "SettingsPane.mode.label" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {

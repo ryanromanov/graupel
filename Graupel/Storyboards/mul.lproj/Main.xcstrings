@@ -17281,6 +17281,28 @@
         }
       }
     },
+    "GfD-fm-Doc.title" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dar formato al documento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mettre en forme le document"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Formatta documento"
+          }
+        }
+      }
+    },
     "gMO-5n-fiJ.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Custom…\"; ObjectID = \"gMO-5n-fiJ\";",
       "extractionState" : "extracted_with_value",
@@ -17410,6 +17432,24 @@
             "state" : "new",
             "value" : "Close Window"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar ventana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermer la fenêtre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiudi finestra"
+          }
         }
       }
     },
@@ -17421,6 +17461,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Tab Rows"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Filas de pestañas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rangées d’onglets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Righe di pannelli"
           }
         }
       }
@@ -17434,6 +17492,24 @@
             "state" : "new",
             "value" : "Tab Rows"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Filas de pestañas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rangées d’onglets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Righe di pannelli"
+          }
         }
       }
     },
@@ -17446,6 +17522,24 @@
             "state" : "new",
             "value" : "Two Rows"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dos filas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Deux rangées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Due righe"
+          }
         }
       }
     },
@@ -17457,6 +17551,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "One Row"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una fila"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Une rangée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una riga"
           }
         }
       }
@@ -19621,6 +19733,28 @@
         }
       }
     },
+    "j5O-2L-B8C.title" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejecución"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exécution"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esecuzione"
+          }
+        }
+      }
+    },
     "JAO-3o-fRo.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Highlight All\"; ObjectID = \"JAO-3o-fRo\";",
       "extractionState" : "extracted_with_value",
@@ -20097,6 +20231,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行"
+          }
+        }
+      }
+    },
+    "KBY-8H-rqZ.title" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ir a la definición"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aller à la définition"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vai alla definizione"
           }
         }
       }
@@ -27301,6 +27457,28 @@
         }
       }
     },
+    "wU2-eZ-rOA.title" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar panel de ejecución"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher le panneau d’exécution"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra riquadro di esecuzione"
+          }
+        }
+      }
+    },
     "xAm-b4-9CY.title" : {
       "comment" : "Class = \"NSMenu\"; title = \"Tab Width\"; ObjectID = \"xAm-b4-9CY\"; Note = \"Tab refers to indentation\";",
       "extractionState" : "extracted_with_value",
@@ -27777,6 +27955,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL編碼"
+          }
+        }
+      }
+    },
+    "yct-8d-EtO.title" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Detener"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arrêter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Interrompi"
           }
         }
       }
@@ -28261,6 +28461,50 @@
         }
       }
     },
+    "Ywi-Ep-YWg.title" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejecutar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exécuter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esegui"
+          }
+        }
+      }
+    },
+    "zn1-Nb-TLO.title" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejecución"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exécution"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esecuzione"
+          }
+        }
+      }
+    },
     "ZrR-aL-1eB.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Make Lower Case\"; ObjectID = \"ZrR-aL-1eB\";",
       "extractionState" : "extracted_with_value",
@@ -28389,6 +28633,24 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Check for Updates…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Buscar actualizaciones…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rechercher les mises à jour…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verifica aggiornamenti…"
           }
         }
       }
