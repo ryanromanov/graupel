@@ -699,7 +699,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit dem „cot“-Kommandozeilenwerkzeug kannst du Graupel von der Kommandozeile aus starten und Dateien öffnen."
+            "value" : "Mit dem Kommandozeilenwerkzeug `graupel` kannst du Graupel von der Kommandozeile aus starten und Dateien öffnen."
           }
         },
         "en-GB" : {
