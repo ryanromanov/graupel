@@ -226,6 +226,13 @@ private final class SettingsViewController: NSViewController {
         
         self.view.window?.title = pane.label
         
+        // don't put the cursor in the pane's first text field on opening it;
+        // the hosting view focuses it a moment after the pane appears
+        DispatchQueue.main.async { [weak self] in
+            guard let window = self?.view.window, window.firstResponder is NSTextView else { return }
+            window.makeFirstResponder(nil)
+        }
+        
         // fit the window to the pane
         guard let window = self.view.window else { return }
         controller.view.layoutSubtreeIfNeeded()

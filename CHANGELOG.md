@@ -14,6 +14,11 @@
   Servers the cards sit beside the list. “When document is changed by another application” is now a menu, When
   another app changes the file.
 
+### Fixes
+
+- Opening a Settings pane no longer puts the cursor in its first text field.
+- The German description of the command-line tool names `graupel` instead of `cot`.
+
 
 0.5.1 (2026-12-11)
 --------------------------
