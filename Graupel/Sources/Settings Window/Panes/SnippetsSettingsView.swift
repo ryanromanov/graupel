@@ -49,7 +49,7 @@ struct SnippetsSettingsView: View {
                     case .fileDrop: FileDropView()
                 }
             }
-            .frame(height: 400)
+            .frame(minHeight: 400, idealHeight: 400, maxHeight: .infinity)
             
             HStack {
                 Spacer()

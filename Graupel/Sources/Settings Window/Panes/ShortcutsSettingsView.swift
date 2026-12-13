@@ -45,7 +45,7 @@ struct ShortcutsSettingsView: View {
             ShortcutTreeView(model: self.model)
                 .flatListFrame()
                 .flatTableSelection()
-                .frame(height: 340)
+                .frame(minHeight: 340, idealHeight: 340, maxHeight: .infinity)
             
             HStack(alignment: .firstTextBaseline) {
                 Button(.init("Action.restoreDefaults.label", defaultValue: "Restore Defaults"), action: self.model.restore)

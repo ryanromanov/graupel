@@ -18,6 +18,9 @@
 
 - Opening a Settings pane no longer puts the cursor in its first text field.
 - The German description of the command-line tool names `graupel` instead of `cot`.
+- A Settings pane taller than the screen now scrolls, instead of running off the bottom of the screen. The Settings
+  window can be resized in height: shorter to scroll a pane, and taller in Format, Snippets, and Shortcuts to show
+  more of their lists. Switching panes fits the window to the new pane again.
 
 
 0.5.1 (2026-12-11)

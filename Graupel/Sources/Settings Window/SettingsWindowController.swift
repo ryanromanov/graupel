@@ -31,7 +31,9 @@ final class SettingsWindowController: NSWindowController {
         
         let viewController = SettingsViewController()
         let window = SettingsWindow(contentViewController: viewController)
-        window.styleMask = [.closable, .titled, .fullSizeContentView]
+        window.styleMask = [.closable, .titled, .resizable, .fullSizeContentView]  // height only; see show(_:animates:)
+        window.collectionBehavior.insert(.fullScreenNone)
+        window.standardWindowButton(.zoomButton)?.isEnabled = false
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true
@@ -72,6 +74,13 @@ private final class SettingsWindow: NSWindow {
         guard #available(macOS 27, *) else { return true }
         
         return false
+    }
+    
+    
+    override var isZoomable: Bool {
+        
+        // the window is resizable only to change its height
+        false
     }
     
     
@@ -126,6 +135,9 @@ private final class SettingsViewController: NSViewController {
     private var paneControllers: [SettingsPane: NSHostingController<AnyView>] = [:]
     private weak var currentController: NSViewController?
     private let paneContainer = NSView()
+    private let scrollView = NSScrollView()
+    private let documentView = FlippedView()
+    private var frameObserver: (any NSObjectProtocol)?
     
     
     // MARK: View Controller Methods
@@ -137,6 +149,31 @@ private final class SettingsViewController: NSViewController {
         rail.safeAreaRegions = []
         rail.translatesAutoresizingMaskIntoConstraints = false
         self.paneContainer.translatesAutoresizingMaskIntoConstraints = false
+        
+        // a pane taller than the screen scrolls; the scroll view starts below the window buttons
+        // so the pane doesn't scroll under them
+        self.scrollView.translatesAutoresizingMaskIntoConstraints = false
+        self.scrollView.drawsBackground = false
+        self.scrollView.automaticallyAdjustsContentInsets = false  // already below the title bar
+        self.scrollView.hasVerticalScroller = true
+        self.scrollView.hasHorizontalScroller = false
+        self.scrollView.autohidesScrollers = true
+        self.scrollView.horizontalScrollElasticity = .none
+        self.documentView.translatesAutoresizingMaskIntoConstraints = false
+        self.scrollView.documentView = self.documentView
+        self.paneContainer.addSubview(self.scrollView)
+        let clipView = self.scrollView.contentView
+        NSLayoutConstraint.activate([
+            self.scrollView.leadingAnchor.constraint(equalTo: self.paneContainer.leadingAnchor),
+            self.scrollView.trailingAnchor.constraint(equalTo: self.paneContainer.trailingAnchor),
+            self.scrollView.topAnchor.constraint(equalTo: self.paneContainer.topAnchor, constant: Self.topInset),
+            self.scrollView.bottomAnchor.constraint(equalTo: self.paneContainer.bottomAnchor),
+            self.documentView.leadingAnchor.constraint(equalTo: clipView.leadingAnchor),
+            self.documentView.trailingAnchor.constraint(equalTo: clipView.trailingAnchor),
+            self.documentView.topAnchor.constraint(equalTo: clipView.topAnchor),
+            // a pane with a table fills a window made taller than the pane
+            self.documentView.heightAnchor.constraint(greaterThanOrEqualTo: clipView.heightAnchor),
+        ])
         
         let view = NSView()
         view.addSubview(rail)
@@ -163,6 +200,10 @@ private final class SettingsViewController: NSViewController {
         self.model?.selection = self.selectedPane
         self.show(self.selectedPane, animates: false)
         self.observeChrome()
+        
+        self.frameObserver = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: self.scrollView, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateScrollElasticity() }
+        }
     }
     
     
@@ -203,8 +244,8 @@ private final class SettingsViewController: NSViewController {
         guard self.isViewLoaded else { return }
         
         let controller = self.paneControllers[pane] ?? {
-            let controller = NSHostingController(rootView: AnyView(pane.contentView.padding(.top, Self.topInset).scenePadding()))
-            controller.sizingOptions = .preferredContentSize
+            let controller = NSHostingController(rootView: AnyView(pane.contentView.scenePadding()))
+            controller.sizingOptions = .intrinsicContentSize
             self.paneControllers[pane] = controller
             return controller
         }()
@@ -214,14 +255,17 @@ private final class SettingsViewController: NSViewController {
             self.currentController?.removeFromParent()
             self.addChild(controller)
             controller.view.translatesAutoresizingMaskIntoConstraints = false
-            self.paneContainer.addSubview(controller.view)
+            // let a pane with a table be stretched taller than its own height
+            controller.view.setContentHuggingPriority(.defaultLow, for: .vertical)
+            self.documentView.addSubview(controller.view)
             NSLayoutConstraint.activate([
-                controller.view.leadingAnchor.constraint(equalTo: self.paneContainer.leadingAnchor),
-                controller.view.topAnchor.constraint(equalTo: self.paneContainer.topAnchor),
-                controller.view.trailingAnchor.constraint(equalTo: self.paneContainer.trailingAnchor),
-                controller.view.bottomAnchor.constraint(equalTo: self.paneContainer.bottomAnchor),
+                controller.view.leadingAnchor.constraint(equalTo: self.documentView.leadingAnchor),
+                controller.view.topAnchor.constraint(equalTo: self.documentView.topAnchor),
+                controller.view.trailingAnchor.constraint(equalTo: self.documentView.trailingAnchor),
+                controller.view.bottomAnchor.constraint(equalTo: self.documentView.bottomAnchor),
             ])
             self.currentController = controller
+            self.documentView.scroll(.zero)
         }
         
         self.view.window?.title = pane.label
@@ -237,11 +281,36 @@ private final class SettingsViewController: NSViewController {
         guard let window = self.view.window else { return }
         controller.view.layoutSubtreeIfNeeded()
         let size = controller.view.fittingSize
-        let contentSize = NSSize(width: SettingsRail.width + size.width, height: max(size.height, 320))
+        let paneHeight = max(Self.topInset + size.height, 320)
+        // stop at the screen's usable height; the rest of the pane scrolls
+        let visibleFrame = (window.screen ?? NSScreen.main)?.visibleFrame
+        let chromeHeight = window.frameRect(forContentRect: .zero).height
+        let maxHeight = visibleFrame.map { $0.height - chromeHeight } ?? .greatestFiniteMagnitude
+        let width = SettingsRail.width + size.width
+        let contentSize = NSSize(width: width, height: min(paneHeight, maxHeight))
+        
+        // the width is fixed; the height can go down to scroll the pane,
+        // and up past the pane's own height only if a table can take the room
+        window.contentMinSize = NSSize(width: width, height: min(320, contentSize.height))
+        window.contentMaxSize = NSSize(width: width, height: pane.hasFlexibleHeight ? .greatestFiniteMagnitude : paneHeight)
         let frameSize = window.frameRect(forContentRect: NSRect(origin: .zero, size: contentSize)).size
-        let frame = NSRect(origin: window.frame.origin, size: frameSize)
+        var frame = NSRect(origin: window.frame.origin, size: frameSize)
             .offsetBy(dx: 0, dy: window.frame.height - frameSize.height)
+        // keep the whole window on screen when it grows
+        if let visibleFrame, frame.minY < visibleFrame.minY {
+            frame.origin.y = visibleFrame.minY
+        }
         window.setFrame(frame, display: true, animate: animates && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        self.updateScrollElasticity()
+    }
+    
+    
+    /// Lets the pane bounce when it scrolls, and keeps it still when it fits.
+    private func updateScrollElasticity() {
+        
+        self.view.layoutSubtreeIfNeeded()
+        let scrolls = self.documentView.frame.height > self.scrollView.contentView.bounds.height + 0.5
+        self.scrollView.verticalScrollElasticity = scrolls ? .automatic : .none
     }
     
     
@@ -252,6 +321,13 @@ private final class SettingsViewController: NSViewController {
         self.updateWindowStyle()
         self.show(self.selectedPane, animates: false)
     }
+}
+
+
+/// The document view of the pane's scroll view, flipped so a pane starts at the top.
+private final class FlippedView: NSView {
+    
+    override var isFlipped: Bool { true }
 }
 
 

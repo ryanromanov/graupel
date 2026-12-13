@@ -85,6 +85,18 @@ enum SettingsPane: String, CaseIterable {
     }
     
     
+    /// Whether the pane has a table that takes the room when the window is made taller than the pane.
+    ///
+    /// Other panes can be made shorter, and then scroll, but not taller than their content.
+    var hasFlexibleHeight: Bool {
+        
+        switch self {
+            case .format, .snippets, .shortcuts: true
+            default: false
+        }
+    }
+    
+    
     /// The content view.
     @MainActor var contentView: any View {
         
