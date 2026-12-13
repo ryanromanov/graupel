@@ -133,7 +133,7 @@ struct FormatSettingsView: View {
                     .accessibilityAddTraits(.isHeader)
                 
                 SyntaxListView(settingNames: self.syntaxNames, manager: self.syntaxManager)
-                    .frame(height: 180)
+                    .frame(minHeight: 180, idealHeight: 180, maxHeight: .infinity)
                     .accessibilityLabel(Text("Available syntaxes", tableName: "FormatSettings"))
             }
             
