@@ -1,5 +1,5 @@
 //
-//  IntegrationSettingsView.swift
+//  CommandLineToolSettingView.swift
 //
 //  CotEditor
 //  https://coteditor.com
@@ -26,50 +26,27 @@
 import SwiftUI
 import Defaults
 
-struct IntegrationSettingsView: View {
+/// The command-line tool row of the General pane (formerly the Integration pane).
+struct CommandLineToolSettingView: View {
     
     @State private var commandLineToolStatus: CommandLineToolManager.Status = .none
     @State private var commandLineToolURL: URL?
     
-
+    
     var body: some View {
         
-        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 22) {
-            GridRow {
-                Text("Command-line tool:", tableName: "IntegrationSettings")
-                    .gridColumnAlignment(.trailing)
-                
-                VStack(alignment: .leading) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Button(.init("Learn More…", table: "IntegrationSettings", comment: "verb; button")) {
-                            NSHelpManager.shared.openHelpAnchor("about_command_line_tool", inBook: nil)
-                        }
-                        if self.commandLineToolStatus.installed,
-                           let url = self.commandLineToolURL
-                        {
-                            Label {
-                                Text("installed at \(url, format: .url.scheme(.never))", tableName: "IntegrationSettings")
-                            } icon: {
-                                StatusImage(status: self.commandLineToolStatus.imageStatus)
-                                    .imageScale(.small)
-                                    .help(self.commandLineToolStatus.message ?? "")
-                                    .accessibilityHint(self.commandLineToolStatus.message ?? "")
-                            }
-                            .foregroundStyle(.secondary)
-                            .labelIconToTitleSpacing(6)
-                        }
-                    }
-                    Text("With the `graupel` command-line tool, you can launch Graupel and let it open files from the command line.", tableName: "IntegrationSettings")
-                        .foregroundStyle(.secondary)
-                        .controlSize(.small)
-                        .lineLimit(10)
-                        .fixedSize(horizontal: false, vertical: true)
+        SettingsRow(Text("Command-line tool", tableName: "IntegrationSettings"),
+                    description: Text("With the `graupel` command-line tool, you can launch Graupel and let it open files from the command line.", tableName: "IntegrationSettings"))
+        {
+            HStack(alignment: .firstTextBaseline) {
+                if self.commandLineToolStatus.installed {
+                    StatusImage(status: self.commandLineToolStatus.imageStatus)
+                        .imageScale(.small)
+                        .help(self.commandLineToolStatus.message ?? "")
                 }
-            }
-            
-            HStack {
-                Spacer()
-                HelpLink(anchor: "settings_integration")
+                Button(.init("Learn More…", table: "IntegrationSettings", comment: "verb; button")) {
+                    NSHelpManager.shared.openHelpAnchor("about_command_line_tool", inBook: nil)
+                }
             }
         }
         .onAppear {
@@ -77,8 +54,6 @@ struct IntegrationSettingsView: View {
             self.commandLineToolStatus = manager.validateSymlink()
             self.commandLineToolURL = manager.linkURL
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(width: SettingsPane.width)
     }
 }
 
@@ -116,6 +91,8 @@ private extension CommandLineToolManager.Status {
 // MARK: - Preview
 
 #Preview {
-    IntegrationSettingsView()
-        .scenePadding()
+    Grid {
+        CommandLineToolSettingView()
+    }
+    .scenePadding()
 }

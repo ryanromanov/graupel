@@ -3,7 +3,7 @@
 
 <head>
 	<meta charset="UTF-8">
-	<meta name="keywords" content="General settings, general, warning, dialog, alert, updates">
+	<meta name="keywords" content="General settings, general, warning, dialog, alert, updates, tabs, window size, command-line tool, graupel command">
 	<link rel="stylesheet" href="../../Shared/sty/standard.css">
 	<script defer src="../../Shared/js/toc.js"></script>
 	
@@ -15,7 +15,7 @@
 
 <h1>General settings</h1>
 
-<p>Choose <strong>Graupel &gt; Settings</strong>, then click <strong>General</strong>.</p>
+<p>Choose <strong>Graupel &gt; Settings</strong>, then click <strong>General</strong>. The settings are grouped under Startup, Saving, Windows, and Updates, with Settings, Dialog warnings, and the command-line tool at the bottom.</p>
 
 <table class="settings">
 <thead>
@@ -35,7 +35,7 @@
 		<td><p>Saves documents as you work and keeps earlier versions you can go back to. When it’s off, files change only when you save, and Graupel keeps a backup of unsaved changes in case it quits unexpectedly. Graupel asks to restart when you change this. See <a href="howto_save_document.html">Save documents</a>.</p></td>
 	</tr>
 	<tr>
-		<th>When document is changed by another application</th>
+		<th>When another app changes the file</th>
 		<td><p>What happens when another app, such as Git or a formatter, changes a file you have open:</p>
 			<ul>
 				<li><p><strong>Keep Graupel’s version</strong> leaves your text alone. Graupel asks before overwriting the other app’s change when you save.</p></li>
@@ -44,7 +44,19 @@
 			</ul></td>
 	</tr>
 	<tr>
-		<th>Settings import &amp; export</th>
+		<th>Open files in</th>
+		<td><p>Where documents you create or open appear: <strong>Tabs</strong> of the front window, or <strong>New windows</strong>. See <a href="howto_open_document.html#howto_tabs">Use tabs</a>.</p></td>
+	</tr>
+	<tr>
+		<th>New window size</th>
+		<td><p>The width and height of new windows, in pixels. Leave a field empty (<strong>Auto</strong>) to use the size of the last window.</p></td>
+	</tr>
+	<tr>
+		<th>Updates</th>
+		<td><p><strong>Look for new versions automatically</strong> checks once a day. <strong>Download and install them without asking</strong> installs a new version the next time you quit. See <a href="howto_update.html">Update Graupel</a>.</p></td>
+	</tr>
+	<tr>
+		<th>Settings</th>
 		<td><p><strong>Export…</strong> and <strong>Import…</strong> save and load your settings. See <a href="howto_port_settings.html">Move your settings to another Mac</a>.</p></td>
 	</tr>
 	<tr>
@@ -52,8 +64,8 @@
 		<td><p>Click <strong>Manage Warnings…</strong> to turn off warnings you don’t want (see below).</p></td>
 	</tr>
 	<tr>
-		<th>Updates</th>
-		<td><p><strong>Look for new versions automatically</strong> checks once a day. <strong>Download and install them without asking</strong> installs a new version the next time you quit. See <a href="howto_update.html">Update Graupel</a>.</p></td>
+		<th>Command-line tool</th>
+		<td><p>Shows whether the <code>graupel</code> command is installed, and where. Click <strong>Learn More</strong> to see how to install and use it. See <a href="about_command_line_tool.html">Use the graupel command</a>.</p></td>
 	</tr>
 </tbody>
 </table>

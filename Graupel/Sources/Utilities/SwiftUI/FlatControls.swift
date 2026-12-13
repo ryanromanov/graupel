@@ -69,13 +69,6 @@ extension View {
     }
     
     
-    /// Groups the view on a rounded panel of the window theme.
-    func flatCard() -> some View {
-        
-        self.modifier(FlatCard())
-    }
-    
-    
     /// Gives the view the baseline of a line of system text centered in it,
     /// so that a row aligned by baseline centers it on its labels.
     ///
@@ -162,27 +155,6 @@ private struct FlatControls: ViewModifier {
                 .groupBoxStyle(FlatGroupBoxStyle())
                 .scrollContentBackground(.hidden)
                 .alternatingRowBackgrounds(.disabled)
-        } else {
-            content
-        }
-    }
-}
-
-
-private struct FlatCard: ViewModifier {
-    
-    @Environment(\.chromeStyle) private var style
-    
-    
-    func body(content: Content) -> some View {
-        
-        if let style {
-            let shape = RoundedRectangle(cornerRadius: ChromeStyle.Radius.panel, style: .continuous)
-            content
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(Color(nsColor: style.sidebar), in: shape)
-                .overlay(shape.strokeBorder(Color(nsColor: style.border)))
         } else {
             content
         }
@@ -285,7 +257,7 @@ struct CheckboxToggleStyle: ToggleStyle {
         Button {
             configuration.isOn.toggle()
         } label: {
-            HStack(spacing: 7) {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
                 ZStack {
                     if configuration.isOn, let style {
                         shape.fill(Color(nsColor: style.accent))
@@ -298,8 +270,24 @@ struct CheckboxToggleStyle: ToggleStyle {
                     }
                 }
                 .frame(width: 14, height: 14)
-                
-                configuration.label
+                // centered on the first line, as it was when the box was centered on a one-line label
+                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4.4 }
+
+                // a title and a description, as the system checkbox shows them: the description below, smaller
+                VStack(alignment: .leading, spacing: 2) {
+                    Group(subviews: configuration.label) { subviews in
+                        ForEach(subviews.indices, id: \.self) { index in
+                            if index == 0 {
+                                subviews[index]
+                            } else {
+                                subviews[index]
+                                    .font(.callout)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                }
             }
             .contentShape(Rectangle())
         }

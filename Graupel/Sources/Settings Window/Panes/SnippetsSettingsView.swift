@@ -32,8 +32,6 @@ struct SnippetsSettingsView: View {
     private enum Tab { case command, fileDrop }
     
     
-    private var insets = EdgeInsets(top: 4, leading: 10, bottom: 10, trailing: 10)
-    
     @State private var tab: Tab = .command
     
     
@@ -51,15 +49,14 @@ struct SnippetsSettingsView: View {
                     case .fileDrop: FileDropView()
                 }
             }
-            .padding(self.insets)
-            .frame(height: 380)
+            .frame(height: 400)
             
             HStack {
                 Spacer()
                 HelpLink(anchor: "settings_snippets")
             }
         }
-        .frame(width: SettingsPane.width)
+        .frame(width: SettingsPane.width + 28)
     }
 }
 
@@ -83,6 +80,9 @@ private struct CommandSnippetsView: View {
         
         VStack(alignment: .leading) {
             Text("Text to be inserted by a command in the menu or by keyboard shortcut:", tableName: "SnippetsSettings")
+                .font(.callout)
+                .foregroundStyle(.primary.opacity(0.65))  // darker than .secondary, for a contrast of at least 3.5
+                .padding(.leading, 12)
             
             Table(of: Binding<Item>.self, selection: $selection) {
                 TableColumn(.init("Syntax", table: "SnippetsSettings", comment: "table column header")) { $item in
@@ -180,6 +180,9 @@ private struct FileDropView: View {
         
         VStack(alignment: .leading) {
             Text("Text to be inserted by dropping files to the editor:", tableName: "SnippetsSettings")
+                .font(.callout)
+                .foregroundStyle(.primary.opacity(0.65))  // darker than .secondary, for a contrast of at least 3.5
+                .padding(.leading, 12)
             
             Table(of: Binding<Item>.self, selection: $selection) {
                 TableColumn(.init("Syntax", table: "SnippetsSettings", comment: "table column header")) { $item in
@@ -329,8 +332,11 @@ private struct InsertionFormatView<Variable: TokenRepresentable, MenuContent: Vi
     var body: some View {
         
         VStack {
-            HStack(alignment: .bottom) {
-                Text("Insertion format:", tableName: "SnippetsSettings")
+            HStack(alignment: .firstTextBaseline) {
+                Text("Insertion format", tableName: "SnippetsSettings")
+                    .fontWeight(.semibold)
+                    .padding(.leading, 12)
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityLabeledPair(role: .label, id: "insertionFormat", in: self.accessibility)
                 Spacer()
                 

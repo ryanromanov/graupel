@@ -25,31 +25,46 @@
 
 import SwiftUI
 
-struct FontPicker: View {
+/// A button that opens the font panel to change the font.
+struct FontPicker<Label: View>: View {
     
     private var titleResource: LocalizedStringResource
     @Binding private var font: NSFont
+    private var label: Label
     
     @State private var delegate: Delegate?
     
     
-    init(_ titleResource: LocalizedStringResource, selection: Binding<NSFont>) {
+    /// Creates a font picker that shows the given view as the button, such as a sample of the font.
+    ///
+    /// - Parameters:
+    ///   - titleResource: The accessibility label of the button.
+    ///   - selection: The font to change.
+    ///   - label: The view to click.
+    init(_ titleResource: LocalizedStringResource, selection: Binding<NSFont>, @ViewBuilder label: () -> Label) {
         
         self.titleResource = titleResource
         self._font = selection
+        self.label = label()
     }
     
     
     var body: some View {
         
-        Button(self.titleResource) {
+        Button {
             self.delegate = Delegate { manager in
                 self.font = manager.convert(self.font)
             }
             NSFontManager.shared.target = self.delegate
             NSFontPanel.shared.setPanelFont(self.font, isMultiple: false)
             NSFontPanel.shared.orderBack(nil)
-        }.onDisappear {
+        } label: {
+            self.label
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(self.titleResource))
+        .onDisappear {
             NSFontManager.shared.target = nil
             NSFontManager.shared.fontPanel(false)?.close()
         }

@@ -47,8 +47,6 @@ struct FormatSettingsView: View {
     }
     
     
-    @Namespace private var accessibility
-    
     @AppStorage(.lineEndCharCode) private var lineEnding
     
     @AppStorage(.encoding) private var encoding
@@ -95,38 +93,26 @@ struct FormatSettingsView: View {
     
     var body: some View {
         
-        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 10) {
-            GridRow {
-                Text("Default line endings:", tableName: "FormatSettings")
-                    .accessibilityLabeledPair(role: .label, id: "lineEnding", in: self.accessibility)
-                    .gridColumnAlignment(.trailing)
-                
-                FlatMenu(selection: $lineEnding,
-                         choices: LineEnding.allCases.filter(\.isBasic).map { .item($0.index, Text(verbatim: "\($0.description) (\($0.label))")) })
-                .accessibilityLabeledPair(role: .content, id: "lineEnding", in: self.accessibility)
+        VStack(alignment: .leading, spacing: 18) {
+            SettingsSection(Text("New documents", tableName: "FormatSettings")) {
+                SettingsRow(Text("Default line endings", tableName: "FormatSettings")) {
+                    FlatMenu(selection: $lineEnding,
+                             choices: LineEnding.allCases.filter(\.isBasic).map { .item($0.index, Text(verbatim: "\($0.description) (\($0.label))")) })
+                }
+                SettingsRow(Text("Default text encoding", tableName: "FormatSettings")) {
+                    FlatMenu(selection: self.fileEncoding,
+                             choices: self.encodingManager.fileEncodings.map { encoding in
+                                 encoding.map { .item($0, Text($0.localizedName)) } ?? .divider
+                             })
+                }
+                SettingsRow(Text("Default syntax", tableName: "FormatSettings")) {
+                    FlatMenu(selection: $syntax, choices: self.syntaxChoices)
+                }
             }
             
-            Divider()
-                .padding(.vertical, 6)
-            
-            GridRow {
-                Text("Default text encoding:", tableName: "FormatSettings")
-                    .accessibilityLabeledPair(role: .label, id: "fileEncoding", in: self.accessibility)
-                    .gridColumnAlignment(.trailing)
-                
-                FlatMenu(selection: self.fileEncoding,
-                         choices: self.encodingManager.fileEncodings.map { encoding in
-                             encoding.map { .item($0, Text($0.localizedName)) } ?? .divider
-                         })
-                .accessibilityLabeledPair(role: .content, id: "fileEncoding", in: self.accessibility)
-            }
-            
-            GridRow {
-                Text("Encoding priorities:", tableName: "FormatSettings")
-                    .accessibilityLabeledPair(role: .label, id: "encodingPriority", in: self.accessibility)
-                    .gridColumnAlignment(.trailing)
-                
-                VStack(alignment: .leading) {
+            SettingsSection(Text("Encodings", tableName: "FormatSettings")) {
+                SettingsRow(Text("Encoding priorities", tableName: "FormatSettings"),
+                            description: Text("Which encodings Graupel offers and tries, and in what order.", tableName: "FormatSettings")) {
                     Button(.init("Edit List…", table: "FormatSettings", comment: "verb; button")) {
                         self.isEncodingListPresented.toggle()
                     }
@@ -136,33 +122,19 @@ struct FormatSettingsView: View {
                             .presentationSizing(.fitted)
                             .themedSheet()
                     }
-                    
-                    Toggle(.init("Refer to encoding declaration in document", table: "FormatSettings", comment: "verb; checkbox"), isOn: $referToEncodingTag)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .accessibilityLabeledPair(role: .content, id: "encodingPriority", in: self.accessibility)
+                SettingsRow(Text("Refer to encoding declaration in document", tableName: "FormatSettings", comment: "verb; checkbox"), isOn: $referToEncodingTag)
             }
             
-            Divider()
-                .padding(.vertical, 6)
-            
-            GridRow {
-                Text("Default syntax:", tableName: "FormatSettings")
-                    .accessibilityLabeledPair(role: .label, id: "syntax", in: self.accessibility)
-                    .gridColumnAlignment(.trailing)
-                
-                FlatMenu(selection: $syntax, choices: self.syntaxChoices)
-                .accessibilityLabeledPair(role: .content, id: "syntax", in: self.accessibility)
-            }
-            
-            GridRow(alignment: .top) {
-                Text("Available syntaxes:", tableName: "FormatSettings")
-                    .accessibilityLabeledPair(role: .label, id: "availableSyntaxes", in: self.accessibility)
-                    .gridColumnAlignment(.trailing)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Available syntaxes", tableName: "FormatSettings")
+                    .fontWeight(.semibold)
+                    .padding(.leading, 12)
+                    .accessibilityAddTraits(.isHeader)
                 
                 SyntaxListView(settingNames: self.syntaxNames, manager: self.syntaxManager)
-                    .frame(width: 260, height: 140)
-                    .accessibilityLabeledPair(role: .content, id: "availableSyntaxes", in: self.accessibility)
+                    .frame(height: 180)
+                    .accessibilityLabel(Text("Available syntaxes", tableName: "FormatSettings"))
             }
             
             HStack {
@@ -180,7 +152,7 @@ struct FormatSettingsView: View {
             self.handledEncodingListRequestID = requestID
             self.isEncodingListPresented = true
         }
-        .frame(width: SettingsPane.width)
+        .frame(width: SettingsPane.width + 28)
     }
 }
 

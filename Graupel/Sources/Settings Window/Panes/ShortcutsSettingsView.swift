@@ -36,13 +36,16 @@ struct ShortcutsSettingsView: View {
         
         VStack(alignment: .leading) {
             Text("To change a shortcut, click the key column, then type the new keys.", tableName: "ShortcutsSettings")
+                .font(.callout)
+                .foregroundStyle(.primary.opacity(0.65))  // darker than .secondary, for a contrast of at least 3.5
                 .lineLimit(10)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, 12)
             
             ShortcutTreeView(model: self.model)
                 .flatListFrame()
                 .flatTableSelection()
-                .frame(height: 280)
+                .frame(height: 340)
             
             HStack(alignment: .firstTextBaseline) {
                 Button(.init("Action.restoreDefaults.label", defaultValue: "Restore Defaults"), action: self.model.restore)
@@ -61,7 +64,7 @@ struct ShortcutsSettingsView: View {
         .onAppear {
             self.model.load()
         }
-        .frame(width: SettingsPane.width)
+        .frame(width: SettingsPane.width + 28)
     }
 }
 

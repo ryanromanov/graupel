@@ -88,14 +88,14 @@
 <ol>
 	<li><p>Choose <strong>Graupel &gt; Settings</strong>, then click <strong>Language Servers</strong>.</p></li>
 	<li><p>Select the language in the list. If it isn’t listed, click <strong>Add</strong> (+) below the list and choose it.</p></li>
-	<li><p>In <strong>Run</strong>, type the command, the way you would type it in Terminal, then press Return. For example, type <code>python3</code> for Python.</p></li>
+	<li><p>In <strong>Run command</strong>, type the command, the way you would type it in Terminal, then press Return. For example, type <code>python3</code> for Python.</p></li>
 </ol>
 
 <p>Graupel adds the file’s path at the end of the command and runs it with <code>/bin/sh</code>, so quotes, <code>~</code>, and paths with spaces work as they do in Terminal. To go back to the command Graupel uses by itself, delete the command.</p>
 
-<p>If a language needs more than one command to run, put them in a shell script. Name it after the language, such as <code>Python.sh</code>, make it executable, and put it in <code>~/Library/Application Scripts/com.ryanromanov.Graupel/_Run/</code>. The script gets the file’s path as its first argument. When <strong>Run</strong> is empty, Graupel uses the script.</p>
+<p>If a language needs more than one command to run, put them in a shell script. Name it after the language, such as <code>Python.sh</code>, make it executable, and put it in <code>~/Library/Application Scripts/com.ryanromanov.Graupel/_Run/</code>. The script gets the file’s path as its first argument. When <strong>Run command</strong> is empty, Graupel uses the script.</p>
 
-<p>If a language has no run command, the Run panel says so. If Graupel can’t find the command, install it, or type its full path in <strong>Run</strong>.</p>
+<p>If a language has no run command, the Run panel says so. If Graupel can’t find the command, install it, or type its full path in <strong>Run command</strong>.</p>
 </section>
 
 

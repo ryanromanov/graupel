@@ -1,114 +1,114 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Available syntaxes:" : {
+    "Available syntaxes" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostupné syntaxe:"
+            "value" : "Dostupné syntaxe"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verfügbare Syntaxen:"
+            "value" : "Verfügbare Syntaxen"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Available syntaxes:"
+            "value" : "Available syntaxes"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sintaxis disponibles:"
+            "value" : "Sintaxis disponibles"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Syntaxes disponibles :"
+            "value" : "Syntaxes disponibles"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "उपलब्ध सिंटैक्स :"
+            "value" : "उपलब्ध सिंटैक्स"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sintassi disponibili:"
+            "value" : "Sintassi disponibili"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "利用可能なシンタックス:"
+            "value" : "利用可能なシンタックス"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가능한 구문:"
+            "value" : "가능한 구문"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beschikbare syntaxen:"
+            "value" : "Beschikbare syntaxen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostępne składnie:"
+            "value" : "Dostępne składnie"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sintaxes disponíveis:"
+            "value" : "Sintaxes disponíveis"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступные синтаксисы:"
+            "value" : "Доступные синтаксисы"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kullanılabilir sözdizimleri:"
+            "value" : "Kullanılabilir sözdizimleri"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Доступні синтаксиси:"
+            "value" : "Доступні синтаксиси"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可用的语法："
+            "value" : "可用的语法"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可用的文法定義："
+            "value" : "可用的文法定義"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可用語法："
+            "value" : "可用語法"
           }
         }
       }
@@ -339,338 +339,338 @@
         }
       }
     },
-    "Default line endings:" : {
+    "Default line endings" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výchozí konce řádků:"
+            "value" : "Výchozí konce řádků"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardzeilenenden:"
+            "value" : "Standardzeilenenden"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default line endings:"
+            "value" : "Default line endings"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finales de línea predeterminados:"
+            "value" : "Finales de línea predeterminados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fins de ligne par défaut :"
+            "value" : "Fins de ligne par défaut"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "डिफ़ॉल्ट लाइन एंडिंग :"
+            "value" : "डिफ़ॉल्ट लाइन एंडिंग"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fine riga standard:"
+            "value" : "Fine riga standard"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デフォルトの改行コード:"
+            "value" : "デフォルトの改行コード"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기본 줄바꿈:"
+            "value" : "기본 줄바꿈"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standaard regeleinden:"
+            "value" : "Standaard regeleinden"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślne końce wierszy:"
+            "value" : "Domyślne końce wierszy"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finais de linha padrão:"
+            "value" : "Finais de linha padrão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Окончания строк по умолчанию:"
+            "value" : "Окончания строк по умолчанию"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saptanmış satır sonları:"
+            "value" : "Saptanmış satır sonları"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Типові закінчення рядків:"
+            "value" : "Типові закінчення рядків"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "默认行尾："
+            "value" : "默认行尾"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設行尾："
+            "value" : "預設行尾"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設每行結尾："
+            "value" : "預設每行結尾"
           }
         }
       }
     },
-    "Default syntax:" : {
+    "Default syntax" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výchozí syntaxe:"
+            "value" : "Výchozí syntaxe"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardsyntax:"
+            "value" : "Standardsyntax"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default syntax:"
+            "value" : "Default syntax"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sintaxis predeterminada:"
+            "value" : "Sintaxis predeterminada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Syntaxe par défaut :"
+            "value" : "Syntaxe par défaut"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "डिफ़ॉल्ट सिंटैक्स :"
+            "value" : "डिफ़ॉल्ट सिंटैक्स"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sintassi di default:"
+            "value" : "Sintassi di default"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デフォルトのシンタックス:"
+            "value" : "デフォルトのシンタックス"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기본 구문:"
+            "value" : "기본 구문"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standaardsyntaxis:"
+            "value" : "Standaardsyntaxis"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślna składnia:"
+            "value" : "Domyślna składnia"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sintaxe padrão:"
+            "value" : "Sintaxe padrão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Синтаксис по умолчанию:"
+            "value" : "Синтаксис по умолчанию"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saptanmış sözdizimi:"
+            "value" : "Saptanmış sözdizimi"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Типовий синтаксис:"
+            "value" : "Типовий синтаксис"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "默认语法："
+            "value" : "默认语法"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設的文法定義："
+            "value" : "預設的文法定義"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設語法："
+            "value" : "預設語法"
           }
         }
       }
     },
-    "Default text encoding:" : {
+    "Default text encoding" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výchozí kódování textu:"
+            "value" : "Výchozí kódování textu"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardtextcodierung:"
+            "value" : "Standardtextcodierung"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default text encoding:"
+            "value" : "Default text encoding"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codificación de texto predeterminada:"
+            "value" : "Codificación de texto predeterminada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encodage du texte par défaut :"
+            "value" : "Encodage du texte par défaut"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "डिफ़ॉल्ट टेक्स्ट एनकोडिंग :"
+            "value" : "डिफ़ॉल्ट टेक्स्ट एनकोडिंग"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codifica testo standard:"
+            "value" : "Codifica testo standard"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デフォルトのテキストエンコーディング:"
+            "value" : "デフォルトのテキストエンコーディング"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기본 텍스트 인코딩:"
+            "value" : "기본 텍스트 인코딩"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standaardtekstcodering:"
+            "value" : "Standaardtekstcodering"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślne kodowanie tekstu:"
+            "value" : "Domyślne kodowanie tekstu"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codificação de texto padrão:"
+            "value" : "Codificação de texto padrão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кодировка текста по умолчанию:"
+            "value" : "Кодировка текста по умолчанию"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saptanmış metin kodlaması:"
+            "value" : "Saptanmış metin kodlaması"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Типове кодування тексту:"
+            "value" : "Типове кодування тексту"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "默认文本编码："
+            "value" : "默认文本编码"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設文字編碼："
+            "value" : "預設文字編碼"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預設文字編碼："
+            "value" : "預設文字編碼"
           }
         }
       }
@@ -788,114 +788,114 @@
         }
       }
     },
-    "Encoding priorities:" : {
+    "Encoding priorities" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Priorita kódování:"
+            "value" : "Priorita kódování"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Priorität der Codierungen:"
+            "value" : "Priorität der Codierungen"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encoding priorities:"
+            "value" : "Encoding priorities"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prioridad de las codificaciones:"
+            "value" : "Prioridad de las codificaciones"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Priorité des encodages :"
+            "value" : "Priorité des encodages"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एनकोडिंग प्राथमिकताएँ :"
+            "value" : "एनकोडिंग प्राथमिकताएँ"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Priorità delle codifiche:"
+            "value" : "Priorità delle codifiche"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エンコーディングの優先順位:"
+            "value" : "エンコーディングの優先順位"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "인코딩 우선 순위:"
+            "value" : "인코딩 우선 순위"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prioriteit van coderingen:"
+            "value" : "Prioriteit van coderingen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Priorytet kodowań:"
+            "value" : "Priorytet kodowań"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prioridade de codificações:"
+            "value" : "Prioridade de codificações"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Приоритет кодировок:"
+            "value" : "Приоритет кодировок"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kodlama önceliği:"
+            "value" : "Kodlama önceliği"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пріоритети кодувань:"
+            "value" : "Пріоритети кодувань"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "编码优先级："
+            "value" : "编码优先级"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編碼優先順序："
+            "value" : "編碼優先順序"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編碼優先次序："
+            "value" : "編碼優先次序"
           }
         }
       }
