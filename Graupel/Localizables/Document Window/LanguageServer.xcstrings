@@ -1,0 +1,138 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Format Document" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dar formato al documento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mettre en forme le document"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Formatta documento"
+          }
+        }
+      }
+    },
+    "Format Document uses the formatter of the document’s language server. This server doesn’t offer one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Dar formato al documento” usa el formateador del servidor de lenguaje del documento. Este servidor no ofrece ninguno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "« Mettre en forme le document » utilise le formateur du serveur de langage du document. Ce serveur n’en propose pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“Formatta documento” usa il formattatore del server di linguaggio del documento. Questo server non ne offre uno."
+          }
+        }
+      }
+    },
+    "The %@ language server can’t format documents." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El servidor de lenguaje de %@ no puede dar formato a los documentos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le serveur de langage %@ ne peut pas mettre en forme les documents."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il server di linguaggio %@ non può formattare i documenti."
+          }
+        }
+      }
+    },
+    "The document couldn’t be formatted." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido dar formato al documento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le document n’a pas pu être mis en forme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossibile formattare il documento."
+          }
+        }
+      }
+    },
+    "The language server’s answer couldn’t be used." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se ha podido usar la respuesta del servidor de lenguaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La réponse du serveur de langage n’a pas pu être utilisée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossibile usare la risposta del server di linguaggio."
+          }
+        }
+      }
+    },
+    "The server stopped with status %d." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El servidor se ha detenido con el código de salida %d."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Le serveur s’est arrêté avec le code de sortie %d."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il server si è arrestato con il codice di uscita %d."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

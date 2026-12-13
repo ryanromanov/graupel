@@ -13,6 +13,9 @@
   that turn a setting on or off are now switches, and the grey card behind each pane is gone. In Mode and Language
   Servers the cards sit beside the list. “When document is changed by another application” is now a menu, When
   another app changes the file.
+- Translate Graupel’s own new text into French, Italian, and Spanish: the new Settings headings and descriptions,
+  the Language Servers pane, the Run panel and menu, and the language server and tab messages. These are drafts
+  marked for review by a native speaker.
 
 ### Fixes
 
@@ -21,6 +24,9 @@
 - A Settings pane taller than the screen now scrolls, instead of running off the bottom of the screen. The Settings
   window can be resized in height: shorter to scroll a pane, and taller in Format, Snippets, and Shortcuts to show
   more of their lists. Switching panes fits the window to the new pane again.
+- In Mode settings, “Words in document” and “Words defined in syntax” had each other’s translations in every
+  language.
+- Drop the colons left in some translations of Prefer using and Indent wrapped lines by.
 
 
 0.5.1 (2026-12-11)

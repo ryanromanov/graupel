@@ -225,6 +225,28 @@
         }
       }
     },
+    "Boreas source" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Código fuente Boreas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Source Boreas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sorgente Boreas"
+          }
+        }
+      }
+    },
     "C header" : {
       "localizations" : {
         "cs" : {
@@ -1558,6 +1580,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Graupel語法"
+          }
+        }
+      }
+    },
+    "Graupel Tab Group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Grupo de pestañas de Graupel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Groupe d’onglets Graupel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gruppo di pannelli Graupel"
           }
         }
       }

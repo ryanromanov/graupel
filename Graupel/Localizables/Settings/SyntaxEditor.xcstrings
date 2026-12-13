@@ -1860,6 +1860,28 @@
         }
       }
     },
+    "Default indentation:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sangría predeterminada:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Indentation par défaut :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rientro predefinito:"
+          }
+        }
+      }
+    },
     "Definition File" : {
       "comment" : "section header in sidebar",
       "localizations" : {
@@ -5359,6 +5381,28 @@
         }
       }
     },
+    "Not set" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin definir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non définie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Non impostato"
+          }
+        }
+      }
+    },
     "Prefixes" : {
       "comment" : "table column header",
       "localizations" : {
@@ -5807,6 +5851,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "常規表示式模式"
+          }
+        }
+      }
+    },
+    "Spaces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espacios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espaces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spazi"
           }
         }
       }
@@ -6990,6 +7056,28 @@
         }
       }
     },
+    "Tabs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tabulaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tabulations"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tabulazioni"
+          }
+        }
+      }
+    },
     "The block delimiters are used for automatic indentation while typing." : {
       "localizations" : {
         "cs" : {
@@ -7440,6 +7528,28 @@
         }
       }
     },
+    "Used for new documents in this syntax, unless the user’s settings or an .editorconfig file say otherwise." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se usa para los documentos nuevos de esta sintaxis, salvo que los ajustes del usuario o un archivo .editorconfig indiquen otra cosa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utilisée pour les nouveaux documents de cette syntaxe, sauf indication contraire des réglages de l’utilisateur ou d’un fichier .editorconfig."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usato per i nuovi documenti in questa sintassi, salvo diversa indicazione delle impostazioni dell’utente o di un file .editorconfig."
+          }
+        }
+      }
+    },
     "Validation" : {
       "comment" : "menu item in sidebar",
       "localizations" : {
@@ -7661,6 +7771,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本："
+          }
+        }
+      }
+    },
+    "Width:" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ancho:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Largeur :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ampiezza:"
           }
         }
       }

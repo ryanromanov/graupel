@@ -226,6 +226,50 @@
         }
       }
     },
+    "%@ server not installed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Servidor de %@ no instalado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serveur %@ non installé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Server %@ non installato"
+          }
+        }
+      }
+    },
+    "%@ server stopped" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Servidor de %@ detenido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serveur %@ arrêté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Server %@ arrestato"
+          }
+        }
+      }
+    },
     "Alias" : {
       "comment" : "accessibility label",
       "localizations" : {
@@ -791,6 +835,50 @@
         }
       }
     },
+    "Click to open the Language Servers settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haz clic para abrir los ajustes de Servidores LSP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cliquez pour ouvrir les réglages Serveurs de langage."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fai clic per aprire le impostazioni Server di linguaggio."
+          }
+        }
+      }
+    },
+    "Close Other Tabs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar las demás pestañas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermer les autres onglets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiudi gli altri pannelli"
+          }
+        }
+      }
+    },
     "Close split editor" : {
       "comment" : "verb; tooltip",
       "localizations" : {
@@ -1013,6 +1101,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉分割編輯器"
+          }
+        }
+      }
+    },
+    "Close Tab" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar pestaña"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermer l’onglet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiudi pannello"
           }
         }
       }
@@ -8537,6 +8647,28 @@
         }
       }
     },
+    "Graupel checks %@ files with “%@”, which isn’t installed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graupel revisa los archivos %1$@ con “%2$@”, que no está instalado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graupel vérifie les fichiers %1$@ avec « %2$@ », qui n’est pas installé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graupel controlla i file %1$@ con “%2$@”, che non è installato."
+          }
+        }
+      }
+    },
     "Image DPI" : {
       "comment" : "Refer the same expression by Apple.",
       "localizations" : {
@@ -9914,6 +10046,28 @@
         }
       }
     },
+    "Keep Tab Open" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantener la pestaña abierta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garder l’onglet ouvert"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantieni aperto il pannello"
+          }
+        }
+      }
+    },
     "Kind" : {
       "localizations" : {
         "cs" : {
@@ -10474,6 +10628,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行號"
+          }
+        }
+      }
+    },
+    "List Tabs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar lista de pestañas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lister les onglets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elenca i pannelli"
           }
         }
       }
@@ -14963,7 +15139,27 @@
       }
     },
     "Settings" : {
-      "comment" : "button that opens the Settings window"
+      "comment" : "button that opens the Settings window",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impostazioni"
+          }
+        }
+      }
     },
     "Show Hidden Files" : {
       "comment" : "verb; menu item",
@@ -15074,6 +15270,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示已隱藏的檔案"
+          }
+        }
+      }
+    },
+    "Show in File Browser" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar en el explorador de archivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher dans le navigateur de fichiers"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra nel browser dei file"
           }
         }
       }
@@ -15991,6 +16209,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "狀態列"
+          }
+        }
+      }
+    },
+    "Tabs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pestañas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Onglets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pannelli"
           }
         }
       }
@@ -20610,6 +20850,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保持視窗總是在最上方"
+          }
+        }
+      }
+    },
+    "Toolbar.run.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Run"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ejecutar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Exécuter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esegui"
+          }
+        }
+      }
+    },
+    "Toolbar.run.label.stop" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Detener"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arrêter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Interrompi"
+          }
+        }
+      }
+    },
+    "Toolbar.run.tooltip" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Save and run the document"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Guardar y ejecutar el documento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistrer et exécuter le document"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Salva ed esegui il documento"
+          }
+        }
+      }
+    },
+    "Toolbar.run.tooltip.stop" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop the program"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Detener el programa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arrêter le programme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Interrompi il programma"
           }
         }
       }

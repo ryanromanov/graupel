@@ -339,6 +339,28 @@
         }
       }
     },
+    "Characters" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caracteres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caractères"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Caratteri"
+          }
+        }
+      }
+    },
     "Current column" : {
       "localizations" : {
         "cs" : {
@@ -563,6 +585,28 @@
         }
       }
     },
+    "Editor" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Editor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Éditeur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Editor"
+          }
+        }
+      }
+    },
     "Height" : {
       "localizations" : {
         "cs" : {
@@ -671,6 +715,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高度"
+          }
+        }
+      }
+    },
+    "Highlight current line" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resaltar la línea actual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Surligner la ligne courante"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Evidenzia la riga attuale"
+          }
+        }
+      }
+    },
+    "How far you can scroll past the last line." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuánto puedes desplazarte más allá de la última línea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jusqu’où vous pouvez faire défiler après la dernière ligne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quanto puoi scorrere oltre l’ultima riga."
           }
         }
       }
@@ -824,7 +912,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रैप पंक्तियाँ इंडेंट करें :"
+            "value" : "रैप पंक्तियाँ इंडेंट करें"
           }
         },
         "it" : {
@@ -836,7 +924,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "折り返した行のインデント:"
+            "value" : "折り返した行のインデント"
           }
         },
         "ko" : {
@@ -884,13 +972,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自动换行缩进字符数："
+            "value" : "自动换行缩进字符数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自動換行縮排字元數："
+            "value" : "自動換行縮排字元數"
           }
         },
         "zh-HK" : {
@@ -1010,6 +1098,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱形字元"
+          }
+        }
+      }
+    },
+    "Leave empty to use the size of the last window." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déjalo vacío para usar el tamaño de la última ventana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Laissez vide pour utiliser la taille de la dernière fenêtre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lascia vuoto per usare le dimensioni dell’ultima finestra."
           }
         }
       }
@@ -1576,8 +1686,72 @@
         }
       }
     },
+    "New window size" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tamaño de las ventanas nuevas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Taille des nouvelles fenêtres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dimensioni delle nuove finestre"
+          }
+        }
+      }
+    },
     "New windows" : {
-      "comment" : "menu item; where files open"
+      "comment" : "menu item; where files open",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ventanas nuevas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nouvelles fenêtres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nuove finestre"
+          }
+        }
+      }
+    },
+    "Open files in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir los archivos en"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrir les fichiers dans"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apri i file in"
+          }
+        }
+      }
     },
     "Open files in:" : {
       "comment" : "where files open"
@@ -2370,6 +2544,28 @@
         }
       }
     },
+    "Show invisible characters" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar caracteres invisibles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher les caractères invisibles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra caratteri invisibili"
+          }
+        }
+      }
+    },
     "Space" : {
       "comment" : "invisible character type",
       "localizations" : {
@@ -2592,6 +2788,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "個空格"
+          }
+        }
+      }
+    },
+    "Status bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Barra de estado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Barre d’état"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Barra di stato"
           }
         }
       }
@@ -2822,7 +3040,49 @@
       }
     },
     "Tabs" : {
-      "comment" : "menu item; where files open"
+      "comment" : "menu item; where files open",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pestañas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Onglets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pannelli"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Texte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Testo"
+          }
+        }
+      }
     },
     "Width" : {
       "localizations" : {
@@ -3044,6 +3304,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "視窗尺寸："
+          }
+        }
+      }
+    },
+    "Windows" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ventanas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fenêtres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Finestre"
           }
         }
       }
