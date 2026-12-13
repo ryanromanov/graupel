@@ -47,7 +47,9 @@ struct FontSizeStepper: View {
     
     var body: some View {
         
-        FlatStepper(value: self.fontSize, in: 1...100, step: 1)
+        // a field of its own, so that the arrows read as the size's
+        FlatValueStepper(value: self.fontSize, bounds: 1...100, step: 1, format: .number.precision(.fractionLength(0...1)))
+            .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(self.titleResource))
     }
 }

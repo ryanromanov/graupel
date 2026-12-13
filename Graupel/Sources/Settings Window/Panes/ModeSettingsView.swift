@@ -38,23 +38,21 @@ struct ModeSettingsView: View {
     
     var body: some View {
         
-        VStack {
-            HStack {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 16) {
                 ModeListView(manager: self.manager, selection: $selection, options: $options, syntaxes: self.syntaxes)
-                    .frame(width: 120)
+                    .frame(width: 140)
                 
-                GroupBox {
-                    ModeOptionsView(options: $options)
-                        .disabled(!self.selection.available(within: self.syntaxes))
-                        .onChange(of: self.options) { _, newValue in
-                            self.manager.save(setting: newValue, mode: self.selection)
-                        }
-                        .padding(10)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel(self.selection.label)
-                }
+                ModeOptionsView(options: $options)
+                    .disabled(!self.selection.available(within: self.syntaxes))
+                    .onChange(of: self.options) { _, newValue in
+                        self.manager.save(setting: newValue, mode: self.selection)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(self.selection.label)
             }
+            .fixedSize(horizontal: false, vertical: true)
             
             HStack {
                 Spacer()
@@ -67,7 +65,7 @@ struct ModeSettingsView: View {
         .onChange(of: self.selection, initial: true) { _, newValue in
             self.options = self.manager.setting(for: newValue)
         }
-        .frame(width: SettingsPane.width)
+        .frame(width: SettingsPane.width + 28)
     }
 }
 
@@ -219,78 +217,62 @@ private struct ModeOptionsView: View {
     
     @Binding var options: ModeOptions
     
-    @Environment(\.isEnabled) private var isEnabled
-    
     
     var body: some View {
         
-        Form {
-            // a little more room between the rows than the form gives
-            Group {
-                LabeledContent(.init("Font:", table: "ModeSettings")) {
-                    FlatRadioGroup(.init("Font:", table: "ModeSettings"), selection: $options.fontType,
-                                   options: FontType.allCases.map { ($0, Text($0.label)) }, isHorizontal: true)
-                }
-                .padding(.bottom, 12)
-                
-                LabeledContent(.init("Substitution:", table: "ModeSettings")) {
-                    VStack(alignment: .leading) {
-                        Toggle(.init("Smart copy/paste", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                               isOn: $options.smartInsertDelete)
-                        Toggle(.init("Smart quotes", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                               isOn: $options.automaticQuoteSubstitution)
-                        Toggle(.init("Smart dashes", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                               isOn: $options.automaticDashSubstitution)
-                        Toggle(.init("Text replacement", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                               isOn: $options.automaticTextReplacement)
-                        Toggle(.init("Add period with double-space", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                               isOn: $options.automaticPeriodSubstitution)
-                        Toggle(.init("Automatically insert closing brackets and quotes", table: "ModeSettings", comment: "checkbox"),
-                               isOn: $options.automaticSymbolBalancing)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)  // allow line break in Toggle
-                }
-                .padding(.bottom, 12)
-                
-                LabeledContent(.init("Spelling:", table: "ModeSettings")) {
-                    VStack(alignment: .leading) {
-                        Toggle(.init("Check spelling while typing", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                               isOn: $options.continuousSpellChecking)
-                        Toggle(.init("Check grammar with spelling", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                               isOn: $options.grammarChecking)
-                        Toggle(.init("Correct spelling automatically", table: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
-                               isOn: $options.automaticSpellingCorrection)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)  // allow line break in Toggle
-                }
-                .padding(.bottom, 12)
-                
-                LabeledContent(.init("Completion:", table: "ModeSettings", comment: "noun, word completion")) {
-                    VStack(alignment: .leading) {
-                        Text("Completion list includes:", tableName: "ModeSettings")
-                            .foregroundStyle(self.isEnabled ? .primary : .tertiary)
-                        Group {
-                            Toggle(.init("CompletionWordTypes.standard.label", defaultValue: "Standard words", table: "ModeSettings"),
-                                   isOn: $options.completionWordTypes.bind(.standard))
-                            Toggle(.init("CompletionWordTypes.document.label", defaultValue: "Words in document", table: "ModeSettings"),
-                                   isOn: $options.completionWordTypes.bind(.document))
-                            Toggle(.init("CompletionWordTypes.syntax.label", defaultValue: "Words defined in syntax", table: "ModeSettings"),
-                                   isOn: $options.completionWordTypes.bind(.syntax))
-                        }
-                        .padding(.leading, 20)
-                        Toggle(.init("Suggest completions while typing", table: "ModeSettings", comment: "checkbox; refer to the same expression in Script Editor.app"),
-                               isOn: $options.automaticCompletion)
-                        .disabled(self.options.completionWordTypes.isEmpty)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)  // allow line break in Toggle
-                .padding(.bottom, 12)
-                
-                LabeledContent(.init("Indentation:", table: "ModeSettings")) {
-                    ModeIndentOptionsView(options: $options.indentOptions)
+        VStack(alignment: .leading, spacing: 18) {
+            SettingsSection {
+                SettingsRow(Text("Font", tableName: "ModeSettings")) {
+                    FlatSegmented(.init("Font:", table: "ModeSettings"), selection: $options.fontType,
+                                  options: FontType.allCases.map { ($0, Text($0.label)) })
+                    .fixedSize()
                 }
             }
-            .padding(.vertical, 1)
+            
+            SettingsSection(Text("Substitution", tableName: "ModeSettings")) {
+                SettingsRow(Text("Smart copy/paste", tableName: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                            isOn: $options.smartInsertDelete)
+                SettingsRow(Text("Smart quotes", tableName: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                            isOn: $options.automaticQuoteSubstitution)
+                SettingsRow(Text("Smart dashes", tableName: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                            isOn: $options.automaticDashSubstitution)
+                SettingsRow(Text("Text replacement", tableName: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                            isOn: $options.automaticTextReplacement)
+                SettingsRow(Text("Add period with double-space", tableName: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                            isOn: $options.automaticPeriodSubstitution)
+                SettingsRow(Text("Automatically insert closing brackets and quotes", tableName: "ModeSettings", comment: "checkbox"),
+                            isOn: $options.automaticSymbolBalancing)
+            }
+            
+            SettingsSection(Text("Spelling", tableName: "ModeSettings")) {
+                SettingsRow(Text("Check spelling while typing", tableName: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                            isOn: $options.continuousSpellChecking)
+                SettingsRow(Text("Check grammar with spelling", tableName: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                            isOn: $options.grammarChecking)
+                SettingsRow(Text("Correct spelling automatically", tableName: "ModeSettings", comment: "checkbox; refer to the same expression by Apple"),
+                            isOn: $options.automaticSpellingCorrection)
+            }
+            
+            SettingsSection(Text("Completion", tableName: "ModeSettings", comment: "noun, word completion")) {
+                SettingsRow(Text("Completion list includes", tableName: "ModeSettings")) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Toggle(.init("CompletionWordTypes.standard.label", defaultValue: "Standard words", table: "ModeSettings"),
+                               isOn: $options.completionWordTypes.bind(.standard))
+                        Toggle(.init("CompletionWordTypes.document.label", defaultValue: "Words in document", table: "ModeSettings"),
+                               isOn: $options.completionWordTypes.bind(.document))
+                        Toggle(.init("CompletionWordTypes.syntax.label", defaultValue: "Words defined in syntax", table: "ModeSettings"),
+                               isOn: $options.completionWordTypes.bind(.syntax))
+                    }
+                    .fixedSize()
+                }
+                SettingsRow(Text("Suggest completions while typing", tableName: "ModeSettings", comment: "checkbox; refer to the same expression in Script Editor.app"),
+                            isOn: $options.automaticCompletion)
+                .disabled(self.options.completionWordTypes.isEmpty)
+            }
+            
+            SettingsSection(Text("Indentation", tableName: "ModeSettings")) {
+                ModeIndentOptionsView(options: $options.indentOptions)
+            }
         }
     }
 }
@@ -300,43 +282,33 @@ private struct ModeIndentOptionsView: View {
     
     @Binding var options: ModeOptions.IndentOptions?
     
-    
-    @Namespace private var accessibility
-    
     @AppStorage(.autoExpandTab) private var defaultExpandsTab
     @AppStorage(.tabWidth) private var defaultIndentWidth
     
     
     var body: some View {
         
-        VStack(alignment: .leading) {
-            Toggle(.init("Use custom settings", table: "ModeSettings", comment: "verb; checkbox"),
-                   isOn: self.usesCustomIndentation)
+        SettingsRow(Text("Use custom settings", tableName: "ModeSettings", comment: "verb; checkbox"),
+                    description: Text("Otherwise, the settings in Edit are used.", tableName: "ModeSettings"),
+                    isOn: self.usesCustomIndentation)
+        
+        Group {
+            SettingsRow(Text("Prefer using", tableName: "EditSettings")) {
+                FlatMenu(selection: self.expandsTab, choices: [
+                    .item(true, Text("Spaces", tableName: "EditSettings", comment: "noun; menu item; indent style")),
+                    .item(false, Text("Tabs", tableName: "EditSettings", comment: "noun; menu item; indent style")),
+                ])
+            }
             
-            Group {
+            SettingsRow(Text("Indent width", tableName: "EditSettings")) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(.init("Prefer using", table: "EditSettings"))
-                        .accessibilityLabeledPair(role: .label, id: "expandsTab", in: self.accessibility)
-                    FlatMenu(selection: self.expandsTab, choices: [
-                        .item(true, Text("Spaces", tableName: "EditSettings", comment: "noun; menu item; indent style")),
-                        .item(false, Text("Tabs", tableName: "EditSettings", comment: "noun; menu item; indent style")),
-                    ])
-                    .accessibilityLabeledPair(role: .content, id: "expandsTab", in: self.accessibility)
-                }
-                
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Indent width:", tableName: "EditSettings")
-                        .accessibilityLabeledPair(role: .label, id: "indentWidth", in: self.accessibility)
                     StepperNumberField(value: self.indentWidth, default: self.defaultIndentWidth, in: 1...99)
-                        .accessibilityLabeledPair(role: .content, id: "indentWidth", in: self.accessibility)
                     Text("spaces", tableName: "EditSettings", comment: "unit for indentation")
+                        .dimmedWhenDisabled()
                 }
             }
-            .labelsHidden()
-            .disabled(self.options == nil)
-            .foregroundStyle(self.options != nil ? .primary : .tertiary)
-            .padding(.leading, 20)
         }
+        .disabled(self.options == nil)
     }
     
     

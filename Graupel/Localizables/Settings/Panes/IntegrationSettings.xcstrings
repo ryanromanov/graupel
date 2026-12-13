@@ -1,114 +1,114 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Command-line tool:" : {
+    "Command-line tool" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nástroj příkazového řádku:"
+            "value" : "Nástroj příkazového řádku"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kommandozeilenwerkzeug:"
+            "value" : "Kommandozeilenwerkzeug"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Command-line tool:"
+            "value" : "Command-line tool"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herramienta de línea de comandos:"
+            "value" : "Herramienta de línea de comandos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outil en ligne de commande :"
+            "value" : "Outil en ligne de commande"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कमांड-लाइन टूल :"
+            "value" : "कमांड-लाइन टूल"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Strumento da riga di comando:"
+            "value" : "Strumento da riga di comando"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コマンドラインツール:"
+            "value" : "コマンドラインツール"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "명령어 라인 도구:"
+            "value" : "명령어 라인 도구"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commandoregeltool:"
+            "value" : "Commandoregeltool"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Narzędzie wiersza poleceń:"
+            "value" : "Narzędzie wiersza poleceń"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ferramenta da linha de comando:"
+            "value" : "Ferramenta da linha de comando"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Инструмент командной строки:"
+            "value" : "Инструмент командной строки"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Komut satırı aracı:"
+            "value" : "Komut satırı aracı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Засіб командного рядка:"
+            "value" : "Засіб командного рядка"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "命令行工具："
+            "value" : "命令行工具"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "命令列工具："
+            "value" : "命令列工具"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "命令列工具："
+            "value" : "命令列工具"
           }
         }
       }

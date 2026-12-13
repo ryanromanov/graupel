@@ -698,114 +698,114 @@
         }
       }
     },
-    "Editor opacity:" : {
+    "Editor opacity" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neprůhlednost editoru:"
+            "value" : "Neprůhlednost editoru"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editor-Deckkraft:"
+            "value" : "Editor-Deckkraft"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editor opacity:"
+            "value" : "Editor opacity"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opacidad del editor:"
+            "value" : "Opacidad del editor"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opacité de l’éditeur :"
+            "value" : "Opacité de l’éditeur"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एडिटर अपारदर्शिता :"
+            "value" : "एडिटर अपारदर्शिता"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opacità dell’editor:"
+            "value" : "Opacità dell’editor"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エディタの不透明度:"
+            "value" : "エディタの不透明度"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "편집기 불투명도:"
+            "value" : "편집기 불투명도"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doorzichtigheid bewerker:"
+            "value" : "Doorzichtigheid bewerker"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krycie edytora:"
+            "value" : "Krycie edytora"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opacidade do editor:"
+            "value" : "Opacidade do editor"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Непрозрачность редактора:"
+            "value" : "Непрозрачность редактора"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Düzenleyici matlığı:"
+            "value" : "Düzenleyici matlığı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Непрозорість редактора:"
+            "value" : "Непрозорість редактора"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "编辑器透明度："
+            "value" : "编辑器透明度"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編輯器透明度："
+            "value" : "編輯器透明度"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編輯器透明度："
+            "value" : "編輯器透明度"
           }
         }
       }
@@ -1035,226 +1035,226 @@
         }
       }
     },
-    "Line height:" : {
+    "Line height" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výška řádku:"
+            "value" : "Výška řádku"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeilenhöhe:"
+            "value" : "Zeilenhöhe"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Line height:"
+            "value" : "Line height"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Altura de línea:"
+            "value" : "Altura de línea"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hauteur de ligne :"
+            "value" : "Hauteur de ligne"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पंक्ति ऊँचाई :"
+            "value" : "पंक्ति ऊँचाई"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Altezza riga:"
+            "value" : "Altezza riga"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行の高さ:"
+            "value" : "行の高さ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "줄 높이:"
+            "value" : "줄 높이"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regelhoogte:"
+            "value" : "Regelhoogte"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysokość wiersza:"
+            "value" : "Wysokość wiersza"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Altura da linha:"
+            "value" : "Altura da linha"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Высота строк:"
+            "value" : "Высота строк"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satır yüksekliği:"
+            "value" : "Satır yüksekliği"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Висота рядка:"
+            "value" : "Висота рядка"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行高："
+            "value" : "行高"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行高："
+            "value" : "行高"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行高："
+            "value" : "行高"
           }
         }
       }
     },
-    "Monospaced font:" : {
+    "Monospaced font" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neproporcionální písmo:"
+            "value" : "Neproporcionální písmo"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nichtproportionale Schrift:"
+            "value" : "Nichtproportionale Schrift"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Monospaced font:"
+            "value" : "Monospaced font"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fuente monoespaciada:"
+            "value" : "Fuente monoespaciada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Police monochasse :"
+            "value" : "Police monochasse"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मोनोस्पेस्ड फ़ॉन्ट :"
+            "value" : "मोनोस्पेस्ड फ़ॉन्ट"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Font a spaziatura fissa:"
+            "value" : "Font a spaziatura fissa"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "等幅フォント:"
+            "value" : "等幅フォント"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "고정폭 서체:"
+            "value" : "고정폭 서체"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet-proportioneel lettertype:"
+            "value" : "Niet-proportioneel lettertype"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czcionka o stałej szerokości:"
+            "value" : "Czcionka o stałej szerokości"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonte monoespaçada:"
+            "value" : "Fonte monoespaçada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Моноширинный шрифт:"
+            "value" : "Моноширинный шрифт"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sabit genişlikli font:"
+            "value" : "Sabit genişlikli font"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Моноширинний шрифт:"
+            "value" : "Моноширинний шрифт"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "等宽字体："
+            "value" : "等宽字体"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "等寬字體："
+            "value" : "等寬字體"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "等寬字體："
+            "value" : "等寬字體"
           }
         }
       }
@@ -1849,114 +1849,114 @@
         }
       }
     },
-    "Standard font:" : {
+    "Standard font" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardní písmo:"
+            "value" : "Standardní písmo"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardschrift:"
+            "value" : "Standardschrift"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standard font:"
+            "value" : "Standard font"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fuente estándar:"
+            "value" : "Fuente estándar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Police standard :"
+            "value" : "Police standard"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मानक फ़ॉन्ट :"
+            "value" : "मानक फ़ॉन्ट"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Font standard:"
+            "value" : "Font standard"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "標準フォント:"
+            "value" : "標準フォント"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "표준 서체:"
+            "value" : "표준 서체"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standaardlettertype:"
+            "value" : "Standaardlettertype"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czcionka podstawowa:"
+            "value" : "Czcionka podstawowa"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fonte padrão:"
+            "value" : "Fonte padrão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стандартный шрифт:"
+            "value" : "Стандартный шрифт"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standart font:"
+            "value" : "Standart font"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стандартний шрифт:"
+            "value" : "Стандартний шрифт"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "标准字体："
+            "value" : "标准字体"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "標準字體："
+            "value" : "標準字體"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "標準字體："
+            "value" : "標準字體"
           }
         }
       }

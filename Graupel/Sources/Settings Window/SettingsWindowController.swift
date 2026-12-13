@@ -203,7 +203,7 @@ private final class SettingsViewController: NSViewController {
         guard self.isViewLoaded else { return }
         
         let controller = self.paneControllers[pane] ?? {
-            let controller = NSHostingController(rootView: AnyView(pane.view.padding(.top, Self.topInset).scenePadding()))
+            let controller = NSHostingController(rootView: AnyView(pane.contentView.padding(.top, Self.topInset).scenePadding()))
             controller.sizingOptions = .preferredContentSize
             self.paneControllers[pane] = controller
             return controller

@@ -160,114 +160,114 @@
         }
       }
     },
-    "Dialog warnings:" : {
+    "Dialog warnings" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dialog varování:"
+            "value" : "Dialog varování"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dialogwarnungen:"
+            "value" : "Dialogwarnungen"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dialogue warnings:"
+            "value" : "Dialogue warnings"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Advertencias de diálogo:"
+            "value" : "Advertencias de diálogo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avertissements :"
+            "value" : "Avertissements"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "डायलॉग चेतावनियाँ :"
+            "value" : "डायलॉग चेतावनियाँ"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avvisi:"
+            "value" : "Avvisi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "警告ダイアログ:"
+            "value" : "警告ダイアログ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "경고 대화상자:"
+            "value" : "경고 대화상자"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dialoogwaarschuwingen:"
+            "value" : "Dialoogwaarschuwingen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ostrzeżenia:"
+            "value" : "Ostrzeżenia"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avisos em diálogos:"
+            "value" : "Avisos em diálogos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Предупреждения:"
+            "value" : "Предупреждения"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İletişim kutusu uyarıları:"
+            "value" : "İletişim kutusu uyarıları"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попередження в діалогах:"
+            "value" : "Попередження в діалогах"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "对话框警告："
+            "value" : "对话框警告"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "警示窗："
+            "value" : "警示窗"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "對話框警告："
+            "value" : "對話框警告"
           }
         }
       }
@@ -2521,114 +2521,114 @@
         }
       }
     },
-    "When nothing else is open:" : {
+    "When nothing else is open" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když není nic otevřené:"
+            "value" : "Když není nic otevřené"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn nichts geöffnet ist:"
+            "value" : "Wenn nichts geöffnet ist"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When nothing else is open:"
+            "value" : "When nothing else is open"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando no hay nada más abierto:"
+            "value" : "Cuando no hay nada más abierto"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand aucune fenêtre n’est ouverte :"
+            "value" : "Quand aucune fenêtre n’est ouverte"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जब और कुछ भी खुला न हो :"
+            "value" : "जब और कुछ भी खुला न हो"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando non c’è alcun documento aperto:"
+            "value" : "Quando non c’è alcun documento aperto"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何も開かれていなければ:"
+            "value" : "何も開かれていなければ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아무것도 열려 있지 않을 때:"
+            "value" : "아무것도 열려 있지 않을 때"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als er niets anders open is:"
+            "value" : "Als er niets anders open is"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy nic innego nie jest otwarte:"
+            "value" : "Gdy nic innego nie jest otwarte"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando não houver nada aberto:"
+            "value" : "Quando não houver nada aberto"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда больше ничего не открыто:"
+            "value" : "Когда больше ничего не открыто"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başka bir dosya açık değilken:"
+            "value" : "Başka bir dosya açık değilken"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коли більше нічого не відкрито:"
+            "value" : "Коли більше нічого не відкрито"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当没有打开任何文稿时："
+            "value" : "当没有打开任何文稿时"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當沒有開啟任何文件時："
+            "value" : "當沒有開啟任何文件時"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當沒有其他檔案開啟時："
+            "value" : "當沒有其他檔案開啟時"
           }
         }
       }

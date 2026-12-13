@@ -28,8 +28,6 @@ import Defaults
 
 struct EditSettingsView: View {
     
-    @Namespace private var accessibility
-    
     @Environment(\.layoutDirection) private var layoutDirection
     
     @AppStorage(.autoExpandTab) private var autoExpandTab
@@ -52,75 +50,54 @@ struct EditSettingsView: View {
     
     var body: some View {
         
-        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 22) {
-            GridRow {
-                Text("Indentation:", tableName: "EditSettings")
-                    .gridColumnAlignment(.trailing)
-                
-                VStack(alignment: .leading) {
-                    FlatMenu(.init("Prefer using", table: "EditSettings", comment: "label followed by either \"Spaces\" or \"Tabs\""), selection: $autoExpandTab, choices: [
+        VStack(alignment: .leading, spacing: 18) {
+            SettingsSection(Text("Indentation", tableName: "EditSettings")) {
+                SettingsRow(Text("Prefer using", tableName: "EditSettings", comment: "label followed by either \"Spaces\" or \"Tabs\"")) {
+                    FlatMenu(selection: $autoExpandTab, choices: [
                         .item(true, Text("Spaces", tableName: "EditSettings", comment: "noun; menu item; indent style")),
                         .item(false, Text("Tabs", tableName: "EditSettings", comment: "noun; menu item; indent style")),
                     ])
-                    
+                }
+                SettingsRow(Text("Indent width", tableName: "EditSettings")) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Indent width:", tableName: "EditSettings")
-                            .accessibilityLabeledPair(role: .label, id: "tabWidth", in: self.accessibility)
                         StepperNumberField(value: $tabWidth, default: UserDefaults.standard[initial: .tabWidth], in: 1...99)
-                            .accessibilityLabeledPair(role: .content, id: "tabWidth", in: self.accessibility)
                         Text("spaces", tableName: "EditSettings", comment: "unit for indentation")
                     }
-                    Toggle(.init("Detect indent style on document opening", table: "EditSettings", comment: "verb; checkbox"), isOn: $detectsIndentStyle)
-                    Toggle(.init("Automatically indent while typing", table: "EditSettings", comment: "verb; checkbox"), isOn: $autoIndent)
-                    Toggle(.init("Indent selection with Tab key", table: "EditSettings", comment: "verb; checkbox"), isOn: $indentWithTabKey)
                 }
+                SettingsRow(Text("Detect indent style on document opening", tableName: "EditSettings", comment: "verb; checkbox"), isOn: $detectsIndentStyle)
+                SettingsRow(Text("Automatically indent while typing", tableName: "EditSettings", comment: "verb; checkbox"), isOn: $autoIndent)
+                SettingsRow(Text("Indent selection with Tab key", tableName: "EditSettings", comment: "verb; checkbox"), isOn: $indentWithTabKey)
             }
             
-            GridRow {
-                Text("Whitespace:", tableName: "EditSettings")
-                    .gridColumnAlignment(.trailing)
-                
-                VStack(alignment: .leading) {
-                    Toggle(.init("Automatically trim trailing whitespace", table: "EditSettings", comment: "verb; checkbox"), isOn: $autoTrimsTrailingWhitespace)
-                    Toggle(.init("Including whitespace-only lines", table: "EditSettings", comment: "checkbox; also trim whitespace-only lines"), isOn: $trimsWhitespaceOnlyLines)
-                        .disabled(!self.autoTrimsTrailingWhitespace)
-                        .padding(.leading, 20)
-                }
+            SettingsSection(Text("Whitespace", tableName: "EditSettings")) {
+                SettingsRow(Text("Automatically trim trailing whitespace", tableName: "EditSettings", comment: "verb; checkbox"), isOn: $autoTrimsTrailingWhitespace)
+                SettingsRow(Text("Including whitespace-only lines", tableName: "EditSettings", comment: "checkbox; also trim whitespace-only lines"), isOn: $trimsWhitespaceOnlyLines)
+                    .disabled(!self.autoTrimsTrailingWhitespace)
             }
             
-            GridRow {
-                Text("Comment:", tableName: "EditSettings")
-                    .gridColumnAlignment(.trailing)
-                
-                VStack(alignment: .leading) {
-                    Toggle(.init("Insert comment delimiters after indent", table: "EditSettings", comment: "verb; checkbox"), isOn: $insertsCommentDelimitersAfterIndent)
-                    Toggle(.init("Add a space to comment delimiters", table: "EditSettings", comment: "verb; checkbox"), isOn: $appendsCommentSpacer)
-                }
+            SettingsSection(Text("Comment", tableName: "EditSettings")) {
+                SettingsRow(Text("Insert comment delimiters after indent", tableName: "EditSettings", comment: "verb; checkbox"), isOn: $insertsCommentDelimitersAfterIndent)
+                SettingsRow(Text("Add a space to comment delimiters", tableName: "EditSettings", comment: "verb; checkbox"), isOn: $appendsCommentSpacer)
             }
             
-            GridRow {
-                Text("Content parse:", tableName: "EditSettings")
-                    .gridColumnAlignment(.trailing)
-                
-                VStack(alignment: .leading) {
-                    Toggle(.init("Link URLs in document", table: "EditSettings", comment: "verb; checkbox"), isOn: $autoLinkDetection)
-                    Toggle(.init("Highlight matching braces", table: "EditSettings", comment: "verb; checkbox"), isOn: $highlightBraces)
-                    Toggle(.init("Highlight instances of selected text", table: "EditSettings", comment: "verb; checkbox"), isOn: $highlightSelectionInstance)
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Delay:", tableName: "EditSettings")
-                            .accessibilityLabeledPair(role: .label, id: "selectionInstanceHighlightDelay", in: self.accessibility)
-                        FlatValueStepper(value: $selectionInstanceHighlightDelay, bounds: 0...10, step: 0.25, format: .number.precision(.fractionLength(2)).numberLocale)
-                            .monospacedDigit()
-                            .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)  // width: 40
-                            .accessibilityValue(Duration.seconds(self.selectionInstanceHighlightDelay)
-                                .formatted(.units(allowed: [.seconds], width: .wide, fractionalPart: .show(length: 2))))
-                            .accessibilityLabeledPair(role: .content, id: "selectionInstanceHighlightDelay", in: self.accessibility)
-                        Text("seconds", tableName: "EditSettings", comment: "init for delay time")
-                            .accessibilityHidden(true)
+            SettingsSection(Text("Content parse", tableName: "EditSettings")) {
+                SettingsRow(Text("Link URLs in document", tableName: "EditSettings", comment: "verb; checkbox"), isOn: $autoLinkDetection)
+                SettingsRow(Text("Highlight matching braces", tableName: "EditSettings", comment: "verb; checkbox"), isOn: $highlightBraces)
+                SettingsRow(Text("Highlight instances of selected text", tableName: "EditSettings", comment: "verb; checkbox")) {
+                    HStack(spacing: 10) {
+                        HStack(alignment: .firstTextBaseline) {
+                            FlatValueStepper(value: $selectionInstanceHighlightDelay, bounds: 0...10, step: 0.25, format: .number.precision(.fractionLength(2)).numberLocale)
+                                .monospacedDigit()
+                                .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
+                                .accessibilityValue(Duration.seconds(self.selectionInstanceHighlightDelay)
+                                    .formatted(.units(allowed: [.seconds], width: .wide, fractionalPart: .show(length: 2))))
+                            Text("seconds", tableName: "EditSettings", comment: "init for delay time")
+                                .dimmedWhenDisabled()
+                                .accessibilityHidden(true)
+                        }
+                        .disabled(!self.highlightSelectionInstance)
+                        SettingsSwitch(isOn: $highlightSelectionInstance)
                     }
-                    .disabled(!self.highlightSelectionInstance)
-                    .foregroundStyle(self.highlightSelectionInstance ? .primary : .tertiary)
-                    .padding(.leading, 20)
                 }
             }
             
@@ -130,7 +107,7 @@ struct EditSettingsView: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(width: SettingsPane.width)
+        .frame(width: SettingsPane.width + 28)
     }
 }
 

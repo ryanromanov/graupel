@@ -28,10 +28,6 @@ import Defaults
 
 struct GeneralSettingsView: View {
     
-    @Environment(\.locale) private var locale
-    
-    @Namespace private var accessibility
-    
     @AppStorage(.quitAlwaysKeepsWindows) private var quitAlwaysKeepsWindows: Bool
     @AppStorage(.noDocumentOnLaunchOption) private var noDocumentOnLaunchOption: NoDocumentOnLaunchOption
     @AppStorage(.enablesAutosaveInPlace) private var enablesAutosaveInPlace: Bool
@@ -50,41 +46,30 @@ struct GeneralSettingsView: View {
     
     var body: some View {
         
-        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 22) {
-            GridRow {
-                Text("On startup:", tableName: "GeneralSettings")
-                    .gridColumnAlignment(.trailing)
+        VStack(alignment: .leading, spacing: 18) {
+            SettingsSection(Text("Startup", tableName: "GeneralSettings")) {
+                SettingsRow(Text("Reopen windows from last session", tableName: "GeneralSettings", comment: "verb; checkbox"), isOn: $quitAlwaysKeepsWindows)
+                    .onChange(of: self.quitAlwaysKeepsWindows) {
+                        guard !self.suppressesQuitAlwaysKeepsWindowsChangeConfirmation else { return }
+                        
+                        self.isQuitAlwaysKeepsWindowsChangeConfirmationPresented = true
+                        self.suppressesQuitAlwaysKeepsWindowsChangeConfirmation = true
+                    }
+                    .confirmationDialog(.init("NextSessionApplicationConfirmation.title", defaultValue: "The change will be applied first on the next launch.", table: "GeneralSettings"), isPresented: $isQuitAlwaysKeepsWindowsChangeConfirmationPresented) {
+                    } message: {
+                        Text(.init("NextSessionApplicationConfirmation.nextAfterNext.message", defaultValue: "The app’s behavior will change from the next launch after that one.", table: "GeneralSettings"))
+                    }
                 
-                VStack(alignment: .leading) {
-                    Toggle(.init("Reopen windows from last session", table: "GeneralSettings", comment: "verb; checkbox"), isOn: $quitAlwaysKeepsWindows)
-                        .onChange(of: self.quitAlwaysKeepsWindows) {
-                            guard !self.suppressesQuitAlwaysKeepsWindowsChangeConfirmation else { return }
-                            
-                            self.isQuitAlwaysKeepsWindowsChangeConfirmationPresented = true
-                            self.suppressesQuitAlwaysKeepsWindowsChangeConfirmation = true
-                        }
-                        .confirmationDialog(.init("NextSessionApplicationConfirmation.title", defaultValue: "The change will be applied first on the next launch.", table: "GeneralSettings"), isPresented: $isQuitAlwaysKeepsWindowsChangeConfirmationPresented) {
-                        } message: {
-                            Text(.init("NextSessionApplicationConfirmation.nextAfterNext.message", defaultValue: "The app’s behavior will change from the next launch after that one.", table: "GeneralSettings"))
-                        }
-                    
-                    Text("When nothing else is open:", tableName: "GeneralSettings")
-                        .accessibilityLabeledPair(role: .label, id: "noDocumentOnLaunchOption", in: self.accessibility)
+                SettingsRow(Text("When nothing else is open", tableName: "GeneralSettings")) {
                     FlatMenu(selection: $noDocumentOnLaunchOption,
                              choices: NoDocumentOnLaunchOption.allCases.map { .item($0, Text($0.label)) })
-                    .accessibilityLabeledPair(role: .content, id: "noDocumentOnLaunchOption", in: self.accessibility)
-                    .padding(.leading, 20)
                 }
             }
             
-            GridRow {
-                Text("Document save:", tableName: "GeneralSettings")
-                    .gridColumnAlignment(.trailing)
-                
-                Toggle(isOn: $enablesAutosaveInPlace) {
-                    Text("Enable Auto Save with Versions", tableName: "GeneralSettings", comment: "verb; checkbox")
-                    Text("A system feature that automatically overwrites your files while editing. Even if turned off, Graupel still keeps a backup in case it unexpectedly quits.", tableName: "GeneralSettings")
-                }
+            SettingsSection(Text("Saving", tableName: "GeneralSettings")) {
+                SettingsRow(Text("Enable Auto Save with Versions", tableName: "GeneralSettings", comment: "verb; checkbox"),
+                            description: Text("A system feature that automatically overwrites your files while editing. Even if turned off, Graupel still keeps a backup in case it unexpectedly quits.", tableName: "GeneralSettings"),
+                            isOn: $enablesAutosaveInPlace)
                 .onChange(of: self.enablesAutosaveInPlace) { _, newValue in
                     if newValue != self.initialEnablesAutosaveInPlace {
                         self.isAutosaveChangeConfirmationPresented = true
@@ -107,47 +92,19 @@ struct GeneralSettingsView: View {
                 } message: {
                     Text(.init("NextSessionApplicationConfirmation.message", defaultValue: "Do you want to restart Graupel now?", table: "GeneralSettings"))
                 }
-            }
-            
-            
-            GridRow {
-                Text("When document is changed by another application:", tableName: "GeneralSettings")
-                    .accessibilityLabeledPair(role: .label, id: "documentConflictOption", in: self.accessibility)
-                    .gridCellColumns(2)
-            }.padding(.bottom, -10)
-            
-            GridRow {
-                Color.clear
-                    .frame(width: 1, height: 1)
-                    .gridCellUnsizedAxes([.horizontal, .vertical])
-                    .accessibilityHidden(true)
                 
-                FlatRadioGroup(.init("When document is changed by another application:", table: "GeneralSettings"), selection: $documentConflictOption,
-                               options: DocumentConflictOption.allCases.map { ($0, Text($0.label)) })
-                .accessibilityLabeledPair(role: .content, id: "documentConflictOption", in: self.accessibility)
-            }
-            
-            if self.hasLongImportAndExportLabel {
-                GridRow {
-                    Text("Settings import & export:", tableName: "GeneralSettings")
-                        .accessibilityLabeledPair(role: .label, id: "settingsPorting", in: self.accessibility)
-                        .gridCellColumns(2)
-                }.padding(.bottom, -10)
-            }
-            
-            GridRow {
-                if self.hasLongImportAndExportLabel {
-                    Color.clear
-                        .frame(width: 1, height: 1)
-                        .gridCellUnsizedAxes([.horizontal, .vertical])
-                        .accessibilityHidden(true)
-                } else {
-                    Text("Settings import & export:", tableName: "GeneralSettings")
-                        .gridColumnAlignment(.trailing)
-                        .accessibilityLabeledPair(role: .label, id: "settingsPorting", in: self.accessibility)
+                SettingsRow(Text("When another app changes the file", tableName: "GeneralSettings")) {
+                    FlatMenu(selection: $documentConflictOption,
+                             choices: DocumentConflictOption.allCases.map { .item($0, Text($0.label)) })
                 }
-                
-                VStack(alignment: .leading) {
+            }
+            
+            WindowSettingView()
+            
+            UpdatesSettingView()
+            
+            SettingsSection {
+                SettingsRow(Text("Settings", tableName: "GeneralSettings")) {
                     HStack {
                         Button(.init("Action.export.ellipsis.label", defaultValue: "Export…")) {
                             self.isSettingsExporterPresented.toggle()
@@ -155,7 +112,6 @@ struct GeneralSettingsView: View {
                         SettingsImportMenu()
                     }
                 }
-                .accessibilityLabeledPair(role: .content, id: "settingsPorting", in: self.accessibility)
                 .sheet(isPresented: $isSettingsExporterPresented) {
                     ExportSettingsView(includedTypes: PortableSettingsDocument.exportableSettings)
                         .scenePadding()
@@ -163,27 +119,20 @@ struct GeneralSettingsView: View {
                         .presentationSizing(.fitted)
                         .themedSheet()
                 }
-            }
-            
-            GridRow {
-                Text("Dialog warnings:", tableName: "GeneralSettings")
-                    .gridColumnAlignment(.trailing)
-                    .accessibilityLabeledPair(role: .label, id: "dialogWarnings", in: self.accessibility)
                 
-                Button(.init("Manage Warnings…", table: "GeneralSettings", comment: "verb; button")) {
-                    self.isWarningsSettingPresented.toggle()
+                SettingsRow(Text("Dialog warnings", tableName: "GeneralSettings")) {
+                    Button(.init("Manage Warnings…", table: "GeneralSettings", comment: "verb; button")) {
+                        self.isWarningsSettingPresented.toggle()
+                    }
                 }
-                .accessibilityLabeledPair(role: .content, id: "dialogWarnings", in: self.accessibility)
                 .sheet(isPresented: $isWarningsSettingPresented) {
                     WarningsSettingView()
                         .scenePadding()
                         .themedSheet()
                 }
+                
+                CommandLineToolSettingView()
             }
-            
-            Divider()
-            
-            UpdatesSettingView()
             
             HStack {
                 Spacer()
@@ -191,14 +140,7 @@ struct GeneralSettingsView: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(width: SettingsPane.width)
-    }
-    
-    
-    /// Whether the localized import and export label needs its own row.
-    private var hasLongImportAndExportLabel: Bool {
-        
-        self.locale.language.languageCode.map([.german, .french, .italian, .spanish].contains) == true
+        .frame(width: SettingsPane.width + 28)  // the width of the other panes with their card
     }
 }
 
@@ -254,18 +196,56 @@ private struct UpdatesSettingView: View {
     
     var body: some View {
         
-        GridRow {
-            Text("Updates:", tableName: "GeneralSettings")
-                .gridColumnAlignment(.trailing)
+        SettingsSection(Text("Updates", tableName: "GeneralSettings")) {
+            SettingsRow(Text(String(localized: "Look for new versions automatically", table: "GeneralSettings", comment: "checkbox")), isOn: $updater.checksAutomatically)
+            SettingsRow(Text(String(localized: "Download and install them without asking", table: "GeneralSettings", comment: "checkbox; them refers to new versions of the app")), isOn: $updater.installsAutomatically)
+                .disabled(!self.updater.checksAutomatically)
+        }
+    }
+}
+
+
+/// Where files open and how big new windows are.
+private struct WindowSettingView: View {
+    
+    @Environment(\.layoutDirection) private var layoutDirection
+    
+    @AppStorage(.opensFilesInNewWindows) private var opensFilesInNewWindows
+    @AppStorage(.windowWidth) private var windowWidth
+    @AppStorage(.windowHeight) private var windowHeight
+    
+    
+    var body: some View {
+        
+        SettingsSection(Text("Windows", tableName: "WindowSettings")) {
+            SettingsRow(Text("Open files in", tableName: "WindowSettings")) {
+                FlatMenu(selection: $opensFilesInNewWindows, choices: [
+                    .item(false, Text("Tabs", tableName: "WindowSettings", comment: "menu item; where files open")),
+                    .item(true, Text("New windows", tableName: "WindowSettings", comment: "menu item; where files open")),
+                ])
+            }
             
-            VStack(alignment: .leading) {
-                Toggle(String(localized: "Look for new versions automatically", table: "GeneralSettings", comment: "checkbox"), isOn: $updater.checksAutomatically)
-                
-                Toggle(String(localized: "Download and install them without asking", table: "GeneralSettings", comment: "checkbox; them refers to new versions of the app"), isOn: $updater.installsAutomatically)
-                    .disabled(!self.updater.checksAutomatically)
-                    .padding(.leading, 20)
+            SettingsRow(Text("New window size", tableName: "WindowSettings"), description: Text("Leave empty to use the size of the last window.", tableName: "WindowSettings")) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    self.field($windowWidth, label: Text("Width", tableName: "WindowSettings"))
+                    Text(verbatim: "×").foregroundStyle(.secondary).accessibilityHidden(true)
+                    self.field($windowHeight, label: Text("Height", tableName: "WindowSettings"))
+                    Text("px", tableName: "WindowSettings", comment: "length unit following an input field")
+                        .accessibilityLabel(.init("pixels", table: "WindowSettings", comment: "accessibility label for “px”"))
+                }
             }
         }
+    }
+    
+    
+    private func field(_ value: Binding<Double?>, label: Text) -> some View {
+        
+        TextField(value: value, format: .number, prompt: Text("Auto", tableName: "WindowSettings", comment: "placeholder for window size field"), label: { label })
+            .labelsHidden()
+            .monospacedDigit()
+            .multilineTextAlignment(self.layoutDirection == .rightToLeft ? .leading : .trailing)
+            .flatTextField()
+            .frame(width: 64)
     }
 }
 

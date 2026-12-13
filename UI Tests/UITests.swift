@@ -85,13 +85,12 @@ import XCTest
         // open all panes
         app.buttons["General"].firstMatch.click()
         app.buttons["Appearance"].firstMatch.click()
-        app.buttons["Window"].firstMatch.click()
+        app.buttons["View"].firstMatch.click()
         app.buttons["Edit"].firstMatch.click()
         app.buttons["Mode"].firstMatch.click()
         app.buttons["Format"].firstMatch.click()
         app.buttons["Snippets"].firstMatch.click()
         app.buttons["Shortcuts"].firstMatch.click()
         app.buttons["Language Servers"].firstMatch.click()
-        app.buttons["Integration"].firstMatch.click()
     }
 }

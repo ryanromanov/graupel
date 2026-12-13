@@ -904,114 +904,114 @@
         }
       }
     },
-    "Insertion format:" : {
+    "Insertion format" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formát vložení:"
+            "value" : "Formát vložení"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Format des einzufügenden Textes:"
+            "value" : "Format des einzufügenden Textes"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insertion format:"
+            "value" : "Insertion format"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formato de inserción:"
+            "value" : "Formato de inserción"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Format du texte à insérer :"
+            "value" : "Format du texte à insérer"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सम्मिलन फ़ॉर्मैट :"
+            "value" : "सम्मिलन फ़ॉर्मैट"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formato di inserimento:"
+            "value" : "Formato di inserimento"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "挿入フォーマット:"
+            "value" : "挿入フォーマット"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "삽입 포맷:"
+            "value" : "삽입 포맷"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invoegformaat:"
+            "value" : "Invoegformaat"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Format wstawianego tekstu:"
+            "value" : "Format wstawianego tekstu"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formato da inserção:"
+            "value" : "Formato da inserção"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Формат вставки:"
+            "value" : "Формат вставки"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ekleme biçimi:"
+            "value" : "Ekleme biçimi"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Формат вставлення:"
+            "value" : "Формат вставлення"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按格式插入："
+            "value" : "按格式插入"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按格式插入："
+            "value" : "按格式插入"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "插入格式："
+            "value" : "插入格式"
           }
         }
       }

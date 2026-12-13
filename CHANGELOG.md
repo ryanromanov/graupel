@@ -1,5 +1,20 @@
 # Change Log
 
+0.5.2 (unreleased)
+--------------------------
+
+### Improvements
+
+- Settings has nine panes instead of ten. The Window pane is now called View and keeps the editor display options;
+  Open files in and Window size have moved to General, and the command-line tool, formerly the only setting in
+  Integration, is now at the bottom of General.
+- Lay out every Settings pane as rows in outlined cards, grouped under headings such as Startup, Saving, and
+  Windows: each setting’s name on the left and its switch, menu, or field on the right, with no colons. Checkboxes
+  that turn a setting on or off are now switches, and the grey card behind each pane is gone. In Mode and Language
+  Servers the cards sit beside the list. “When document is changed by another application” is now a menu, When
+  another app changes the file.
+
+
 0.5.1 (2026-12-11)
 --------------------------
 

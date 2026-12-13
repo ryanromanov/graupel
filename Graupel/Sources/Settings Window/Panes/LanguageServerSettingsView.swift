@@ -35,30 +35,30 @@ struct LanguageServerSettingsView: View {
     
     var body: some View {
         
-        VStack(alignment: .leading) {
-            HStack(alignment: .top) {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 16) {
                 LanguageServerListView(syntaxNames: $syntaxNames, selection: $selection)
                     .frame(width: 140)
                 
-                GroupBox {
+                Group {
                     if let selection {
                         LanguageServerOptionsView(syntaxName: selection)
                             .id(selection)
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
                         Text("No Selection", tableName: "LanguageServerSettings")
                             .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .frame(maxHeight: .infinity)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(height: 300)
+            .frame(minHeight: 300)
+            .fixedSize(horizontal: false, vertical: true)
             
             HStack(alignment: .firstTextBaseline) {
                 Text("A language server checks your code as you type and marks the problems it finds. Graupel finds the servers of the languages it comes with by itself. The run command is what Run (Command-R) uses.", tableName: "LanguageServerSettings")
-                    .foregroundStyle(.secondary)
-                    .controlSize(.small)
+                    .font(.callout)
+                    .foregroundStyle(.primary.opacity(0.65))  // darker than .secondary, for a contrast of at least 3.5
                     .fixedSize(horizontal: false, vertical: true)
                 
                 Spacer()
@@ -70,7 +70,7 @@ struct LanguageServerSettingsView: View {
             self.syntaxNames = Self.listedSyntaxNames
             self.selection = self.selection ?? self.syntaxNames.first
         }
-        .frame(width: SettingsPane.width)
+        .frame(width: SettingsPane.width + 28)
     }
     
     
@@ -193,12 +193,12 @@ private struct LanguageServerOptionsView: View {
         
         let defaultCommand = LanguageServerCommand.defaultCommand(syntaxName: self.syntaxName)
         
-        Grid(alignment: .leadingFirstTextBaseline, verticalSpacing: 18) {
-            GridRow {
-                Text("Server:", tableName: "LanguageServerSettings")
-                    .gridColumnAlignment(.trailing)
-                
-                Toggle(String(localized: "Check \(self.syntaxName) files as you type", table: "LanguageServerSettings"), isOn: $isEnabled)
+        let defaultRunCommand = RunCommand.defaultCommand(syntaxName: self.syntaxName,
+                                                          scriptsDirectoryURL: try? URL(for: .applicationScriptsDirectory, in: .userDomainMask))
+        
+        VStack(alignment: .leading, spacing: 18) {
+            SettingsSection(Text("Server", tableName: "LanguageServerSettings")) {
+                SettingsRow(Text(String(localized: "Check \(self.syntaxName) files as you type", table: "LanguageServerSettings")), isOn: $isEnabled)
                     .onChange(of: self.isEnabled) { _, newValue in
                         guard newValue == UserDefaults.standard[.disabledLanguageServers].contains(self.syntaxName) else { return }
                         
@@ -209,12 +209,9 @@ private struct LanguageServerOptionsView: View {
                         UserDefaults.standard[.disabledLanguageServers] = disabled
                         TextDocument.restartLanguageServer(syntaxName: self.syntaxName)
                     }
-            }
-            
-            GridRow {
-                Text("Command:", tableName: "LanguageServerSettings")
                 
-                VStack(alignment: .leading) {
+                SettingsStackedRow(Text("Command", tableName: "LanguageServerSettings"),
+                                   description: Text(self.commandDescription(defaultCommand: defaultCommand))) {
                     TextField(.init("Command:", table: "LanguageServerSettings"), text: $commandLine,
                               prompt: Text(defaultCommand?.commandLine ?? ""))
                     .labelsVisibility(.hidden)
@@ -227,50 +224,36 @@ private struct LanguageServerOptionsView: View {
                             self.saveCommandLine()
                         }
                     }
-                    
-                    Text(self.commandDescription(defaultCommand: defaultCommand))
-                        .foregroundStyle(.secondary)
-                        .controlSize(.small)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .disabled(!self.isEnabled)
-            }
-            
-            GridRow {
-                Text("Status:", tableName: "LanguageServerSettings")
                 
-                HStack(alignment: .firstTextBaseline) {
-                    let status = self.status
-                    Label {
-                        Text(status.message)
-                            .textSelection(.enabled)
-                            .lineLimit(3)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } icon: {
-                        StatusImage(status: status.image)
-                            .imageScale(.small)
+                SettingsRow(Text("Status", tableName: "LanguageServerSettings")) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        let status = self.status
+                        Label {
+                            Text(status.message)
+                                .textSelection(.enabled)
+                                .lineLimit(3)
+                                .multilineTextAlignment(.trailing)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            StatusImage(status: status.image)
+                                .imageScale(.small)
+                        }
+                        .labelIconToTitleSpacing(6)
+                        
+                        Button(String(localized: "Restart", table: "LanguageServerSettings", comment: "button")) {
+                            TextDocument.restartLanguageServer(syntaxName: self.syntaxName)
+                            self.isInstalled = nil
+                        }
+                        .disabled(!self.isEnabled)
                     }
-                    .labelIconToTitleSpacing(6)
-                    
-                    Spacer()
-                    
-                    Button(String(localized: "Restart", table: "LanguageServerSettings", comment: "button")) {
-                        TextDocument.restartLanguageServer(syntaxName: self.syntaxName)
-                        self.isInstalled = nil
-                    }
-                    .disabled(!self.isEnabled)
                 }
             }
             
-            Divider()
-                .gridCellUnsizedAxes(.horizontal)
-            
-            GridRow {
-                Text("Run:", tableName: "LanguageServerSettings")
-                
-                let defaultRunCommand = RunCommand.defaultCommand(syntaxName: self.syntaxName,
-                                                                  scriptsDirectoryURL: try? URL(for: .applicationScriptsDirectory, in: .userDomainMask))
-                VStack(alignment: .leading) {
+            SettingsSection(Text("Run", tableName: "LanguageServerSettings")) {
+                SettingsStackedRow(Text("Run command", tableName: "LanguageServerSettings"),
+                                   description: Text(self.runCommandDescription(defaultCommand: defaultRunCommand))) {
                     TextField(.init("Run:", table: "LanguageServerSettings"), text: $runCommandLine,
                               prompt: Text(defaultRunCommand?.commandLine ?? ""))
                     .labelsVisibility(.hidden)
@@ -283,11 +266,6 @@ private struct LanguageServerOptionsView: View {
                             self.saveRunCommandLine()
                         }
                     }
-                    
-                    Text(self.runCommandDescription(defaultCommand: defaultRunCommand))
-                        .foregroundStyle(.secondary)
-                        .controlSize(.small)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

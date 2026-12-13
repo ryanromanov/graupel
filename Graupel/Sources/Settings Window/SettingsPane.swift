@@ -29,14 +29,13 @@ enum SettingsPane: String, CaseIterable {
     
     case general
     case appearance
-    case window
+    case view  // Graupel: was window
     case edit
     case mode
     case format
     case snippets
     case shortcuts
     case languageServers  // Graupel
-    case integration
     
     
     static let width: Double = 580
@@ -54,9 +53,9 @@ enum SettingsPane: String, CaseIterable {
                 String(localized: "SettingsPane.appearance.label",
                        defaultValue: "Appearance",
                        table: "Settings")
-            case .window:
-                String(localized: "SettingsPane.window.label",
-                       defaultValue: "Window",
+            case .view:
+                String(localized: "SettingsPane.view.label",
+                       defaultValue: "View",
                        table: "Settings")
             case .edit:
                 String(localized: "SettingsPane.edit.label",
@@ -82,18 +81,15 @@ enum SettingsPane: String, CaseIterable {
                 String(localized: "SettingsPane.languageServers.label",
                        defaultValue: "Language Servers",
                        table: "Settings")
-            case .integration:
-                String(localized: "SettingsPane.integration.label",
-                       defaultValue: "Integration",
-                       table: "Settings")
         }
     }
     
     
     /// The content view.
-    @MainActor var view: any View {
+    @MainActor var contentView: any View {
         
-        AnyView(self.paneView).flatControls().flatCard().themeTinted()
+        // the panes draw their own outlined cards
+        AnyView(self.paneView).flatControls().themeTinted()
     }
     
     
@@ -102,14 +98,13 @@ enum SettingsPane: String, CaseIterable {
         switch self {
             case .general: GeneralSettingsView()
             case .appearance: AppearanceSettingsView()
-            case .window: WindowSettingsView()
+            case .view: ViewSettingsView()
             case .edit: EditSettingsView()
             case .mode: ModeSettingsView()
             case .format: FormatSettingsView()
             case .snippets: SnippetsSettingsView()
             case .shortcuts: ShortcutsSettingsView()
             case .languageServers: LanguageServerSettingsView()
-            case .integration: IntegrationSettingsView()
         }
     }
 }

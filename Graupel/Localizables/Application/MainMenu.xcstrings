@@ -5877,115 +5877,115 @@
         }
       }
     },
-    "To show invisible characters, set them in Window settings" : {
+    "To show invisible characters, set them in View settings" : {
       "comment" : "tooltip for the “Show Invisibles” menu item and toolbar item for when all invisible settings are disabled",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chcete-li zobrazit neviditelné znaky, nastavte jejich zobrazení v nastavení „Okno“"
+            "value" : "Chcete-li zobrazit neviditelné znaky, nastavte jejich zobrazení v nastavení „Zobrazení“"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um Steuerzeichen anzuzeigen, setze sie in den Einstellungen „Fenster“"
+            "value" : "Um Steuerzeichen anzuzeigen, setze sie in den Einstellungen „Darstellung“"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To show invisible characters, set them in Window settings"
+            "value" : "To show invisible characters, set them in View settings"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar caracteres invisibles, configúralos en los ajustes de Ventana."
+            "value" : "Para mostrar caracteres invisibles, configúralos en los ajustes de Visualización."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour afficher les caractères invisibles, définissez-les dans les préférences de la Fenêtre."
+            "value" : "Pour afficher les caractères invisibles, définissez-les dans les préférences de la Présentation."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अदृश्य वर्ण दिखाने के लिए, उन्हें “विंडो” सेटिंग में सेट करें"
+            "value" : "अदृश्य वर्ण दिखाने के लिए, उन्हें “दृश्य” सेटिंग में सेट करें"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per mostrare i caratteri invisibili, attivali nelle impostazioni Finestra"
+            "value" : "Per mostrare i caratteri invisibili, attivali nelle impostazioni Vista"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不可視文字を表示させるには“ウインドウ”設定で設定を変更してください"
+            "value" : "不可視文字を表示させるには“表示”設定で設定を変更してください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "표시할 보이지 않는 문자는 ‘윈도우’ 설정에서 지정합니다."
+            "value" : "표시할 보이지 않는 문자는 ‘보기’ 설정에서 지정합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stel de onzichtbare tekens in bij de Vensterinstellingen om ze weer te geven."
+            "value" : "Stel de onzichtbare tekens in bij de Weergave-instellingen om ze weer te geven."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby wyświetlić znaki niewidoczne, ustaw je w ustawieniach Okno"
+            "value" : "Aby wyświetlić znaki niewidoczne, ustaw je w ustawieniach Widok"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para mostrar caracteres invisíveis, ative-os nos ajustes de Janela"
+            "value" : "Para mostrar caracteres invisíveis, ative-os nos ajustes de Visualizar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы показать невидимые символы, настройте их в разделе «Окна»"
+            "value" : "Чтобы показать невидимые символы, настройте их в разделе «Вид»"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görünmez karakterleri pencere ayarlarından açabilirsiniz"
+            "value" : "Görünmez karakterleri görüntü ayarlarından açabilirsiniz"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоб показати невидимі символи, налаштуйте їх у параметрах вікна."
+            "value" : "Щоб показати невидимі символи, налаштуйте їх у параметрах перегляду."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要显示不可见元素，请在窗口设置中进行设定"
+            "value" : "要显示不可见元素，请在显示设置中进行设定"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如欲檢視不可見之字元，請洽「視窗設定」"
+            "value" : "如欲檢視不可見之字元，請洽「顯示方式設定」"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如要顯示隱形字元，請在「視窗」設定中設定它們"
+            "value" : "如要顯示隱形字元，請在「顯示方式」設定中設定它們"
           }
         }
       }
