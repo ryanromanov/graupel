@@ -27,6 +27,8 @@
 - In Mode settings, “Words in document” and “Words defined in syntax” had each other’s translations in every
   language.
 - Drop the colons left in some translations of Prefer using and Indent wrapped lines by.
+- Raise the contrast of colors that were hard to read in the Graupel and Rain themes, on the background and on the
+  current line: comments in all four themes, strings and teal names in Rain, and numbers in Rain (Dark).
 
 
 0.5.1 (2026-12-11)
