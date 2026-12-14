@@ -131,6 +131,9 @@ private final class SettingsViewController: NSViewController {
     /// The room above the pane for the window buttons.
     private static let topInset: Double = 28
     
+    /// The extra room above a pane's content, so its first heading is level with the rail's first item.
+    private static let contentTopPadding: Double = 5
+    
     private let chrome = WindowChrome()
     private var paneControllers: [SettingsPane: NSHostingController<AnyView>] = [:]
     private weak var currentController: NSViewController?
@@ -244,7 +247,7 @@ private final class SettingsViewController: NSViewController {
         guard self.isViewLoaded else { return }
         
         let controller = self.paneControllers[pane] ?? {
-            let controller = NSHostingController(rootView: AnyView(pane.contentView.scenePadding()))
+            let controller = NSHostingController(rootView: AnyView(pane.contentView.scenePadding().padding(.top, Self.contentTopPadding)))
             controller.sizingOptions = .intrinsicContentSize
             self.paneControllers[pane] = controller
             return controller

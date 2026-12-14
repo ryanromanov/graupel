@@ -24,6 +24,8 @@
 - A Settings pane taller than the screen now scrolls, instead of running off the bottom of the screen. The Settings
   window can be resized in height: shorter to scroll a pane, and taller in Format, Snippets, and Shortcuts to show
   more of their lists. Switching panes fits the window to the new pane again.
+- The first heading of each Settings pane now lines up with the first item in the sidebar, instead of sitting lower
+  with an empty band above it.
 - In Mode settings, “Words in document” and “Words defined in syntax” had each other’s translations in every
   language.
 - Drop the colons left in some translations of Prefer using and Indent wrapped lines by.
