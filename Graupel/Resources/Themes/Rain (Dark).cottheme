@@ -12,7 +12,7 @@
     "color" : "#eb984e"
   },
   "comments" : {
-    "color" : "#8497a8"
+    "color" : "#93a4b3"
   },
   "highlight" : {
     "color" : "#9a7d0a",
@@ -36,7 +36,7 @@
     "license" : "Same as Graupel (Apache, ver.2)"
   },
   "numbers" : {
-    "color" : "#ec7063"
+    "color" : "#ef8378"
   },
   "selection" : {
     "color" : "#3d566e"
@@ -51,7 +51,7 @@
     "color" : "#bb8fce"
   },
   "values" : {
-    "color" : "#ec7063"
+    "color" : "#ef8378"
   },
   "variables" : {
     "color" : "#48c9b0"

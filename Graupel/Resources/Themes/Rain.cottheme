@@ -1,18 +1,18 @@
 {
   "attributes" : {
-    "color" : "#16a085"
+    "color" : "#138c75"
   },
   "background" : {
     "color" : "#ffffff"
   },
   "characters" : {
-    "color" : "#1e8449"
+    "color" : "#186a3b"
   },
   "commands" : {
     "color" : "#d35400"
   },
   "comments" : {
-    "color" : "#95a5a6"
+    "color" : "#6d8082"
   },
   "highlight" : {
     "color" : "#f7dc6f",
@@ -42,7 +42,7 @@
     "color" : "#d6eaf8"
   },
   "strings" : {
-    "color" : "#27ae60"
+    "color" : "#208e4f"
   },
   "text" : {
     "color" : "#2c3e50"
@@ -54,6 +54,6 @@
     "color" : "#c0392b"
   },
   "variables" : {
-    "color" : "#16a085"
+    "color" : "#138c75"
   }
 }
