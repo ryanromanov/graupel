@@ -61,11 +61,4 @@ extension Bundle {
         
         self.object(forInfoDictionaryKey: "NSHumanReadableCopyright" as String) as? String
     }
-    
-    
-    /// The help book name.
-    final var helpBookName: String? {
-        
-        self.object(forInfoDictionaryKey: "CFBundleHelpBookName") as? String
-    }
 }

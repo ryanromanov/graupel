@@ -291,7 +291,7 @@ import URLUtils
                  #selector(AppDelegate.openHelpAnchor),
                  #selector(NSDocument.saveAs),
                  #selector(NSWindow.makeKeyAndOrderFront),  // documents in Window menu
-                 #selector(NSApplication.showHelp):
+                 #selector(AppDelegate.showHelpWindow):
                 return false
                 
             case #selector(NSTextView.performTextFinderAction):
