@@ -45,7 +45,7 @@ struct CommandLineToolSettingView: View {
                         .help(self.commandLineToolStatus.message ?? "")
                 }
                 Button(.init("Learn More…", table: "IntegrationSettings", comment: "verb; button")) {
-                    NSHelpManager.shared.openHelpAnchor("about_command_line_tool", inBook: nil)
+                    HelpWindowController.shared.show(anchor: "about_command_line_tool")
                 }
             }
         }

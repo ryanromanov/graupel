@@ -115,10 +115,6 @@
 			<true/>
 		</dict>
 	</array>
-	<key>CFBundleHelpBookFolder</key>
-	<string>Graupel.help</string>
-	<key>CFBundleHelpBookName</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER).help</string>
 	<key>CFBundleSpokenName</key>
 	<string>Cot editor</string>
 	<key>NSAppleScriptEnabled</key>

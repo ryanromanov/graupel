@@ -1257,7 +1257,7 @@ CA
                                     <items>
                                         <menuItem title="Graupel Help" keyEquivalent="?" id="111">
                                             <connections>
-                                                <action selector="showHelp:" target="Ady-hI-5gd" id="gQQ-iI-cNI"/>
+                                                <action selector="showHelpWindow:" target="Ady-hI-5gd" id="gQQ-iI-cNI"/>
                                             </connections>
                                         </menuItem>
                                         <menuItem title="Graupel Scripting Guide" id="M1N-Fg-Bo4">

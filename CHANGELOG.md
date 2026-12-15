@@ -16,6 +16,9 @@
 - Translate Graupel’s own new text into French, Italian, and Spanish: the new Settings headings and descriptions,
   the Language Servers pane, the Run panel and menu, and the language server and tab messages. These are drafts
   marked for review by a native speaker.
+- Help opens in Graupel’s own Help window instead of the Tips app: the table of contents and a search field on the
+  left, back and forward buttons above the page, and the pages in the window theme’s colors. Help buttons, alerts,
+  and the Help menu all open it, and the Help menu’s search field lists Help pages.
 
 ### Fixes
 

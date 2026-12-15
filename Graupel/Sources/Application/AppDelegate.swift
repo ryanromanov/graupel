@@ -118,6 +118,7 @@ extension Logger {
     func applicationWillFinishLaunching(_ notification: Notification) {
         
         NSMenu.hideDuplicateCheckmarksInSwiftUIMenus()
+        HelpRouting.install()  // Graupel: show Help in Graupel's own window
         
         if TextDocument.autosavesInPlace {
             ProcessInfo.processInfo.enableSuddenTermination()
@@ -393,12 +394,19 @@ extension Logger {
     }
     
     
-    /// Opens a specific page in the system Help viewer.
+    /// Opens the Help window at its start page, or at the page it shows.
+    @IBAction func showHelpWindow(_ sender: Any?) {
+        
+        HelpWindowController.shared.show()
+    }
+    
+    
+    /// Opens a specific page in the Help window.
     @IBAction func openHelpAnchor(_ sender: any NSUserInterfaceItemIdentification) {
         
         guard let identifier = sender.identifier else { return assertionFailure() }
         
-        NSHelpManager.shared.openHelpAnchor(identifier.rawValue, inBook: Bundle.main.helpBookName)
+        HelpWindowController.shared.show(anchor: identifier.rawValue)
     }
     
     
