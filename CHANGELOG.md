@@ -32,6 +32,8 @@
 - In Mode settings, “Words in document” and “Words defined in syntax” had each other’s translations in every
   language.
 - Drop the colons left in some translations of Prefer using and Indent wrapped lines by.
+- Help for Settings matches the panes again: each page names its pane’s headings, the Language Servers page lists
+  every status and points to the run command, and the overview mentions tab rows, editor opacity, and run commands.
 - Raise the contrast of colors that were hard to read in the Graupel and Rain themes, on the background and on the
   current line: comments in all four themes, strings and teal names in Rain, and numbers in Rain (Dark).
 
