@@ -36,6 +36,8 @@
   every status and points to the run command, and the overview mentions tab rows, editor opacity, and run commands.
 - Raise the contrast of colors that were hard to read in the Graupel and Rain themes, on the background and on the
   current line: comments in all four themes, strings and teal names in Rain, and numbers in Rain (Dark).
+- In French, Italian, and Spanish, VoiceOver reads the Run panel’s play button as “run” (Exécuter, Esegui,
+  Ejecutar) instead of the panel’s title (Exécution, Esecuzione, Ejecución).
 
 
 0.5.1 (2026-12-11)
