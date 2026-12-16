@@ -40,9 +40,12 @@ jobs:
           path: ~/Library/Caches/org.swift.swiftpm/repositories
           key: spm-repositories-${{ hashFiles('Graupel.xcodeproj/**/Package.resolved', 'Packages/*/Package.swift') }}
           restore-keys: spm-repositories-
-      # Test with the versions the app ships: a package's own Package.resolved is git-ignored, and without it
-      # SwiftPM takes the newest allowed release (tree-sitter-c-sharp 0.25.0 changed the C# outline).
+      # Test Syntax with the grammar versions the app ships: a package's own Package.resolved is git-ignored, and
+      # without it SwiftPM takes the newest allowed release (tree-sitter-c-sharp 0.25.0 changed the C# outline).
+      # Only Syntax: SwiftPM fetches every package the file lists, and EditorCore and MacUI, which use only the
+      # SwiftLint plugin and don't restore the package cache, spent about 8 minutes cloning grammars.
       - name: Use the app's package versions
+        if: matrix.package == 'Syntax'
         run: cp Graupel.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved Packages/${{ matrix.package }}/
       - name: Test
         run: swift test --package-path Packages/${{ matrix.package }}
