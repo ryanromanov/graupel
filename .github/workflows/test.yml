@@ -40,6 +40,10 @@ jobs:
           path: ~/Library/Caches/org.swift.swiftpm/repositories
           key: spm-repositories-${{ hashFiles('Graupel.xcodeproj/**/Package.resolved', 'Packages/*/Package.swift') }}
           restore-keys: spm-repositories-
+      # Test with the versions the app ships: a package's own Package.resolved is git-ignored, and without it
+      # SwiftPM takes the newest allowed release (tree-sitter-c-sharp 0.25.0 changed the C# outline).
+      - name: Use the app's package versions
+        run: cp Graupel.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved Packages/${{ matrix.package }}/
       - name: Test
         run: swift test --package-path Packages/${{ matrix.package }}
 
