@@ -20,8 +20,6 @@
 	<string>37</string>
 	<key>HPDBookAccessPath</key>
 	<string>Graupel.html</string>
-	<key>HPDBookCSIndexPath</key>
-	<string>Graupel.cshelpindex</string>
 	<key>HPDBookIconPath</key>
 	<string>../Shared/gfx/icon_32x32@2x.png</string>
 	<key>HPDBookTitle</key>

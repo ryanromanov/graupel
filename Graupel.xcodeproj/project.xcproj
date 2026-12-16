@@ -259,28 +259,6 @@
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "TEST_TARGET_NAME": "Graupel",
       },
-    }, {
-      "name": "Update Help Index",
-      "id": "2A3E847D1D07296200070A54",
-      "kind": "aggregate",
-      "build-phases": [
-        {
-          "kind": "script",
-          "name": "Run Script",
-          "log-environment-variables": true,
-          "run-on-every-build": true,
-          "shell": "/bin/sh",
-          "script": [
-            "cd Scripts",
-            "./updateHelpindex.sh",
-            "",
-          ],
-        },
-      ],
-      "build-settings": {
-        "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
-        "PRODUCT_NAME": "Update Help Index",
-      },
     },
   ],
   "build-settings": {
