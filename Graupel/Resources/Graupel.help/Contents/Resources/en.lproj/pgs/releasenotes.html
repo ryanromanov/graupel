@@ -21,6 +21,41 @@
 
 <article headingoffset="1">
 	<header>
+		<h1>Graupel 0.6.0</h1>
+		<p>released 2026-12-16</p>
+	</header>
+
+	<section>
+		<h2>Improvements</h2>
+
+		<ul>
+			<li>Settings has nine panes instead of ten. The Window pane is now called View and keeps the editor display options; Open files in and Window size have moved to General, and the command-line tool, formerly the only setting in Integration, is now at the bottom of General.</li>
+			<li>Lay out every Settings pane as rows in outlined cards, grouped under headings such as Startup, Saving, and Windows: each setting’s name on the left and its switch, menu, or field on the right, with no colons. Checkboxes that turn a setting on or off are now switches, and the grey card behind each pane is gone. In Mode and Language Servers the cards sit beside the list. “When document is changed by another application” is now a menu, When another app changes the file.</li>
+			<li>Translate Graupel’s own new text into French, Italian, and Spanish: the new Settings headings and descriptions, the Language Servers pane, the Run panel and menu, and the language server and tab messages. These are drafts marked for review by a native speaker.</li>
+			<li>Help opens in Graupel’s own Help window instead of the Tips app: the table of contents and a search field on the left, back and forward buttons above the page, and the pages in the window theme’s colors. Help buttons, alerts, and the Help menu all open it, and the Help menu’s search field lists Help pages.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>Fixes</h2>
+
+		<ul>
+			<li>Opening a Settings pane no longer puts the cursor in its first text field.</li>
+			<li>The German description of the command-line tool names <code>graupel</code> instead of <code>cot</code>.</li>
+			<li>A Settings pane taller than the screen now scrolls, instead of running off the bottom of the screen. The Settings window can be resized in height: shorter to scroll a pane, and taller in Format, Snippets, and Shortcuts to show more of their lists. Switching panes fits the window to the new pane again.</li>
+			<li>The first heading of each Settings pane now lines up with the first item in the sidebar, instead of sitting lower with an empty band above it.</li>
+			<li>In Mode settings, “Words in document” and “Words defined in syntax” had each other’s translations in every language.</li>
+			<li>Drop the colons left in some translations of Prefer using and Indent wrapped lines by.</li>
+			<li>Help for Settings matches the panes again: each page names its pane’s headings, the Language Servers page lists every status and points to the run command, and the overview mentions tab rows, editor opacity, and run commands.</li>
+			<li>Raise the contrast of colors that were hard to read in the Graupel and Rain themes, on the background and on the current line: comments in all four themes, strings and teal names in Rain, and numbers in Rain (Dark).</li>
+			<li>In French, Italian, and Spanish, VoiceOver reads the Run panel’s play button as “run” (Exécuter, Esegui, Ejecutar) instead of the panel’s title (Exécution, Esecuzione, Ejecución).</li>
+		</ul>
+	</section>
+</article>
+
+
+<article headingoffset="1">
+	<header>
 		<h1>Graupel 0.5.1</h1>
 		<p>released 2026-12-11</p>
 	</header>
