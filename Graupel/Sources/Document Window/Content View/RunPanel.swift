@@ -54,7 +54,7 @@ struct RunPanel: View {
                     RunStatusView(session: session)
                 }
                 
-                Button(String(localized: "Run", table: "Run", comment: "button"), systemImage: "play.fill", action: self.run)
+                Button(String(localized: "RunPanel.run.button", defaultValue: "Run", table: "Run", comment: "button that runs the document (verb)"), systemImage: "play.fill", action: self.run)
                     .help(String(localized: "Save and run the document (Command-R)", table: "Run", comment: "tooltip"))
                 Button(String(localized: "Stop", table: "Run", comment: "button"), systemImage: "stop.fill") {
                     self.controller.stop()
