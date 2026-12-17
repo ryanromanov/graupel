@@ -98,6 +98,8 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate {
         
         let viewController = WindowContentViewController(document: document, tabbedDocument: tabbedDocument)
         let window = DocumentWindow(contentViewController: viewController)
+        // a tab dragged from another window and dropped anywhere on this one joins its tabs
+        window.registerForDraggedTypes([TabDrag.pasteboardType])
         window.styleMask.update(with: .fullSizeContentView)
         window.animationBehavior = .documentWindow
         window.setFrameAutosaveName(self.windowAutosaveName)

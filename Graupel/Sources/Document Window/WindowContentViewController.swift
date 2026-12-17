@@ -585,6 +585,15 @@ final class WindowContentViewController: NSSplitViewController {
         self.tabStrip.perform = { [weak self] command, id in
             self?.perform(command, onTabWith: id)
         }
+        self.tabStrip.acceptTab = { [weak self] id, index in
+            guard
+                let tabbedDocument = self?.tabbedDocument,
+                let document = NSDocumentController.shared.documents.first(where: { ObjectIdentifier($0) == id }) as? TextDocument
+            else { return false }
+            
+            (NSDocumentController.shared as? DocumentController)?.moveTab(of: document, to: tabbedDocument, at: index)
+            return true
+        }
         tabbedDocument.tabsDidChange = { [weak self] in self?.updateTabs() }
         
         self.tabSettingObservers = [
@@ -626,6 +635,7 @@ final class WindowContentViewController: NSSplitViewController {
                                  isEdited: document.isDocumentEdited,
                                  // -> A file alone in its window has nowhere else to go.
                                  canOpenInNewWindow: rootPath != nil || (tabs.items.count > 1 && document is TextDocument),
+                                 canMoveToOtherWindow: document is TextDocument,
                                  revealing: revealing)
         }
         
@@ -685,6 +695,10 @@ final class WindowContentViewController: NSSplitViewController {
                 }
             case .move(let index):
                 tabbedDocument.moveTab(of: document, to: index)
+            case .moveToNewWindow(let point):
+                // -> A file alone in its window already has one.
+                guard let document = document as? TextDocument, tabbedDocument.tabs.items.count > 1 || self.directoryDocument != nil else { return }
+                (NSDocumentController.shared as? DocumentController)?.moveToNewWindow(document, at: point)
         }
     }
     

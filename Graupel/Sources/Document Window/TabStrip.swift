@@ -34,6 +34,8 @@ final class TabStrip: NSView, ChromeColoring {
         var isPreview: Bool
         var isEdited: Bool
         var canOpenInNewWindow = true
+        /// Whether the tab can be dragged to another window.
+        var canMoveToOtherWindow = false
         var revealing: Reveal = .fileBrowser(isEnabled: true)
     }
     
@@ -56,6 +58,8 @@ final class TabStrip: NSView, ChromeColoring {
         case openInNewWindow
         case reveal
         case move(Int)
+        /// Gives the tab a window of its own, with its top left corner near the given point on the screen.
+        case moveToNewWindow(at: NSPoint)
     }
 
 
@@ -66,6 +70,9 @@ final class TabStrip: NSView, ChromeColoring {
 
     /// Called when the user asks something of a tab.
     var perform: ((Command, ObjectIdentifier) -> Void)?
+
+    /// Called when a tab is dropped on the strip, with the place it goes; returns whether it moved there.
+    var acceptTab: ((ObjectIdentifier, Int) -> Bool)?
 
     var overflow: TabOverflow = .scroll {
 
@@ -89,6 +96,8 @@ final class TabStrip: NSView, ChromeColoring {
     private var tabWidth = TabLayout.preferredWidth
     private var scrollOffset: CGFloat = 0
     private var revealsSelection = false
+    /// Where a tab dragged over the strip would go.
+    private var dropIndex: Int?  { didSet { if dropIndex != oldValue { self.needsDisplay = true } } }
 
 
     // MARK: Lifecycle
@@ -111,6 +120,8 @@ final class TabStrip: NSView, ChromeColoring {
         self.setAccessibilityElement(true)
         self.setAccessibilityRole(.tabGroup)
         self.setAccessibilityLabel(String(localized: "Tabs", table: "Document", comment: "accessibility label"))
+
+        self.registerForDraggedTypes([TabDrag.pasteboardType])
     }
 
 
@@ -168,6 +179,58 @@ final class TabStrip: NSView, ChromeColoring {
 
         (style?.border ?? .separatorColor).setFill()
         NSRect(x: 0, y: self.bounds.height - 1, width: self.bounds.width, height: 1).fill()
+
+        // a line between the tabs where a dragged tab would go
+        if let dropIndex {
+            let viewport = self.clipView.frame.width
+            let x = min(max(CGFloat(dropIndex) * self.tabWidth - self.scrollOffset - 0.5, 0), viewport - 1)
+            let line = self.mirrored(NSRect(x: x, y: 6, width: 1, height: max(self.bounds.height - 13, 0)), in: viewport)
+            (style?.accent ?? .controlAccentColor).setFill()
+            NSBezierPath(roundedRect: self.convert(line, from: self.clipView), xRadius: 0.5, yRadius: 0.5).fill()
+        }
+    }
+
+
+    // MARK: Dragging Destination
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+
+        self.draggingUpdated(sender)
+    }
+
+
+    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+
+        guard TabDrag.current != nil else { return [] }
+
+        self.dropIndex = self.insertionIndex(at: sender.draggingLocation)
+
+        return .move
+    }
+
+
+    override func draggingExited(_ sender: (any NSDraggingInfo)?) {
+
+        self.dropIndex = nil
+    }
+
+
+    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+
+        defer { self.dropIndex = nil }
+
+        guard let drag = TabDrag.current else { return false }
+
+        let index = self.insertionIndex(at: sender.draggingLocation)
+        drag.didDrop = self.acceptTab?(drag.id, index) ?? false
+
+        return drag.didDrop
+    }
+
+
+    override func concludeDragOperation(_ sender: (any NSDraggingInfo)?) {
+
+        self.dropIndex = nil
     }
 
 
@@ -247,6 +310,16 @@ final class TabStrip: NSView, ChromeColoring {
         guard self.items.firstIndex(where: { $0.id == id }) != index else { return }
 
         self.perform?(.move(index), id)
+    }
+
+
+    /// Returns the place between the tabs nearest to the given point in the window.
+    private func insertionIndex(at locationInWindow: NSPoint) -> Int {
+
+        let point = self.clipView.convert(locationInWindow, from: nil)
+        let x = (self.userInterfaceLayoutDirection == .rightToLeft) ? self.clipView.bounds.width - point.x : point.x
+
+        return min(max(Int(((x + self.scrollOffset) / max(self.tabWidth, 1)).rounded()), 0), self.items.count)
     }
 
 
@@ -479,15 +552,20 @@ private final class TabCell: NSView {
             return
         }
 
-        // drag along the strip to reorder
-        guard let window = self.window else { return }
+        // drag along the strip to reorder, or out of it to another window
+        guard let window = self.window, let strip = self.strip else { return }
 
         let start = event.locationInWindow.x
         var isDragging = false
         while let next = window.nextEvent(matching: [.leftMouseUp, .leftMouseDragged]), next.type != .leftMouseUp {
+            let stripFrame = strip.convert(strip.bounds, to: nil)
+            if self.item.canMoveToOtherWindow, !stripFrame.insetBy(dx: 0, dy: -12).contains(next.locationInWindow) {
+                self.beginDraggingOut(with: next)
+                return
+            }
             isDragging = isDragging || abs(next.locationInWindow.x - start) > 4
             if isDragging {
-                self.strip?.drag(id, with: next)
+                strip.drag(id, with: next)
             }
         }
     }
@@ -542,6 +620,39 @@ private final class TabCell: NSView {
 
 
     // MARK: Private Methods
+
+    /// Starts dragging the tab out of its strip, with a picture of it under the pointer.
+    private func beginDraggingOut(with event: NSEvent) {
+
+        let shadowRadius: CGFloat = 10
+        let bounds = self.bounds
+        guard let rep = self.bitmapImageRepForCachingDisplay(in: bounds) else { return }
+        self.cacheDisplay(in: bounds, to: rep)
+        let tab = NSImage(size: bounds.size)
+        tab.addRepresentation(rep)
+
+        // the tab with a soft shadow, as if lifted
+        let image = NSImage(size: bounds.insetBy(dx: -shadowRadius, dy: -shadowRadius).size, flipped: false) { rect in
+            let shadow = NSShadow()
+            shadow.shadowBlurRadius = shadowRadius
+            shadow.shadowOffset = NSSize(width: 0, height: -3)
+            shadow.shadowColor = .black.withAlphaComponent(0.3)
+            shadow.set()
+            tab.draw(in: rect.insetBy(dx: shadowRadius, dy: shadowRadius))
+            return true
+        }
+
+        let pasteboardItem = NSPasteboardItem()
+        pasteboardItem.setString("", forType: TabDrag.pasteboardType)
+        let draggingItem = NSDraggingItem(pasteboardWriter: pasteboardItem)
+        draggingItem.setDraggingFrame(bounds.insetBy(dx: -shadowRadius, dy: -shadowRadius), contents: image)
+
+        let drag = TabDrag(id: self.item.id, perform: self.strip?.perform)
+        TabDrag.current = drag
+        let session = self.beginDraggingSession(with: [draggingItem], event: event, source: drag)
+        session.animatesToStartingPositionsOnCancelOrFail = false
+    }
+
 
     @objc private func close()  { self.strip?.perform?(.close, self.item.id) }
     @objc private func closeOthers()  { self.strip?.perform?(.closeOthers, self.item.id) }
@@ -639,5 +750,49 @@ private final class TabCloseButton: NSButton {
         let size: CGFloat = (self.symbolName == "circle.fill") ? 7 : 9
         self.image = NSImage(systemSymbolName: self.symbolName, accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: size, weight: .medium))
+    }
+}
+
+
+// MARK: -
+
+/// A tab being dragged out of its strip.
+final class TabDrag: NSObject, NSDraggingSource {
+
+    static let pasteboardType = NSPasteboard.PasteboardType("com.ryanromanov.Graupel.tab")
+
+    /// The tab being dragged, if any.
+    static var current: TabDrag?
+
+    /// The tab's item.
+    let id: ObjectIdentifier
+    /// Whether a window took the tab.
+    var didDrop = false
+
+    private let perform: ((TabStrip.Command, ObjectIdentifier) -> Void)?
+
+
+    init(id: ObjectIdentifier, perform: ((TabStrip.Command, ObjectIdentifier) -> Void)?) {
+
+        self.id = id
+        self.perform = perform
+    }
+
+
+    func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+
+        .move
+    }
+
+
+    func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
+
+        defer { Self.current = nil }
+
+        // a tab dropped where no window took it gets a window of its own there, unless the user canceled with Esc
+        let isCanceled = NSApp.currentEvent.map { $0.type == .keyDown && $0.keyCode == 53 } ?? false
+        guard !self.didDrop, !isCanceled else { return }
+
+        self.perform?(.moveToNewWindow(at: screenPoint), self.id)
     }
 }
