@@ -25,28 +25,37 @@
 
 import Foundation
 
-/// The runs of a document window.
+/// The runs of a document window: one for each file, each in its own tab of the Run panel.
 ///
-/// A window has one run at a time for now: Run stops the current one before starting the next. The runs are kept in
-/// a list so that a later version can keep several, each in its own tab of the Run panel.
+/// Running a file again replaces its run, stopping the old one first; runs of different files go on side by side.
 @MainActor @Observable final class RunController {
     
-    /// The runs, oldest first.
+    /// The runs, in the order of their tabs.
     private(set) var sessions: [RunSession] = []
     
     /// A message to show in place of output, such as why nothing could run.
     private(set) var notice: String?
     
     /// The run the Run panel shows.
-    var currentSession: RunSession?  { self.sessions.last }
+    var currentSession: RunSession?  { self.selection ?? self.sessions.last }
     
     var isRunning: Bool  { self.currentSession?.isRunning == true }
     
-    /// Counts the run requests, so that only the latest of several overlapping ones starts a program.
-    @ObservationIgnored private var requestCount = 0
+    /// The run of the tab the user chose.
+    private var selection: RunSession?
+    
+    /// Counts the run requests for each file, so that only the latest of several overlapping ones starts a program.
+    @ObservationIgnored private var requestCounts: [URL: Int] = [:]
     
     
-    /// Runs a saved file, after stopping the current run.
+    /// The run of a file, if it has one.
+    func session(for fileURL: URL) -> RunSession? {
+        
+        self.sessions.first { $0.fileURL == fileURL }
+    }
+    
+    
+    /// Runs a saved file, after stopping its current run.
     ///
     /// - Parameters:
     ///   - fileURL: The file to run.
@@ -54,20 +63,19 @@ import Foundation
     func run(fileURL: URL, command: RunCommand) async {
         
         // Command-R pressed twice quickly asks twice; the newer request wins
-        self.requestCount += 1
-        let request = self.requestCount
+        let request = self.requestCounts[fileURL, default: 0] + 1
+        self.requestCounts[fileURL] = request
         
-        if let session = self.currentSession, session.isRunning {
+        if let session = self.session(for: fileURL), session.isRunning {
             session.stop()
             await session.waitUntilEnded()
         }
         
         let searchPath = await ShellSearchPath.directories()
         
-        guard request == self.requestCount else { return }
+        guard request == self.requestCounts[fileURL] else { return }
         
         guard let executableURL = command.executableURL(searchPath: searchPath) else {
-            self.sessions.removeAll()
             self.notice = String(localized: "Graupel can’t find “\(command.name)”. Install it, or set the command to run this language in Settings > Language Servers.", table: "Run")
             return
         }
@@ -77,8 +85,15 @@ import Foundation
                                  arguments: command.arguments(fileURL: fileURL),
                                  commandLine: command.commandLine + " " + fileURL.lastPathComponent)
         self.notice = nil
-        self.sessions.filter(\.isRunning).forEach { $0.stop() }  // never leave a run that can't be reached
-        self.sessions = [session]  // one run per window for now
+        
+        // the file's run keeps its tab
+        if let index = self.sessions.firstIndex(where: { $0.fileURL == fileURL }) {
+            self.sessions[index].stop()  // never leave a run that can't be reached
+            self.sessions[index] = session
+        } else {
+            self.sessions.append(session)
+        }
+        self.selection = session
         session.start(searchPath: searchPath)
     }
     
@@ -88,8 +103,26 @@ import Foundation
     /// - Parameter notice: The message.
     func show(notice: String) {
         
-        self.sessions.removeAll { !$0.isRunning }
         self.notice = notice
+    }
+    
+    
+    /// Shows the tab of a run.
+    func select(_ session: RunSession) {
+        
+        guard self.sessions.contains(where: { $0 === session }) else { return }
+        
+        self.notice = nil
+        self.selection = session
+    }
+    
+    
+    /// Shows the tab of the run of a file, if it has one; the Run panel follows the editor this way.
+    func select(fileURL: URL) {
+        
+        guard let session = self.session(for: fileURL) else { return }
+        
+        self.select(session)
     }
     
     
@@ -107,15 +140,31 @@ import Foundation
     }
     
     
-    /// Clears the output: a running program keeps running, a finished run is removed.
+    /// Closes the tab of a run, stopping the program if it's still going.
+    func close(_ session: RunSession) {
+        
+        guard let index = self.sessions.firstIndex(where: { $0 === session }) else { return }
+        
+        session.stop()
+        self.sessions.remove(at: index)
+        if self.selection === session {
+            // the tab that takes its place, or the one before it at the end
+            self.selection = self.sessions.isEmpty ? nil : self.sessions[min(index, self.sessions.count - 1)]
+        }
+    }
+    
+    
+    /// Clears the output: a running program keeps running, and the tab of a finished run is closed.
     func clear() {
         
         self.notice = nil
         
-        if let session = self.currentSession, session.isRunning {
+        guard let session = self.currentSession else { return }
+        
+        if session.isRunning {
             session.clearOutput()
         } else {
-            self.sessions.removeAll()
+            self.close(session)
         }
     }
 }

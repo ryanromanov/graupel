@@ -299,6 +299,46 @@ struct RunOutputLinkTests {
         await controller.currentSession?.waitUntilEnded()
         #expect(!controller.isRunning)
     }
+    
+    
+    @Test func eachFileKeepsItsOwnRun() async throws {
+        
+        let controller = RunController()
+        let command = try #require(RunCommand(commandLine: "sleep 30;"))
+        let first = FileManager.default.temporaryDirectory.appending(component: "first.txt")
+        let second = FileManager.default.temporaryDirectory.appending(component: "second.txt")
+        
+        await controller.run(fileURL: first, command: command)
+        await controller.run(fileURL: second, command: command)
+        
+        // runs of different files go on side by side
+        #expect(controller.sessions.map(\.fileURL) == [first, second])
+        #expect(controller.sessions.allSatisfy { $0.isRunning })
+        #expect(controller.currentSession?.fileURL == second)
+        
+        // running a file again replaces its run in its tab
+        let oldFirst = try #require(controller.session(for: first))
+        await controller.run(fileURL: first, command: command)
+        #expect(controller.sessions.map(\.fileURL) == [first, second])
+        #expect(controller.session(for: first) !== oldFirst)
+        #expect(!oldFirst.isRunning)
+        #expect(controller.currentSession?.fileURL == first)
+        
+        // the panel follows the editor to a file's run
+        controller.select(fileURL: second)
+        #expect(controller.currentSession?.fileURL == second)
+        
+        // closing a tab stops its program and shows the tab that takes its place
+        let secondSession = try #require(controller.session(for: second))
+        controller.close(secondSession)
+        await secondSession.waitUntilEnded()
+        #expect(!secondSession.isRunning)
+        #expect(controller.sessions.map(\.fileURL) == [first])
+        #expect(controller.currentSession?.fileURL == first)
+        
+        controller.stopAll()
+        await controller.currentSession?.waitUntilEnded()
+    }
 }
 
 

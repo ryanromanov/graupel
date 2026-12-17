@@ -40,6 +40,14 @@ final class ContentViewController: NSViewController {
     /// when a folder window shows another document.
     let runController = RunController()
     
+    /// Whether the document shown has a program running.
+    var isRunningDocument: Bool {
+        
+        guard let fileURL = self.document?.fileURL else { return false }
+        
+        return self.runController.session(for: fileURL)?.isRunning == true
+    }
+    
     
     // MARK: Private Properties
     
@@ -185,11 +193,11 @@ final class ContentViewController: NSViewController {
     }
     
     
-    /// Runs the document, or stops the run if one is going; the top bar's Run button.
+    /// Runs the document, or stops its run if one is going; the top bar's Run button.
     @IBAction func toggleRun(_ sender: Any?) {
         
-        if self.runController.isRunning {
-            self.stopRun(sender)
+        if self.isRunningDocument, let fileURL = self.document?.fileURL {
+            self.runController.session(for: fileURL)?.stop()
         } else {
             self.runDocument(sender)
         }
@@ -273,6 +281,11 @@ final class ContentViewController: NSViewController {
         self.hostedViewController = self.viewController(for: self.document)
         self.editorViewController.addChild(self.hostedViewController)
         self.editorViewController.viewIfLoaded?.embedSubview(self.hostedViewController.view)
+        
+        // the Run panel follows the editor to the document's run
+        if let fileURL = self.document?.fileURL {
+            self.runController.select(fileURL: fileURL)
+        }
     }
     
     
