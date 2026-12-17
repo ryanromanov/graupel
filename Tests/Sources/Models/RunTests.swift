@@ -179,7 +179,7 @@ struct IncrementalUTF8DecoderTests {
     
     @Test func stopForceQuitsAProgramThatIgnoresTheInterrupt() async {
         
-        let session = self.session("trap '' INT; exec sleep 30")
+        let session = self.session("trap '' INT; exec sleep 60")
         session.start()
         try? await Task.sleep(for: .milliseconds(200))
         
@@ -187,8 +187,10 @@ struct IncrementalUTF8DecoderTests {
         session.stop()
         await session.waitUntilEnded()
         
+        // Without the force quit the program would run for 60 seconds. The margin is wide because a busy CI runner
+        // once took about 15 seconds to end it.
         #expect(session.state == .stopped)
-        #expect(ContinuousClock.now - start < RunSession.stopTimeout + .seconds(2))
+        #expect(ContinuousClock.now - start < RunSession.stopTimeout + .seconds(25))
     }
     
     
