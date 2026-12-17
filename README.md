@@ -8,7 +8,7 @@ Graupel was made first for [Boreas](https://github.com/ryanromanov/boreas), a Fo
 with its syntax. It works with any language that has a language server.
 
 - __Requirement__: macOS Tahoe 26 or later, on Apple Silicon or Intel
-- __Status__: early development (0.1)
+- __Status__: 1.0
 
 
 ## Install
