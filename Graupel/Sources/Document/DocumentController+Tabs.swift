@@ -80,13 +80,47 @@ extension DocumentController {
     
     
     /// Moves a document from its tab to a window of its own.
-    func moveToNewWindow(_ document: TextDocument) {
+    ///
+    /// - Parameters:
+    ///   - document: The document to move.
+    ///   - point: Where on the screen the top left corner of the window goes, or `nil` to let it cascade.
+    func moveToNewWindow(_ document: TextDocument, at point: NSPoint? = nil) {
         
         (document.hostWindowController?.tabbedDocument)?.detachTab(of: document)
         
         self.withPlacement(.window) {
             document.makeWindowControllers()
         }
+        if let point, let window = document.hostWindowController?.window {
+            // -> The pointer ends up over the tab row, near the start of the tab.
+            window.setFrameTopLeftPoint(NSPoint(x: point.x - 100, y: point.y + 50))
+        }
         document.showWindows()
+    }
+    
+    
+    /// Moves a document from its tab to a tab of another window, or to another place in the same window.
+    ///
+    /// - Parameters:
+    ///   - document: The document to move.
+    ///   - target: The window's document.
+    ///   - index: The place between the tabs that it goes, counting its own; `nil` puts it last.
+    func moveTab(of document: TextDocument, to target: TabbedDocument, at index: Int? = nil) {
+        
+        let source = document.hostWindowController?.tabbedDocument
+        
+        if source === target {
+            guard let index, let current = target.tabs.items.firstIndex(of: document) else { return }
+            // -> A place after its own counts the tab itself.
+            target.moveTab(of: document, to: (index > current) ? index - 1 : index)
+            return
+        }
+        
+        source?.detachTab(of: document)
+        target.addTab(for: document, asPreview: false)
+        if let index {
+            target.moveTab(of: document, to: index)
+        }
+        target.windowController?.window?.makeKeyAndOrderFront(nil)
     }
 }

@@ -1,5 +1,15 @@
 # Change Log
 
+0.7.0 (unreleased)
+--------------------------
+
+### Improvements
+
+- Drag a tab to another window to move it there: a thin line in the tab row shows where it will go, and dropping it
+  anywhere else on the window adds it at the end. Drop a tab outside Graupel’s windows to open it in a new window
+  there.
+
+
 0.6.0 (2026-12-16)
 --------------------------
 

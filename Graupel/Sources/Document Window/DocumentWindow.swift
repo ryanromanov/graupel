@@ -251,6 +251,41 @@ final class DocumentWindow: NSWindow {
     }
     
     
+    // MARK: Dragging Destination
+    
+    // -> The tab strip takes a tab dropped on it; these take a tab dropped anywhere else on the window.
+    //    NSWindow declares no NSDraggingDestination methods, so they need `@objc` for AppKit to find them.
+    
+    @objc func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        
+        (TabDrag.current != nil && self.tabbedDocument != nil) ? .move : []
+    }
+    
+    
+    @objc func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        
+        self.draggingEntered(sender)
+    }
+    
+    
+    @objc func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        
+        guard
+            let drag = TabDrag.current,
+            let tabbedDocument = self.tabbedDocument,
+            let document = NSDocumentController.shared.documents.first(where: { ObjectIdentifier($0) == drag.id }) as? TextDocument
+        else { return false }
+        
+        // -> Dropped back on its own window, the tab stays where it was.
+        if document.hostWindowController?.tabbedDocument !== tabbedDocument {
+            (NSDocumentController.shared as? DocumentController)?.moveTab(of: document, to: tabbedDocument)
+        }
+        drag.didDrop = true
+        
+        return true
+    }
+    
+    
     // MARK: Private Methods
     
     /// The document whose tabs the window shows, if it has tabs.
