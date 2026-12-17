@@ -67,6 +67,52 @@
         }
       }
     },
+    "Close" : {
+      "comment" : "button; closes the tab of a run",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiudi"
+          }
+        }
+      }
+    },
+    "Close the tab and stop its program" : {
+      "comment" : "tooltip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cerrar la pestaña y detener su programa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermer l’onglet et arrêter son programme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Chiudi la scheda e interrompi il suo programma"
+          }
+        }
+      }
+    },
     "Couldn’t start: %@" : {
       "localizations" : {
         "es" : {
@@ -111,6 +157,29 @@
         }
       }
     },
+    "Ended with an error" : {
+      "comment" : "accessibility label",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminó con un error"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminé avec une erreur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminato con un errore"
+          }
+        }
+      }
+    },
     "Ended with status %d after %@" : {
       "localizations" : {
         "es" : {
@@ -129,6 +198,29 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Terminato con il codice %1$d dopo %2$@"
+          }
+        }
+      }
+    },
+    "Finished" : {
+      "comment" : "accessibility label; the run ended without an error",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Completato"
           }
         }
       }
@@ -444,6 +536,29 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Interrompi il programma (Comando-punto)"
+          }
+        }
+      }
+    },
+    "Stopped" : {
+      "comment" : "accessibility label; the user stopped the run",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Detenido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arrêté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Interrotto"
           }
         }
       }

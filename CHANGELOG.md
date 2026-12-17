@@ -8,6 +8,8 @@
 - Drag a tab to another window to move it there: a thin line in the tab row shows where it will go, and dropping it
   anywhere else on the window adds it at the end. Drop a tab outside Graupel’s windows to open it in a new window
   there.
+- Run several files side by side: each file you run gets a tab in the Run panel that shows how its program ended,
+  running it again replaces its tab, and the panel follows the editor to the file’s run.
 
 
 0.6.0 (2026-12-16)

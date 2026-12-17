@@ -35,6 +35,7 @@ struct RunPanel: View {
     var open: (RunOutputLink) -> Void
     
     @State private var input = ""
+    @State private var chrome = WindowChrome()
     
     
     var body: some View {
@@ -43,12 +44,28 @@ struct RunPanel: View {
         
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Text(session?.commandLine ?? String(localized: "Run", table: "Run", comment: "title of the Run panel"))
-                    .font(.callout.monospaced())
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                if self.controller.sessions.isEmpty {
+                    Text(String(localized: "Run", table: "Run", comment: "title of the Run panel"))
+                        .font(.callout.monospaced())
+                        .lineLimit(1)
+                } else {
+                    // a tab for the run of each file
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 2) {
+                            ForEach(self.controller.sessions) { tabSession in
+                                RunTab(session: tabSession,
+                                       isSelected: tabSession === session && self.controller.notice == nil,
+                                       style: self.chrome.style,
+                                       select: { self.controller.select(tabSession) },
+                                       close: { self.controller.close(tabSession) })
+                            }
+                        }
+                    }
+                    .scrollIndicators(.never)
+                    .padding(.leading, -6)
+                }
                 
-                Spacer()
+                Spacer(minLength: 0)
                 
                 if let session {
                     RunStatusView(session: session)
@@ -86,6 +103,8 @@ struct RunPanel: View {
                               chunkCount: session.droppedChunkCount + session.chunks.count,
                               clearCount: session.clearCount,
                               open: self.open)
+                // -> Another run's output starts over in a view of its own.
+                .id(ObjectIdentifier(session))
             } else {
                 Text("Press Command-R to save and run the document. Its output appears here.", tableName: "Run")
                     .foregroundStyle(.secondary)
@@ -107,6 +126,101 @@ struct RunPanel: View {
             }
         }
         .chromeSurface(system: .background)
+    }
+}
+
+
+/// The tab of a run: how it's going, the file's name, and a button to close it.
+private struct RunTab: View {
+    
+    let session: RunSession
+    let isSelected: Bool
+    let style: ChromeStyle?
+    var select: () -> Void
+    var close: () -> Void
+    
+    @State private var isHovered = false
+    
+    
+    var body: some View {
+        
+        let color: Color = if self.isSelected {
+            self.style.map { Color(nsColor: $0.onSelection) } ?? .primary
+        } else if self.isHovered {
+            self.style.map { Color(nsColor: $0.text) } ?? .primary
+        } else {
+            self.style.map { Color(nsColor: $0.secondaryText) } ?? .secondary
+        }
+        let fill: Color = if self.isSelected {
+            self.style.map { Color(nsColor: $0.selection) } ?? Color(nsColor: .unemphasizedSelectedContentBackgroundColor)
+        } else if self.isHovered {
+            self.style.map { Color(nsColor: $0.fill) } ?? Color(nsColor: .quaternaryLabelColor)
+        } else {
+            .clear
+        }
+        
+        HStack(spacing: 6) {
+            RunTabIcon(state: self.session.state, color: color)
+                .frame(width: 12)
+            Text(self.session.fileURL.lastPathComponent)
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 0)
+            Button(String(localized: "Close", table: "Run", comment: "button; closes the tab of a run"), systemImage: "xmark", action: self.close)
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .imageScale(.small)
+                .foregroundStyle(color)
+                .opacity(self.isSelected || self.isHovered ? 1 : 0)
+                .help(String(localized: "Close the tab and stop its program", table: "Run", comment: "tooltip"))
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, 4)
+        .frame(width: 130, height: 22)
+        .background(fill, in: RoundedRectangle(cornerRadius: ChromeStyle.Radius.control, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture(perform: self.select)
+        .onHover { self.isHovered = $0 }
+        .help(self.session.commandLine)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(self.session.fileURL.lastPathComponent)
+        .accessibilityAddTraits(self.isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(.default, self.select)
+    }
+}
+
+
+/// How a run is going, as a small symbol in its tab.
+private struct RunTabIcon: View {
+    
+    let state: RunSession.State
+    let color: Color
+    
+    
+    var body: some View {
+        
+        switch self.state {
+            case .running:
+                ProgressView()
+                    .controlSize(.mini)
+                    .accessibilityLabel(String(localized: "Running", table: "Run"))
+            case .finished(status: 0):
+                Image(systemName: "checkmark")
+                    .imageScale(.small)
+                    .foregroundStyle(self.color)
+                    .accessibilityLabel(String(localized: "Finished", table: "Run", comment: "accessibility label; the run ended without an error"))
+            case .stopped:
+                Image(systemName: "stop.fill")
+                    .imageScale(.small)
+                    .foregroundStyle(self.color)
+                    .accessibilityLabel(String(localized: "Stopped", table: "Run", comment: "accessibility label; the user stopped the run"))
+            case .finished, .killed, .failed:
+                Image(systemName: "exclamationmark.circle.fill")
+                    .imageScale(.small)
+                    .foregroundStyle(.red)
+                    .accessibilityLabel(String(localized: "Ended with an error", table: "Run", comment: "accessibility label"))
+        }
     }
 }
 

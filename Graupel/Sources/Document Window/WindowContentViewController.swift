@@ -398,7 +398,7 @@ final class WindowContentViewController: NSSplitViewController {
                                                 : String(localized: "Show Inspector", table: "MainMenu", comment: "verb; menu item"))
         
         self.topBar.apply(.init(history: history,
-                                isRunning: self.contentViewController.runController.isRunning,
+                                isRunning: self.contentViewController.isRunningDocument,
                                 canRun: self.document is TextDocument,
                                 inspector: inspector,
                                 title: window?.title ?? "",
@@ -723,10 +723,10 @@ final class WindowContentViewController: NSSplitViewController {
         }
         
         // a run starts and ends without a user event
-        let runController = self.contentViewController.runController
+        let contentViewController = self.contentViewController
         self.runObserver?.cancel()
         self.runObserver = Task { [weak self] in
-            for await _ in Observations({ runController.isRunning }) {
+            for await _ in Observations({ contentViewController.isRunningDocument }) {
                 self?.updateTopBar()
             }
         }
