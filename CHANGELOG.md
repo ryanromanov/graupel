@@ -1,6 +1,6 @@
 # Change Log
 
-0.7.0 (unreleased)
+1.0.0 (2026-12-17)
 --------------------------
 
 ### Improvements
