@@ -287,6 +287,17 @@ final class FileBrowserViewController: NSViewController, NSMenuItemValidation {
     }
     
     
+    override func viewDidLayout() {
+    
+        super.viewDidLayout()
+    
+        // keep the column as wide as the outline view;
+        // the width set in loadView() is taken before the view has a size, so the column stays at its minimum
+        // and reloaded rows lose their names (2026-12, macOS 26)
+        self.outlineView.sizeLastColumnToFit()
+    }
+    
+    
     // MARK: Responder Methods
     
     override func keyDown(with event: NSEvent) {

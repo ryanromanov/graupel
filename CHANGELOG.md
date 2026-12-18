@@ -1,5 +1,14 @@
 # Change Log
 
+1.0.1 (unreleased)
+--------------------------
+
+### Fixes
+
+- Fix an issue where the file browser shows only icons, without names, after files are added to or removed from the
+  open folder.
+
+
 1.0.0 (2026-12-17)
 --------------------------
 
