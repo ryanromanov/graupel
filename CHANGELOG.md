@@ -7,6 +7,7 @@
 
 - Fix an issue where Graupel showed an empty window for a moment and then no window at all when it was last quit with
   an empty untitled document open.
+- Fix an issue where the AppleScript command `make new document` failed, and its `contents` property was ignored.
 
 
 1.0.1 (2026-12-18)
