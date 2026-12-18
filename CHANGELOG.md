@@ -1,5 +1,14 @@
 # Change Log
 
+1.0.2 (unreleased)
+--------------------------
+
+### Fixes
+
+- Fix an issue where Graupel showed an empty window for a moment and then no window at all when it was last quit with
+  an empty untitled document open.
+
+
 1.0.1 (2026-12-18)
 --------------------------
 

@@ -37,6 +37,8 @@ struct HeldDocuments {
     var restoringWindows = 0
     var didFinishLaunching = false
     var didFinishRestoringWindows = false
+    /// Whether a window was brought back with none of its tabs, and so closed.
+    var closedEmptyWindow = false
     
     
     /// Whether the app has started and every window it brings back has been made.
@@ -82,6 +84,16 @@ extension DocumentController {
     }
     
     
+    /// Notes that a window was brought back without any of its tabs and closed.
+    ///
+    /// AppKit counts the window as restored and so doesn't run the launch action itself.
+    func didCloseEmptyRestoredWindow() {
+        
+        self.heldDocuments.closedEmptyWindow = true
+        self.schedulePlacingHeldDocuments()
+    }
+    
+    
     /// Notes that the app has started.
     func didFinishLaunching() {
         
@@ -123,6 +135,14 @@ extension DocumentController {
             for document in documents where document.hostWindowController == nil && self.documents.contains(document) {
                 document.makeWindowControllers()
                 document.showWindows()
+            }
+            
+            // do what the app does when it starts with nothing open, if the windows brought back all closed
+            if self.heldDocuments.closedEmptyWindow {
+                self.heldDocuments.closedEmptyWindow = false
+                if !self.documents.contains(where: { $0 is TabbedDocument }) {
+                    self.performOnLaunchAction()
+                }
             }
         }
     }
