@@ -259,6 +259,19 @@ extension Logger {
     }
     
     
+    /// Adds a document that a script made (`make new document`).
+    ///
+    /// - Note: Since the delegate handles `orderedDocuments`, AppKit sends the insertion here instead of adding the document itself.
+    ///
+    /// - Parameter document: The document the script made.
+    @objc(insertInOrderedDocuments:) func insertInOrderedDocuments(_ document: NSDocument) {
+    
+        NSDocumentController.shared.addDocument(document)
+        document.makeWindowControllers()
+        document.showWindows()
+    }
+    
+    
     func application(_ sender: NSApplication, openFiles filenames: [String]) {
         
         assert(Thread.isMainThread)

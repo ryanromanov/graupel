@@ -89,10 +89,16 @@ extension TextDocument {
         set {
             guard
                 self.isEditable,
-                let string = String(anyString: newValue),
-                let textView
+                let string = String(anyString: newValue)
             else { return }
-            
+
+            // -> A document made by a script (`make new document with properties`) has no view yet.
+            guard let textView else {
+                self.textStorage.replaceCharacters(in: self.textStorage.range, with: string)
+                self.updateChangeCount(.changeDone)
+                return
+            }
+
             textView.replace(with: string, range: textView.string.nsRange,
                              selectedRange: NSRange(0..<string.length))
         }
