@@ -121,6 +121,20 @@ class TabbedDocument: NSDocument {
     }
     
     
+    /// Returns whether the restorable state lists any tab to bring back, or `nil` if it has no tab list.
+    ///
+    /// - Parameter coder: The restorable state of a window.
+    static func hasRestorableTabs(in coder: NSCoder) -> Bool? {
+        
+        guard coder.containsValue(forKey: SerializationKey.tabs) else { return nil }
+        
+        let tabs = coder.decodeArrayOfObjects(ofClass: NSData.self, forKey: SerializationKey.tabs) ?? []
+        let untitledTabs = coder.decodeArrayOfObjects(ofClass: NSString.self, forKey: SerializationKey.untitledTabs) ?? []
+        
+        return !tabs.isEmpty || !untitledTabs.isEmpty
+    }
+    
+    
     override func restoreState(with coder: NSCoder) {
         
         super.restoreState(with: coder)

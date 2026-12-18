@@ -139,6 +139,7 @@ final class TabGroupDocument: TabbedDocument {
         // nothing came back
         if self.tabs.items.isEmpty {
             self.close()
+            (NSDocumentController.shared as? DocumentController)?.didCloseEmptyRestoredWindow()
         }
     }
     
@@ -156,6 +157,14 @@ final class TabGroupDocument: TabbedDocument {
 final class TabGroupRestorer: NSObject, NSWindowRestoration {
     
     static func restoreWindow(withIdentifier identifier: NSUserInterfaceItemIdentifier, state: NSCoder, completionHandler: @escaping (NSWindow?, (any Error)?) -> Void) {
+        
+        // don't bring back a window that had no tabs to keep, such as an empty untitled document
+        if TabGroupDocument.hasRestorableTabs(in: state) == false {
+            Logger.app.debug("Skipped restoring a window without tabs")
+            completionHandler(nil, CocoaError(.userCancelled))
+            (NSDocumentController.shared as? DocumentController)?.didCloseEmptyRestoredWindow()
+            return
+        }
         
         let document = TabGroupDocument.make()
         document.makeWindowControllers()
