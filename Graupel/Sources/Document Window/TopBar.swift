@@ -190,13 +190,13 @@ final class TopBar: NSView, ChromeColoring {
             view.frame = self.mirrored(NSRect(x: x, y: 0, width: cellWidth, height: height))
         }
 
-        // the content starts after the sidebar, or else after the window buttons
-        var contentStart = (columns.leading > 0) ? columns.leading + 1 : buttonsEnd
-        if columns.leading > 0 {
-            line(at: columns.leading)
-        } else if buttonsEnd > 0 {
-            line(at: buttonsEnd)
-            contentStart = buttonsEnd + 1
+        // the content starts after the sidebar or the window buttons, whichever ends later,
+        // so the title stops at the buttons while the sidebar slides closed instead of jumping there at the end
+        let contentEdge = max(columns.leading, buttonsEnd)
+        var contentStart: CGFloat = 0
+        if contentEdge > 0 {
+            line(at: contentEdge)
+            contentStart = contentEdge + 1
         }
 
         if state.history != nil {

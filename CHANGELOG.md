@@ -1,5 +1,13 @@
 # Change Log
 
+1.0.3 (unreleased)
+--------------------------
+
+### Fixes
+
+- Fix an issue where the window title jerked into place at the end of opening or closing the sidebar.
+
+
 1.0.2 (2026-12-18)
 --------------------------
 
