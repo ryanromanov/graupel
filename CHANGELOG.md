@@ -1,5 +1,14 @@
 # Change Log
 
+1.0.5 (unreleased)
+--------------------------
+
+### Fixes
+
+- Fix an issue where a script that exits with an error showed only its exit status instead of the message it wrote to
+  standard error.
+
+
 1.0.4 (2026-12-28)
 --------------------------
 

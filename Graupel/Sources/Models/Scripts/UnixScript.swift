@@ -68,7 +68,15 @@ struct UnixScript: Script {
         let arguments: [String] = [document?.fileURL?.path(percentEncoded: false)].compactMap(\.self)
         let task = try UserUnixTask(url: self.url)
         
-        try await task.execute(arguments: arguments, input: input, capturesOutput: outputType != nil)
+        do {
+            try await task.execute(arguments: arguments, input: input, capturesOutput: outputType != nil)
+        } catch let failure where !(failure is CancellationError) {
+            // Graupel: a script that fails usually says why, which helps more than its exit status
+            if let error = try? await task.error, !error.allSatisfy(\.isWhitespace) {
+                throw ScriptError.standardError(error)
+            }
+            throw failure
+        }
         
         // read both streams successfully before applying the output to the document
         let output = try await task.output
