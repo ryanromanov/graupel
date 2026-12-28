@@ -99,4 +99,58 @@ struct ModeTests {
         
         #expect(manager.setting(for: .syntax("Swift")) == setting)
     }
+    
+    
+    @MainActor @Test(arguments: [
+        "Plain Text": FontType.monospaced,
+        "LaTeX": .monospaced,
+        "BibTeX": .monospaced,
+        "Markdown": .standard,
+        "reStructuredText": .standard,
+        "Textile": .standard,
+        "BBCode": .standard,
+        "Swift": .monospaced,
+        SyntaxName.none: .monospaced,
+    ]) func defaultFont(syntaxName: String, fontType: FontType) throws {
+        
+        let suiteName = "ModeTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        
+        #expect(ModeManager(defaults: defaults).setting(for: .syntax(syntaxName)).fontType == fontType)
+    }
+    
+    
+    @MainActor @Test func syntaxFontReplacesOnlyFontOfKind() throws {
+        
+        let suiteName = "ModeTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        
+        let manager = ModeManager(defaults: defaults)
+        var general = Syntax.Kind.general.defaultOptions
+        general.grammarChecking = true
+        manager.save(setting: general, mode: .kind(.general))
+        
+        var expected = general
+        expected.fontType = .monospaced
+        #expect(manager.setting(for: .syntax("Plain Text")) == expected)
+        #expect(manager.setting(for: .syntax("Markdown")) == general)
+        
+        // a new mode for the syntax starts with what the syntax already used
+        try manager.addSetting(for: "Plain Text")
+        #expect(manager.setting(for: .syntax("Plain Text")) == expected)
+        
+        // the user's choice for the syntax wins over its default
+        manager.save(setting: general, mode: .syntax("Plain Text"))
+        #expect(manager.setting(for: .syntax("Plain Text")) == general)
+        manager.removeSetting(for: .syntax("Plain Text"))
+        #expect(manager.setting(for: .syntax("Plain Text")) == expected)
+    }
+    
+    
+    @Test func syntaxEditorKeepsFont() {
+        
+        #expect(SyntaxObject(value: Syntax(font: .monospaced)).value.font == .monospaced)
+    }
 }

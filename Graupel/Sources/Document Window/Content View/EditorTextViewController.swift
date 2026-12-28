@@ -209,14 +209,21 @@ final class EditorTextViewController: NSViewController, NSServicesMenuRequestor,
         // apply initial document settings immediately
         self.textView.applySyntax(self.document.syntaxController.syntax)
         self.textView.lineEnding = self.document.lineEnding
-        self.textView.applyMode(ModeManager.shared.setting(for: self.document.mode))
+        self.textView.applyMode(ModeManager.shared.setting(for: .syntax(self.document.syntaxName)))
         self.updateIndentation()
         
         // observe document setting changes
         self.documentObservers = [
             Task { [textView, document] in
-                for await _ in Observations({ document.syntaxName }) {
+                for await syntaxName in Observations({ document.syntaxName }) {
                     textView.applySyntax(document.syntaxController.syntax)
+                    
+                    // Graupel: two syntaxes of the same kind share a mode but can have different default fonts
+                    let fontType = ModeManager.shared.setting(for: .syntax(syntaxName)).fontType
+                    if textView.defaultFontType != fontType {
+                        textView.defaultFontType = fontType
+                        textView.setFont(type: fontType)
+                    }
                 }
             },
             Task { [weak self, document] in
@@ -232,8 +239,8 @@ final class EditorTextViewController: NSViewController, NSServicesMenuRequestor,
                 }
             },
             Task { [weak self, textView, document] in
-                for await modeName in Observations({ document.mode }) {
-                    textView.applyMode(ModeManager.shared.setting(for: modeName))
+                for await _ in Observations({ document.mode }) {
+                    textView.applyMode(ModeManager.shared.setting(for: .syntax(document.syntaxName)))
                     self?.updateIndentation()  // also covers a syntax change, which changes the mode
                 }
             },

@@ -37,6 +37,14 @@ public struct Syntax: Equatable, Sendable {
     }
     
     
+    // Graupel: the font that suits documents in the syntax
+    public enum Font: String, Sendable, CaseIterable, Codable {
+        
+        case standard
+        case monospaced
+    }
+    
+    
     public struct FileMap: Equatable, Sendable, Codable {
         
         public var extensions: [String]?
@@ -283,6 +291,7 @@ public struct Syntax: Equatable, Sendable {
     public static let none = Syntax(kind: .code)
     
     public var kind: Kind
+    public var font: Font?  // Graupel: used instead of the kind's font unless the user has a mode for the syntax
     public var fileMap: FileMap
     
     public var highlights: [SyntaxType: [Highlight]]
@@ -301,6 +310,7 @@ public struct Syntax: Equatable, Sendable {
     
     public init(
         kind: Kind = .general,
+        font: Font? = nil,
         fileMap: FileMap = .init(),
         highlights: [SyntaxType: [Highlight]] = [:],
         outlines: [Outline] = [],
@@ -313,6 +323,7 @@ public struct Syntax: Equatable, Sendable {
     ) {
         
         self.kind = kind
+        self.font = font
         self.fileMap = fileMap
         self.highlights = highlights
         self.outlines = outlines

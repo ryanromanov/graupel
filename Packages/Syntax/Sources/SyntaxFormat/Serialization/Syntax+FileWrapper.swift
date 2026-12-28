@@ -44,6 +44,7 @@ extension Syntax {
     struct Info: Equatable, Sendable, Codable {
         
         var kind: Kind?
+        var font: Font?
         var fileMap: FileMap?
         var metadata: Metadata?
     }
@@ -85,6 +86,7 @@ extension Syntax {
         
         let info = try decoder.decode(Info.self, from: infoData)
         self.kind = info.kind ?? .general
+        self.font = info.font
         self.fileMap = info.fileMap ?? .init()
         self.metadata = info.metadata ?? .init()
         
@@ -120,7 +122,7 @@ extension Syntax {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
             
-            let info = Info(kind: self.kind, fileMap: self.fileMap, metadata: self.metadata)
+            let info = Info(kind: self.kind, font: self.font, fileMap: self.fileMap, metadata: self.metadata)
             let infoData = try encoder.encode(info)
             fileWrapper.addRegularFile(withContents: infoData, preferredFilename: Filename.info)
             

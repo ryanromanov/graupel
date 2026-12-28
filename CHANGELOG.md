@@ -1,5 +1,14 @@
 # Change Log
 
+1.0.4 (unreleased)
+--------------------------
+
+### Improvements
+
+- Use the monospaced font for plain text (including untitled documents), LaTeX, and BibTeX by default. A font set for one
+  of these syntaxes in Mode settings still applies.
+
+
 1.0.3 (2026-12-18)
 --------------------------
 
