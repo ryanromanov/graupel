@@ -83,6 +83,7 @@ import SyntaxFormat
     
     
     var kind: Syntax.Kind = .general
+    var font: Syntax.Font?  // Graupel: the syntax's default font
     
     var highlights: Highlights = Highlights()
     
@@ -126,6 +127,7 @@ extension SyntaxObject {
     var value: Value {
         
         Value(kind: self.kind,
+              font: self.font,
               
               fileMap: .init(
                 extensions: self.extensions.map(\.value),
@@ -159,6 +161,7 @@ extension SyntaxObject {
     private func update(with value: Value) {
         
         self.kind = value.kind
+        self.font = value.font
         
         self.highlights.update(with: value.highlights)
         

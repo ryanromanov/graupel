@@ -4,6 +4,7 @@
       "txt"
     ]
   },
+  "font" : "monospaced",
   "kind" : "general",
   "metadata" : {
     "author" : "nakamuxu",

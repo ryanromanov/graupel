@@ -30,6 +30,17 @@ import Testing
 
 struct SyntaxFileWrapperSerializationTests {
     
+    @Test func fontRoundTrip() throws {
+        
+        #expect(try Syntax(fileWrapper: Syntax(font: .monospaced).fileWrapper).font == .monospaced)
+        
+        // a syntax without a font doesn't write the key
+        let info = try #require(Syntax().fileWrapper.fileWrappers?["Info.json"]?.regularFileContents)
+        #expect(!String(decoding: info, as: UTF8.self).contains("font"))
+        #expect(try Syntax(fileWrapper: Syntax().fileWrapper).font == nil)
+    }
+    
+    
     @Test func fileWrapperSerializationIncludesSections() throws {
         
         let syntax = Syntax(

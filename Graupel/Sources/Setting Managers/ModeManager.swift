@@ -80,20 +80,28 @@ import SyntaxFormat
     
     /// Returns the setting instance corresponding to the given mode.
     ///
+    /// A syntax without its own setting uses the setting of its kind, with the syntax's default font if it has one.
+    ///
     /// - Parameter mode: The mode.
     /// - Returns: A mode options.
     func setting(for mode: Mode) -> Setting {
         
-        if case .syntax = mode, let setting = self.loadSetting(for: mode) {
-            return setting
+        switch mode {
+            case .kind(let kind):
+                return self.loadSetting(for: mode) ?? kind.defaultOptions
+                
+            case .syntax(let name):
+                if let setting = self.loadSetting(for: mode) {
+                    return setting
+                }
+                
+                let syntax = try? SyntaxManager.shared.setting(name: name)
+                var setting = self.setting(for: .kind(syntax?.kind ?? .general))
+                if let font = syntax?.font {
+                    setting.fontType = FontType(font)
+                }
+                return setting
         }
-        
-        let kind = switch mode {
-            case .kind(let kind): kind
-            case .syntax(let name): (try? self.syntaxKind(name: name)) ?? .general
-        }
-        
-        return self.loadSetting(for: .kind(kind)) ?? kind.defaultOptions
     }
     
     
@@ -103,10 +111,10 @@ import SyntaxFormat
     /// - Throws: `SettingFileError`
     func addSetting(for syntaxName: String) throws(SettingFileError) {
         
-        let kind = try self.syntaxKind(name: syntaxName)
-        let setting = self.setting(for: .kind(kind))
+        _ = try self.syntaxKind(name: syntaxName)  // throws if the syntax can't be read
         
-        self.save(setting: setting, mode: .syntax(syntaxName))
+        let mode = Mode.syntax(syntaxName)
+        self.save(setting: self.setting(for: mode), mode: mode)
     }
     
     
@@ -162,5 +170,17 @@ import SyntaxFormat
         guard let dictionary = self.defaults[.modes][mode.rawValue] as? [String: AnyHashable] else { return nil }
         
         return ModeOptions(dictionary: dictionary)
+    }
+}
+
+
+private extension FontType {
+    
+    init(_ font: Syntax.Font) {
+        
+        self = switch font {
+            case .standard: .standard
+            case .monospaced: .monospaced
+        }
     }
 }

@@ -6,6 +6,7 @@
       "cls"
     ]
   },
+  "font" : "monospaced",
   "kind" : "general",
   "metadata" : {
     "author" : "1024jp",
