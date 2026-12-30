@@ -1,6 +1,29 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Error" : {
+      "comment" : "severity of a problem",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Error"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erreur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Errore"
+          }
+        }
+      }
+    },
     "Format Document" : {
       "localizations" : {
         "es" : {
@@ -41,6 +64,52 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "“Formatta documento” usa il formattatore del server di linguaggio del documento. Questo server non ne offre uno."
+          }
+        }
+      }
+    },
+    "Hint" : {
+      "comment" : "severity of a problem",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sugerencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suggestion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Suggerimento"
+          }
+        }
+      }
+    },
+    "Information" : {
+      "comment" : "severity of a problem",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Información"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Information"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Informazione"
           }
         }
       }
@@ -129,6 +198,29 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Il server si è arrestato con il codice di uscita %d."
+          }
+        }
+      }
+    },
+    "Warning" : {
+      "comment" : "severity of a problem",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Advertencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avertissement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Avviso"
           }
         }
       }

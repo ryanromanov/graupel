@@ -24,6 +24,7 @@
 //
 
 import Foundation
+import SyntaxParsers
 
 /// A place in a file that a language server points to, such as where a name is declared.
 struct LanguageServerLocation: Equatable, Sendable {
@@ -85,6 +86,9 @@ struct LanguageServerHover: Equatable, Sendable {
     
     /// The range of the word the text is about, in the document as it was when asked, if the server gave it.
     var range: NSRange?
+    
+    /// The syntax highlights of the code blocks, by their index in `parts`.
+    var codeHighlights: [Int: [Highlight]] = [:]
     
     
     /// Reads the answer to `textDocument/hover`.
