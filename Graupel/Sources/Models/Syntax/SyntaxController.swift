@@ -89,9 +89,7 @@ extension NSAttributedString.Key {
         
         self.cancel()
         
-        if let syntax = TreeSitterSyntax(name: self.syntaxName), !syntax.features.isEmpty,
-           let parser = try? LanguageRegistry.shared.parser(syntax: syntax)
-        {
+        if let (syntax, parser) = self.makeTreeSitterParser() {
             self.highlightParser = syntax.features.contains(.highlight) ? parser : self.syntax.highlightParser
             self.outlineParser = syntax.features.contains(.outline) ? parser : self.syntax.outlineParser
         } else {
@@ -200,7 +198,43 @@ extension NSAttributedString.Key {
     }
     
     
+    /// Finds the highlights in a piece of code that isn't in the document, such as a declaration a language server returned.
+    ///
+    /// - Parameter code: The code in the document's syntax.
+    /// - Returns: The highlights, or an empty array if the syntax has none.
+    func highlights(in code: String) async -> [Highlight] {
+        
+        // a parser of its own, because the document's one can keep the state of the document
+        let treeSitter = self.makeTreeSitterParser()
+        let parser: (any HighlightParsing)? = if let treeSitter, treeSitter.syntax.features.contains(.highlight) {
+            treeSitter.parser
+        } else {
+            self.syntax.highlightParser
+        }
+        
+        guard let parser else { return [] }
+        
+        if let parser = parser as? any IncrementalParsing {
+            await parser.update(content: code)
+        }
+        
+        return (try? await parser.parseHighlights(in: code, range: code.nsRange))?.highlights ?? []
+    }
+    
+    
     // MARK: Private Methods
+    
+    /// Creates a tree-sitter parser for the current syntax, if there's one.
+    private func makeTreeSitterParser() -> (syntax: TreeSitterSyntax, parser: any HighlightParsing & OutlineParsing)? {
+        
+        guard
+            let syntax = TreeSitterSyntax(name: self.syntaxName), !syntax.features.isEmpty,
+            let parser = try? LanguageRegistry.shared.parser(syntax: syntax)
+        else { return nil }
+        
+        return (syntax, parser)
+    }
+    
     
     /// Returns the parser instance that supports incremental edit updates.
     private var incrementalParser: any IncrementalParsing? {

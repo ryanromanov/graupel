@@ -31,10 +31,10 @@ import StringUtils
 @MainActor final class TextViewHoverController {
     
     /// How long the pointer has to rest on a problem. It's shorter than for names, because a mark is there to be read.
-    static let problemDelay: Duration = .milliseconds(250)
+    static let problemDelay: Duration = .milliseconds(150)
     
     /// How long the pointer has to rest on a name.
-    static let nameDelay: Duration = .milliseconds(500)
+    static let nameDelay: Duration = .milliseconds(350)
     
     /// How long the content stays after the pointer left the text, so that the pointer can move into it.
     /// It's longer than `problemDelay` so that moving along marked text replaces the content without a gap.
@@ -66,7 +66,7 @@ import StringUtils
     private var requestCount = 0
     
     
-    init(textView: EditorTextView, presenter: any HoverPresenter = PopoverHoverPresenter()) {
+    init(textView: EditorTextView, presenter: any HoverPresenter = HoverCardPresenter()) {
         
         self.textView = textView
         self.presenter = presenter

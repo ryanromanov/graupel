@@ -1404,7 +1404,16 @@ extension NSTextView: EditorCounter.Source { }
     /// - Returns: Whether a server was asked.
     func requestHover(at location: Int, handler: @escaping (LanguageServerHover?) -> Void) -> Bool {
         
-        self.languageServerSession?.requestHover(at: location, handler: handler) ?? false
+        self.languageServerSession?.requestHover(at: location) { [syntaxController] hover in
+            guard var hover, hover.parts.contains(where: \.isCode) else { return handler(hover) }
+            
+            Task {
+                for (index, part) in hover.parts.enumerated() where part.isCode {
+                    hover.codeHighlights[index] = await syntaxController.highlights(in: part.text)
+                }
+                handler(hover)
+            }
+        } ?? false
     }
     
     

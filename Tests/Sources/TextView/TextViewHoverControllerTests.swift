@@ -26,7 +26,9 @@
 import AppKit
 import LineEnding
 import StringUtils
+import SyntaxFormat
 import Testing
+import ValueRange
 @testable import Graupel
 
 @MainActor struct TextViewHoverControllerTests {
@@ -137,6 +139,70 @@ import Testing
     }
     
     
+    @Test func cardPlacement() {
+        
+        let screen = NSRect(x: 0, y: 0, width: 1000, height: 800)
+        let size = NSSize(width: 200, height: 50)
+        
+        // below the text, the card's text aligned with it
+        #expect(HoverCardPresenter.frame(size: size, anchor: NSRect(x: 300, y: 400, width: 40, height: 16), in: screen)
+                == NSRect(x: 290, y: 347, width: 200, height: 50))
+        // above it at the bottom of the screen
+        #expect(HoverCardPresenter.frame(size: size, anchor: NSRect(x: 300, y: 20, width: 40, height: 16), in: screen).minY == 39)
+        // within the sides
+        #expect(HoverCardPresenter.frame(size: size, anchor: NSRect(x: 950, y: 400, width: 40, height: 16), in: screen).maxX == 1000)
+        #expect(HoverCardPresenter.frame(size: size, anchor: NSRect(x: 2, y: 400, width: 40, height: 16), in: screen).minX == 0)
+    }
+    
+    
+    @Test(arguments: ["Graupel", "Graupel (Dark)"]) func cardFitsItsContent(themeName: String) async throws {
+        
+        let url = try #require(Bundle.main.url(forResource: themeName, withExtension: "cottheme", subdirectory: "Themes"))
+        let window = NSWindow(contentRect: NSRect(x: 200, y: 300, width: 600, height: 200), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 600, height: 200))
+        scrollView.documentView = self.textView
+        window.contentView = scrollView
+        self.textView.theme = try JSONDecoder().decode(Theme.self, from: Data(contentsOf: url))
+        window.orderFront(nil)
+        defer { window.close() }
+        
+        let presenter = HoverCardPresenter()
+        let rect = NSRect(x: 40, y: 20, width: 30, height: 16)
+        let anchor = window.convertToScreen(self.textView.convert(rect, to: nil))
+        let problem = DiagnosticMark(severity: .error, message: "missing operator between '2' and 'x'; to multiply, write '2 * x'")
+        let information = LanguageServerHover(text: "```\nint :: x = 3\n```", isMarkdown: true, codeHighlights: [0: [.init(value: .types, range: NSRange(0..<3))]])
+        
+        for content in [HoverContent(problem: problem), HoverContent(information: information), HoverContent(problem: problem, information: information)] {
+            presenter.show(content, at: rect, of: self.textView)
+            try await Task.sleep(for: .milliseconds(100))
+            
+            #expect(presenter.isShown)
+            let panel = try #require(window.childWindows?.first)
+            let view = try #require(panel.contentView)
+            #expect(abs(panel.frame.maxY - (anchor.minY - 3)) < 1, "right below the text")
+            #expect(panel.frame.height < 100)
+            #expect(view.frame.size == panel.frame.size)
+        }
+        
+        presenter.close()
+        #expect(!presenter.isShown)
+        #expect(window.childWindows?.isEmpty != false)
+    }
+    
+    
+    @Test func messageParts() {
+        
+        let mark = DiagnosticMark(severity: .error, message: "missing operator between '2' and 'x'; to multiply, write '2 * x'")
+        #expect(mark.summaryAndDetail.summary == "missing operator between '2' and 'x'")
+        #expect(mark.summaryAndDetail.detail == "to multiply, write '2 * x'")
+        
+        let plain = DiagnosticMark(severity: .error, message: "unexpected ';' here")
+        #expect(plain.summaryAndDetail.summary == "unexpected ';' here")
+        #expect(plain.summaryAndDetail.detail == nil)
+    }
+    
+    
     // MARK: Private Methods
     
     /// The center of a character in the text view.
@@ -169,7 +235,7 @@ import Testing
     var containsPointer = false
     
     
-    func show(_ content: HoverContent, at rect: NSRect, of view: NSView) {
+    func show(_ content: HoverContent, at rect: NSRect, of textView: EditorTextView) {
         
         self.isShown = true
         self.contents.append(content)

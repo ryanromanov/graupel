@@ -60,6 +60,17 @@ struct DiagnosticMark: Equatable {
     
     var severity: LanguageServerDiagnostic.Severity
     var message: String
+    
+    
+    /// The message split into its main clause and what follows, such as how to fix the problem.
+    var summaryAndDetail: (summary: String, detail: String?) {
+        
+        guard let separator = self.message.firstRange(of: /;\s+|\s*\n\s*/) else { return (self.message, nil) }
+        
+        let detail = self.message[separator.upperBound...]
+        
+        return (String(self.message[..<separator.lowerBound]), detail.isEmpty ? nil : String(detail))
+    }
 }
 
 
@@ -190,8 +201,9 @@ private extension NSLayoutManager {
 }
 
 
-private extension LanguageServerDiagnostic.Severity {
+extension LanguageServerDiagnostic.Severity {
     
+    /// The color of the marks and the card of a diagnostic.
     var color: NSColor {
         
         switch self {

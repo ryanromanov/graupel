@@ -6,6 +6,7 @@ Unreleased
 ### Improvements
 
 - Show the message of a problem in a small window soon after resting the pointer on it, instead of in a slow tooltip.
+- Draw that window as a flat card in the colors of the theme, tinted by the kind of problem, with colored code.
 - Allow moving the pointer into the window that describes a problem or a name, to select and copy its text.
 
 
