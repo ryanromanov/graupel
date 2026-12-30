@@ -24,30 +24,52 @@
 //
 
 import AppKit
-import SwiftUI
+import StringUtils
 
-/// Shows what a language server says about the name under the pointer, in a popover, once the pointer has rested
-/// on the name for a moment.
+/// Shows the problem marked on the text under the pointer, and what a language server says about the name there, once
+/// the pointer has rested for a moment.
 @MainActor final class TextViewHoverController {
     
+    /// How long the pointer has to rest on a problem. It's shorter than for names, because a mark is there to be read.
+    static let problemDelay: Duration = .milliseconds(250)
+    
     /// How long the pointer has to rest on a name.
-    static let delay: Duration = .milliseconds(500)
+    static let nameDelay: Duration = .milliseconds(500)
+    
+    /// How long the content stays after the pointer left the text, so that the pointer can move into it.
+    /// It's longer than `problemDelay` so that moving along marked text replaces the content without a gap.
+    static let closingDelay: Duration = .milliseconds(350)
+    
+    
+    /// The text under the pointer.
+    private struct Target {
+        
+        var index: Int
+        var isName: Bool
+        var problem: (mark: DiagnosticMark, range: NSRange)?
+    }
+    
     
     private weak var textView: EditorTextView?
+    private let presenter: any HoverPresenter
     private var trackingArea: NSTrackingArea?
     private var pendingTask: Task<Void, Never>?
-    private var popover: NSPopover?
+    private var watchingTask: Task<Void, Never>?
     
-    /// The text the popover is about; moving the pointer within it keeps the popover.
+    /// The text the shown content is about; moving the pointer within it keeps the content.
     private var shownRange: NSRange?
+    
+    /// Whether the pointer is on the text the shown content is about.
+    private var isPointerOnShownRange = false
     
     /// Counts the requests, so that an answer arriving after the pointer moved on is dropped.
     private var requestCount = 0
     
     
-    init(textView: EditorTextView) {
+    init(textView: EditorTextView, presenter: any HoverPresenter = PopoverHoverPresenter()) {
         
         self.textView = textView
+        self.presenter = presenter
     }
     
     
@@ -69,25 +91,30 @@ import SwiftUI
     /// The pointer moved to a point in the text view.
     func mouseMoved(to point: NSPoint) {
         
-        let index = self.characterIndex(at: point)
+        // the text view can be told about moves over the content in front of it
+        guard !self.presenter.containsPointer else { return self.cancelRequest() }
         
-        if self.popover != nil {
-            if let index, let shownRange = self.shownRange, NSLocationInRange(index, shownRange) || index == shownRange.upperBound {
-                return
+        let target = self.target(at: point)
+        
+        if self.presenter.isShown {
+            self.isPointerOnShownRange = if let index = target?.index, let shownRange = self.shownRange {
+                shownRange.contains(index) || index == shownRange.upperBound
+            } else {
+                false
             }
-            self.close()
+            guard !self.isPointerOnShownRange else { return }
         }
         
-        self.pendingTask?.cancel()
-        self.requestCount += 1
+        self.cancelRequest()
         
-        guard let index, self.textView?.hoverProvider != nil else { return }
+        guard let target else { return }
         
         let request = self.requestCount
+        let delay = (target.problem == nil) ? Self.nameDelay : Self.problemDelay
         self.pendingTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.delay)
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
-            self?.requestHover(at: index, request: request)
+            self?.showContent(for: target, request: request)
         }
     }
     
@@ -95,25 +122,72 @@ import SwiftUI
     /// The pointer left the text view.
     func mouseExited() {
         
-        self.close()
+        self.cancelRequest()
+        self.isPointerOnShownRange = false
     }
     
     
-    /// Closes the popover and forgets a pending request.
+    /// Closes the content and forgets a pending request.
     func close() {
         
-        self.pendingTask?.cancel()
-        self.requestCount += 1
-        self.popover?.close()
-        self.popover = nil
+        self.cancelRequest()
+        self.watchingTask?.cancel()
+        self.watchingTask = nil
+        self.presenter.close()
         self.shownRange = nil
+        self.isPointerOnShownRange = false
     }
     
     
     // MARK: Private Methods
     
-    /// The index of the character under a point, or `nil` if the point isn't on a character of a name.
-    private func characterIndex(at point: NSPoint) -> Int? {
+    /// Forgets the pending request and any answer still to come.
+    private func cancelRequest() {
+        
+        self.pendingTask?.cancel()
+        self.requestCount += 1
+    }
+    
+    
+    /// Closes the content once the pointer has been off both the text and the content for a moment.
+    ///
+    /// This looks at the pointer repeatedly while the content is shown, because the text view isn't told when the
+    /// pointer moves from the text straight into the content, nor when it leaves the content.
+    private func watchPointer() {
+        
+        self.watchingTask?.cancel()
+        self.watchingTask = Task { [weak self] in
+            var leavingTime: ContinuousClock.Instant?
+            
+            while true {
+                try? await Task.sleep(for: .milliseconds(50))
+                guard !Task.isCancelled, let self else { return }
+                guard self.presenter.isShown else { return self.close() }
+                
+                if self.presenter.containsPointer {
+                    self.isPointerOnShownRange = false
+                    leavingTime = nil
+                } else if self.isPointerOnShownRange || NSEvent.pressedMouseButtons != 0 {  // can be selecting the content's text
+                    leavingTime = nil
+                } else if let time = leavingTime {
+                    if time.duration(to: .now) >= Self.closingDelay {
+                        self.presenter.close()
+                        self.shownRange = nil
+                        return
+                    }
+                } else {
+                    leavingTime = .now
+                }
+            }
+        }
+    }
+    
+    
+    /// Finds the name or the problem under a point.
+    ///
+    /// - Parameter point: The point in the text view.
+    /// - Returns: The target, or `nil` if there's nothing to tell about the point.
+    private func target(at point: NSPoint) -> Target? {
         
         guard
             let textView = self.textView,
@@ -133,84 +207,55 @@ import SwiftUI
         
         guard index < string.length else { return nil }
         
-        // only names: letters, digits, and underscores
-        let character = string.character(at: index)
-        guard let scalar = Unicode.Scalar(character),
-              CharacterSet.alphanumerics.contains(scalar) || scalar == "_"
-        else { return nil }
+        // names consist of letters, digits, and underscores
+        let isName = Unicode.Scalar(string.character(at: index))
+            .map { CharacterSet.alphanumerics.contains($0) || $0 == "_" } ?? false
+        let problem = layoutManager.diagnosticMark(on: index)
         
-        // a problem's underline has its own tooltip
-        if layoutManager.temporaryAttribute(.toolTip, atCharacterIndex: index, effectiveRange: nil) != nil {
-            return nil
-        }
+        guard isName || problem != nil else { return nil }
         
-        return index
+        return Target(index: index, isName: isName, problem: problem)
     }
     
     
-    private func requestHover(at index: Int, request: Int) {
+    /// Shows the problem at once, and asks the language server about the name.
+    private func showContent(for target: Target, request: Int) {
         
-        guard let textView = self.textView, let hoverProvider = textView.hoverProvider else { return }
+        if let problem = target.problem {
+            self.show(HoverContent(problem: problem.mark), range: problem.range, at: target.index)
+        }
         
-        _ = hoverProvider(index) { [weak self] hover in
-            guard let self, request == self.requestCount, let hover else { return }
+        guard target.isName, let hoverProvider = self.textView?.hoverProvider else { return }
+        
+        _ = hoverProvider(target.index) { [weak self] hover in
+            guard let self, request == self.requestCount, let hover, let textView = self.textView else { return }
             
-            self.show(hover, at: index)
+            let range = hover.range.flatMap { $0.contains(target.index) || target.index == $0.upperBound ? $0 : nil }
+                ?? textView.selectionRange(forProposedRange: NSRange(location: target.index, length: 0), granularity: .selectByWord)
+            self.show(HoverContent(problem: target.problem?.mark, information: hover), range: range, at: target.index)
         }
     }
     
     
-    private func show(_ hover: LanguageServerHover, at index: Int) {
+    /// Shows the content next to the part of a range that is in the same line as a character.
+    private func show(_ content: HoverContent, range: NSRange, at index: Int) {
         
         guard
             let textView = self.textView,
-            textView.window?.isKeyWindow == true,
+            textView.window?.isKeyWindow != false,
             let layoutManager = textView.layoutManager,
             let textContainer = textView.textContainer
         else { return }
         
-        let range = hover.range.flatMap { NSLocationInRange(index, $0) || index == $0.upperBound ? $0 : nil }
-            ?? textView.selectionRange(forProposedRange: NSRange(location: index, length: 0), granularity: .selectByWord)
+        var lineRange = NSRange.notFound
+        layoutManager.lineFragmentRect(forGlyphAt: layoutManager.glyphIndexForCharacter(at: index), effectiveRange: &lineRange)
         let glyphRange = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-        let rect = layoutManager.boundingRect(forGlyphRange: glyphRange, in: textContainer)
+        let rect = layoutManager.boundingRect(forGlyphRange: glyphRange.intersection(lineRange) ?? glyphRange, in: textContainer)
             .offsetBy(dx: textView.textContainerOrigin.x, dy: textView.textContainerOrigin.y)
         
-        let popover = NSPopover()
-        popover.behavior = .semitransient
-        popover.animates = false
-        let controller = NSHostingController(rootView: HoverView(parts: hover.parts))
-        controller.sizingOptions = .preferredContentSize
-        popover.contentViewController = controller
-        popover.show(relativeTo: rect, of: textView, preferredEdge: .maxY)
-        
-        self.popover = popover
+        self.presenter.show(content, at: rect, of: textView)
         self.shownRange = range
-    }
-}
-
-
-/// The contents of the hover popover: prose, and code in a monospaced font.
-private struct HoverView: View {
-    
-    var parts: [(text: String, isCode: Bool)]
-    
-    
-    var body: some View {
-        
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(Array(self.parts.enumerated()), id: \.offset) { _, part in
-                if part.isCode {
-                    Text(part.text)
-                        .font(.body.monospaced())
-                } else {
-                    Text((try? AttributedString(markdown: part.text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-                         ?? AttributedString(part.text))
-                }
-            }
-        }
-        .textSelection(.enabled)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: 480, alignment: .leading)
-        .padding(12)
+        self.isPointerOnShownRange = true
+        self.watchPointer()
     }
 }

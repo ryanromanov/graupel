@@ -229,33 +229,10 @@ private struct DiagnosticView: View {
             Text(self.mark.message)
                 .truncationMode(.tail)
         } icon: {
-            Image(systemName: self.symbolName)
-                .foregroundStyle(self.color)
+            DiagnosticIcon(severity: self.mark.severity)
         }
         .help(self.mark.message)
         .accessibilityElement(children: .combine)
-    }
-    
-    
-    private var symbolName: String {
-        
-        switch self.mark.severity {
-            case .error: "xmark.octagon.fill"
-            case .warning: "exclamationmark.triangle.fill"
-            case .information: "info.circle.fill"
-            case .hint: "lightbulb.fill"
-        }
-    }
-    
-    
-    private var color: Color {
-        
-        switch self.mark.severity {
-            case .error: .red
-            case .warning: .orange
-            case .information: .blue
-            case .hint: .secondary
-        }
     }
 }
 

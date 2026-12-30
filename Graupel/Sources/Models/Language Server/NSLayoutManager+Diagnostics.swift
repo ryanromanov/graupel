@@ -30,6 +30,9 @@ extension NSAttributedString.Key {
     
     /// Marks the ranges of diagnostics, so that they can be found and removed without touching other attributes.
     static let diagnosticSeverity = NSAttributedString.Key("CotEditor.diagnosticSeverity")
+    
+    /// The message of a diagnostic. It isn't a `.toolTip`, because the text view would show that itself, after a long delay.
+    static let diagnosticMessage = NSAttributedString.Key("Graupel.diagnosticMessage")
 }
 
 
@@ -68,18 +71,27 @@ extension NSLayoutManager {
     /// - Returns: The mark, or `nil` if none.
     @MainActor final func diagnosticMark(at location: Int) -> DiagnosticMark? {
         
-        let length = self.attributedString().length
+        self.diagnosticMark(on: location)?.mark ?? self.diagnosticMark(on: location - 1)?.mark
+    }
+    
+    
+    /// Returns the diagnostic marked on a character, and the range it marks.
+    ///
+    /// - Parameter index: The index of the character.
+    /// - Returns: The mark and its range, or `nil` if the character isn't marked.
+    @MainActor final func diagnosticMark(on index: Int) -> (mark: DiagnosticMark, range: NSRange)? {
         
-        for index in [location, location - 1] where (0..<length).contains(index) {
-            if let rawValue = self.temporaryAttribute(.diagnosticSeverity, atCharacterIndex: index, effectiveRange: nil) as? Int,
-               let severity = LanguageServerDiagnostic.Severity(rawValue: rawValue),
-               let message = self.temporaryAttribute(.toolTip, atCharacterIndex: index, effectiveRange: nil) as? String
-            {
-                return DiagnosticMark(severity: severity, message: message)
-            }
-        }
+        let wholeRange = self.attributedString().range
+        var range = NSRange.notFound
         
-        return nil
+        guard
+            wholeRange.contains(index),
+            let rawValue = self.temporaryAttribute(.diagnosticSeverity, atCharacterIndex: index, effectiveRange: nil) as? Int,
+            let severity = LanguageServerDiagnostic.Severity(rawValue: rawValue),
+            let message = self.temporaryAttribute(.diagnosticMessage, atCharacterIndex: index, longestEffectiveRange: &range, in: wholeRange) as? String
+        else { return nil }
+        
+        return (DiagnosticMark(severity: severity, message: message), range)
     }
     
     
@@ -149,7 +161,7 @@ enum DiagnosticDots {
 
 private extension NSLayoutManager {
     
-    /// Replaces the diagnostic marks and tooltips.
+    /// Replaces the diagnostic marks and their messages.
     @MainActor final func apply(diagnosticMarks marks: [(range: NSRange, diagnostic: LanguageServerDiagnostic)]) {
         
         let wholeRange = self.attributedString().range
@@ -163,14 +175,14 @@ private extension NSLayoutManager {
             }
             for range in markedRanges {
                 self.removeTemporaryAttribute(.diagnosticSeverity, forCharacterRange: range)
-                self.removeTemporaryAttribute(.toolTip, forCharacterRange: range)
+                self.removeTemporaryAttribute(.diagnosticMessage, forCharacterRange: range)
             }
             
             // apply less severe ones first so that more severe ones win where they overlap
             for mark in marks.sorted(using: KeyPathComparator(\.diagnostic.severity.rawValue, order: .reverse)) {
                 self.addTemporaryAttributes([
                     .diagnosticSeverity: mark.diagnostic.severity.rawValue,
-                    .toolTip: mark.diagnostic.message,
+                    .diagnosticMessage: mark.diagnostic.message,
                 ], forCharacterRange: mark.range)
             }
         }
