@@ -23,6 +23,75 @@
         }
       }
     },
+    "Beside Output" : {
+      "comment" : "position of the picture",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Junto a la salida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À côté de la sortie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Accanto all’output"
+          }
+        }
+      }
+    },
+    "Choose Picture" : {
+      "comment" : "menu button; the program drew several pictures",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegir imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisir l’image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scegli immagine"
+          }
+        }
+      }
+    },
+    "Choose which picture to show" : {
+      "comment" : "tooltip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elegir qué imagen mostrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Choisir l’image à afficher"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Scegli quale immagine mostrare"
+          }
+        }
+      }
+    },
     "Clear" : {
       "localizations" : {
         "es" : {
@@ -269,6 +338,28 @@
         }
       }
     },
+    "Graupel can’t show “%@”." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graupel no puede mostrar «%@»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graupel ne peut pas afficher « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Graupel non può mostrare “%@”."
+          }
+        }
+      }
+    },
     "Graupel doesn’t know how to run %@. Set a run command in Settings > Language Servers." : {
       "localizations" : {
         "es" : {
@@ -309,6 +400,52 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nascondi"
+          }
+        }
+      }
+    },
+    "Hide Picture" : {
+      "comment" : "button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ocultar imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Masquer l’image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nascondi immagine"
+          }
+        }
+      }
+    },
+    "Hide the picture" : {
+      "comment" : "tooltip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ocultar la imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Masquer l’image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nascondi l’immagine"
           }
         }
       }
@@ -357,6 +494,75 @@
         }
       }
     },
+    "Instead of Output" : {
+      "comment" : "position of the picture",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En lugar de la salida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À la place de la sortie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al posto dell’output"
+          }
+        }
+      }
+    },
+    "Open in Browser" : {
+      "comment" : "button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir en el navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrir dans le navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apri nel browser"
+          }
+        }
+      }
+    },
+    "Open the picture in your web browser" : {
+      "comment" : "tooltip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abrir la imagen en el navegador web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouvrir l’image dans votre navigateur web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apri l’immagine nel browser web"
+          }
+        }
+      }
+    },
     "Output" : {
       "localizations" : {
         "es" : {
@@ -375,6 +581,51 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Output"
+          }
+        }
+      }
+    },
+    "Picture" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Immagine"
+          }
+        }
+      }
+    },
+    "Picture Position" : {
+      "comment" : "menu button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Posición de la imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Position de l’image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Posizione dell’immagine"
           }
         }
       }
@@ -492,6 +743,75 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Salva ed esegui il documento (Comando-R)"
+          }
+        }
+      }
+    },
+    "Show Picture" : {
+      "comment" : "button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher l’image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra immagine"
+          }
+        }
+      }
+    },
+    "Show the picture beside the output or instead of it" : {
+      "comment" : "tooltip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar la imagen junto a la salida o en su lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher l’image à côté de la sortie ou à sa place"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra l’immagine accanto all’output o al suo posto"
+          }
+        }
+      }
+    },
+    "Show the picture the program drew" : {
+      "comment" : "tooltip",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostrar la imagen que dibujó el programa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Afficher l’image dessinée par le programme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mostra l’immagine disegnata dal programma"
           }
         }
       }

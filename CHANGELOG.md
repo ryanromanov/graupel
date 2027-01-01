@@ -1,5 +1,14 @@
 # Change Log
 
+Unreleased
+--------------------------
+
+### New Features
+
+- Show the pictures a program draws (SVG files) in the Run panel, beside the output or in its place.
+- Add a button to the top bar that shows and hides the Run panel.
+
+
 1.0.6 (2026-12-31)
 --------------------------
 

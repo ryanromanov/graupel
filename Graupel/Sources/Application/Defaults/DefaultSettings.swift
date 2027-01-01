@@ -104,6 +104,7 @@ struct DefaultSettings {
             .languageServers: [:],
             .disabledLanguageServers: [],
             .runCommands: [:],
+            .runPictureLayout: RunPictureLayout.besideOutput.rawValue,
             
             // Format
             .lineEndCharCode: 0,

@@ -39,6 +39,7 @@ final class TopBar: NSView, ChromeColoring {
 
         var isRunning: Bool
         var canRun: Bool
+        var runPanel: Toggle
         var inspector: Toggle
         var title: String
         var subtitle: String
@@ -65,6 +66,7 @@ final class TopBar: NSView, ChromeColoring {
     let backCell = TopBarCell()
     let forwardCell = TopBarCell()
     let runCell = TopBarCell()
+    let runPanelCell = TopBarCell()
     let inspectorCell = TopBarCell()
 
     /// The tabs, when they share the bar; they take the place of the title.
@@ -120,6 +122,7 @@ final class TopBar: NSView, ChromeColoring {
 
         self.backCell.symbolName = "chevron.backward"
         self.forwardCell.symbolName = "chevron.forward"
+        self.runPanelCell.symbolName = "rectangle.bottomthird.inset.filled"
         self.inspectorCell.symbolName = "sidebar.trailing"
 
         self.backCell.label = String(localized: "Toolbar.documentHistory.back.label",
@@ -131,7 +134,7 @@ final class TopBar: NSView, ChromeColoring {
         self.forwardCell.toolTip = String(localized: "Toolbar.documentHistory.forward.tooltip",
                                           defaultValue: "Go to the next document", table: "Document")
 
-        for cell in [self.backCell, self.forwardCell, self.runCell, self.inspectorCell] {
+        for cell in [self.backCell, self.forwardCell, self.runCell, self.runPanelCell, self.inspectorCell] {
             self.addSubview(cell)
         }
 
@@ -216,6 +219,8 @@ final class TopBar: NSView, ChromeColoring {
             contentEnd = width - cellWidth - 1
         }
         contentEnd = min(contentEnd, width - cellWidth)
+        place(self.runPanelCell, at: contentEnd - cellWidth)
+        contentEnd -= cellWidth + 1
         place(self.runCell, at: contentEnd - cellWidth)
 
         // the tabs or the title
@@ -287,6 +292,11 @@ final class TopBar: NSView, ChromeColoring {
             ? String(localized: "Toolbar.run.tooltip.stop", defaultValue: "Stop the program", table: "Document")
             : String(localized: "Toolbar.run.tooltip", defaultValue: "Save and run the document", table: "Document")
 
+        self.runPanelCell.isOn = state.runPanel.isOn
+        self.runPanelCell.isEnabled = state.runPanel.isEnabled
+        self.runPanelCell.toolTip = state.runPanel.toolTip
+        self.runPanelCell.label = state.runPanel.toolTip
+        
         self.inspectorCell.isOn = state.inspector.isOn
         self.inspectorCell.toolTip = state.inspector.toolTip
         self.inspectorCell.label = state.inspector.toolTip
@@ -309,7 +319,7 @@ final class TopBar: NSView, ChromeColoring {
         self.subtitleField.textColor = secondaryText
         self.editedField.textColor = secondaryText
 
-        for cell in [self.backCell, self.forwardCell, self.runCell, self.inspectorCell] {
+        for cell in [self.backCell, self.forwardCell, self.runCell, self.runPanelCell, self.inspectorCell] {
             cell.fillColor = cell.isOn ? (style?.selection ?? .controlAccentColor) : nil
             cell.pressedColor = style?.fill ?? .quaternaryLabelColor
             cell.contentTintColor = if cell.isOn {

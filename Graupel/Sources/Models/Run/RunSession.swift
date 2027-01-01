@@ -96,10 +96,16 @@ import Synchronization
     /// Increases when the output is cleared, so that a view showing it starts over.
     private(set) var clearCount = 0
     
+    /// The pictures the program drew. While it runs, those of the file's run before.
+    var pictures: RunPictures
+    
     var isRunning: Bool  { self.state == .running }
     
     
     // MARK: Private Properties
+    
+    /// The pictures in the program's folder before it started, or `nil` not to look for pictures.
+    @ObservationIgnored private let pictureSnapshot: RunPictureSnapshot?
     
     @ObservationIgnored private let process = Process()
     @ObservationIgnored private let inputPipe = Pipe()
@@ -139,10 +145,14 @@ import Synchronization
     ///   - executableURL: The program.
     ///   - arguments: The program's arguments.
     ///   - commandLine: The command as shown to users.
-    init(fileURL: URL, executableURL: URL, arguments: [String], commandLine: String) {
+    ///   - pictures: The pictures of the file's run before, to show until this one ends.
+    ///   - pictureSnapshot: The pictures in the program's folder now, or `nil` not to look for pictures.
+    init(fileURL: URL, executableURL: URL, arguments: [String], commandLine: String, pictures: RunPictures = RunPictures(), pictureSnapshot: RunPictureSnapshot? = nil) {
         
         self.fileURL = fileURL
         self.commandLine = commandLine
+        self.pictures = pictures
+        self.pictureSnapshot = pictureSnapshot
         
         self.process.executableURL = executableURL
         self.process.arguments = arguments
@@ -224,7 +234,9 @@ import Synchronization
                 case (_, let status)?: .finished(status: status)
                 case nil: .finished(status: 0)
             }
-            self.end(state: state)
+            let snapshot = self.pictureSnapshot
+            let pictures = await Task.detached { snapshot?.changedPictures() ?? [] }.value
+            self.end(state: state, pictures: pictures)
         }
     }
     
@@ -344,8 +356,8 @@ import Synchronization
     }
     
     
-    /// Records how the run ended.
-    private func end(state: State) {
+    /// Records how the run ended and what it drew.
+    private func end(state: State, pictures: [RunPicture] = []) {
         
         self.flushTask?.cancel()
         self.flush()
@@ -353,6 +365,7 @@ import Synchronization
         if let startTime = self.startTime {
             self.duration = .now - startTime
         }
+        self.pictures.update(files: pictures, succeeded: state == .finished(status: 0))
         self.state = state
         
         let handle = self.inputPipe.fileHandleForWriting

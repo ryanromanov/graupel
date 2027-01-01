@@ -23,7 +23,9 @@
 //  limitations under the License.
 //
 
+import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import Graupel
 
@@ -338,6 +340,161 @@ struct RunOutputLinkTests {
         
         controller.stopAll()
         await controller.currentSession?.waitUntilEnded()
+    }
+}
+
+
+@MainActor struct RunPictureTests {
+    
+    private static let svg = "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='100'><rect width='200' height='100'/></svg>"
+    
+    private let directory: URL
+    
+    
+    init() throws {
+        
+        self.directory = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
+        try FileManager.default.createDirectory(at: self.directory, withIntermediateDirectories: true)
+    }
+    
+    
+    private func write(_ name: String, _ text: String = Self.svg) throws {
+        
+        try Data(text.utf8).write(to: self.directory.appending(component: name))
+    }
+    
+    
+    /// Runs a shell script in the folder, as the same file each time.
+    private func run(_ script: String, in controller: RunController) async throws -> RunSession {
+        
+        try self.write("draw.txt", script)
+        let command = try #require(RunCommand(commandLine: "/bin/sh"))
+        await controller.run(fileURL: self.directory.appending(component: "draw.txt"), command: command)
+        let session = try #require(controller.currentSession)
+        await session.waitUntilEnded()
+        
+        return session
+    }
+    
+    
+    @Test func onlyWrittenPicturesCount() throws {
+        
+        defer { try? FileManager.default.removeItem(at: self.directory) }
+        try self.write("old.svg")
+        try self.write("again.svg")
+        
+        let snapshot = RunPictureSnapshot(directoryURL: self.directory)
+        #expect(snapshot.changedPictures().isEmpty)
+        
+        try self.write("again.svg", Self.svg + "<!-- new -->")
+        try self.write("map 10.svg")
+        try self.write("map 2.SVG")
+        try self.write("empty.svg", "")
+        try self.write("notes.txt")
+        
+        #expect(snapshot.changedPictures().map(\.url.lastPathComponent) == ["again.svg", "map 2.SVG", "map 10.svg"])
+    }
+    
+    
+    @Test func sameContentWrittenAgainCounts() throws {
+        
+        defer { try? FileManager.default.removeItem(at: self.directory) }
+        try self.write("graph.svg")
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -60)],
+                                              ofItemAtPath: self.directory.appending(component: "graph.svg").path)
+        
+        let snapshot = RunPictureSnapshot(directoryURL: self.directory)
+        try self.write("graph.svg")
+        
+        #expect(snapshot.changedPictures().count == 1)
+    }
+    
+    
+    @Test func runFindsItsPicturesAndKeepsTheChoice() async throws {
+        
+        defer { try? FileManager.default.removeItem(at: self.directory) }
+        let controller = RunController()
+        
+        let first = try await self.run("echo '<svg/>' > a.svg; echo '<svg/>' > b.svg", in: controller)
+        #expect(first.pictures.files.map(\.url.lastPathComponent) == ["a.svg", "b.svg"])
+        #expect(first.pictures.current?.url.lastPathComponent == "a.svg")
+        #expect(first.pictures.isInFront)
+        
+        first.pictures.selectedURL = first.pictures.files.last?.url
+        first.pictures.isHidden = true
+        
+        // a run that fails without drawing shows its message, not the old picture
+        let second = try await self.run("echo oops >&2; exit 1", in: controller)
+        #expect(second !== first)
+        #expect(second.pictures.current == nil)
+        #expect(!second.pictures.isInFront)
+        
+        let third = try await self.run("echo '<svg />' > a.svg; echo '<svg />' > b.svg", in: controller)
+        #expect(third.pictures.current?.url.lastPathComponent == "b.svg")
+        #expect(third.pictures.isHidden)
+        #expect(third.pictures.isInFront)
+    }
+    
+    
+    @Test func pictureStaysWhileTheProgramRunsAgain() async throws {
+        
+        defer { try? FileManager.default.removeItem(at: self.directory) }
+        let controller = RunController()
+        _ = try await self.run("echo '<svg/>' > a.svg", in: controller)
+        
+        let command = try #require(RunCommand(commandLine: "sleep 30;"))
+        await controller.run(fileURL: self.directory.appending(component: "draw.txt"), command: command)
+        #expect(controller.currentSession?.isRunning == true)
+        #expect(controller.currentSession?.pictures.current?.url.lastPathComponent == "a.svg")
+        
+        controller.stopAll()
+        await controller.currentSession?.waitUntilEnded()
+        #expect(controller.currentSession?.pictures.current == nil)
+    }
+    
+    
+    /// Shows a file in the web view and returns the aspect ratio it finds, or `nil` if it can't show the file.
+    private func shownAspectRatio(of name: String) async throws -> Double? {
+        
+        var aspectRatio = 0.0
+        var failure: String?
+        let picture = RunPicture(url: self.directory.appending(component: name), modificationDate: .now)
+        let view = RunPictureWebView(picture: picture,
+                                     aspectRatio: Binding(get: { aspectRatio }, set: { aspectRatio = $0 }),
+                                     failure: Binding(get: { failure }, set: { failure = $0 }),
+                                     open: {})
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: view)
+        window.layoutIfNeeded()
+        defer { window.close() }
+        
+        let deadline = ContinuousClock.now + .seconds(30)
+        while aspectRatio == 0, failure == nil, ContinuousClock.now < deadline {
+            window.contentView?.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        
+        return (failure == nil && aspectRatio > 0) ? aspectRatio : nil
+    }
+    
+    
+    @Test func webViewFitsThePictureWithoutRunningItsScripts() async throws {
+        
+        defer { try? FileManager.default.removeItem(at: self.directory) }
+        
+        // the picture's size is its view box
+        try self.write("sized.svg")
+        #expect(try await self.shownAspectRatio(of: "sized.svg") == 2)
+        
+        // the script would change the ratio to 1
+        try self.write("script.svg", """
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100'><script>document.documentElement.setAttribute('viewBox', '0 0 1 1')</script></svg>
+            """)
+        #expect(try await self.shownAspectRatio(of: "script.svg") == 3)
+        
+        try self.write("broken.svg", "not a picture")
+        #expect(try await self.shownAspectRatio(of: "broken.svg") == nil)
     }
 }
 

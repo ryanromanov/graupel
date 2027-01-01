@@ -72,6 +72,7 @@ import Foundation
         }
         
         let searchPath = await ShellSearchPath.directories()
+        let pictureSnapshot = await Task.detached { RunPictureSnapshot(directoryURL: fileURL.deletingLastPathComponent()) }.value
         
         guard request == self.requestCounts[fileURL] else { return }
         
@@ -83,7 +84,9 @@ import Foundation
         let session = RunSession(fileURL: fileURL,
                                  executableURL: executableURL,
                                  arguments: command.arguments(fileURL: fileURL),
-                                 commandLine: command.commandLine + " " + fileURL.lastPathComponent)
+                                 commandLine: command.commandLine + " " + fileURL.lastPathComponent,
+                                 pictures: self.session(for: fileURL)?.pictures ?? RunPictures(),
+                                 pictureSnapshot: pictureSnapshot)
         self.notice = nil
         
         // the file's run keeps its tab

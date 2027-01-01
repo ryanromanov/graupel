@@ -3,7 +3,7 @@
 
 <head>
 	<meta charset="UTF-8">
-	<meta name="keywords" content="run, run a program, Run panel, output, input, stop, Command-R, run command">
+	<meta name="keywords" content="run, run a program, Run panel, output, picture, graph, plot, SVG, input, stop, Command-R, run command">
 	<link rel="stylesheet" href="../../Shared/sty/standard.css">
 	<script defer src="../../Shared/js/toc.js"></script>
 
@@ -57,6 +57,30 @@
 
 
 <section>
+<a name="run_pictures"></a>
+<h2>See the pictures a program draws</h2>
+
+<p>If a program creates or rewrites SVG files in the folder it runs in, such as with <code>plot</code> in Boreas, the Run panel shows the picture when the program ends. Run the program again to update the picture. Graupel doesn’t look in the folder’s subfolders.</p>
+
+<p>To make the picture larger, drag the line above the panel. The buttons to the right of the picture do the following; if the panel is too low for them, they’re in one menu:</p>
+
+<table class="settings">
+<thead>
+	<tr><th>Button</th><th>Action</th></tr>
+</thead>
+<tbody>
+	<tr><th>Choose Picture</th><td><p>Shows another picture. The button appears if the program drew several.</p></td></tr>
+	<tr><th>Picture Position</th><td><p><strong>Beside Output</strong> shows the picture next to what the program prints. <strong>Instead of Output</strong> gives the picture the whole panel, and <strong>Output</strong> and <strong>Picture</strong> at the top of the panel switch between the two. If a program ends with an error, the output comes first. Graupel uses your choice for every window.</p></td></tr>
+	<tr><th>Open in Browser</th><td><p>Opens the picture in your web browser. You can also double-click the picture.</p></td></tr>
+	<tr><th>Hide Picture</th><td><p>Hides the pictures of this file’s runs. To show them again, click <strong>Show Picture</strong> at the top of the panel.</p></td></tr>
+</tbody>
+</table>
+
+<p>A picture can’t run scripts or load anything from the internet in Graupel. If two programs run in the same folder at once, a picture can appear with both.</p>
+</section>
+
+
+<section>
 <h2>Type input for the program</h2>
 
 <p>While a program runs, the bottom of the Run panel has an input field. When the program asks for input, such as with <code>read_line</code> in Boreas, type a line in the field and press Return to send it.</p>
@@ -75,7 +99,7 @@
 <section>
 <h2>Show or hide the Run panel</h2>
 
-<p>Choose <strong>Run &gt; Show Run Panel</strong> or <strong>Hide Run Panel</strong> (Shift-Command-R), or click the Hide button (⌄) in the panel. Running a document shows the panel. To change the panel’s height, drag the line above it.</p>
+<p>Choose <strong>Run &gt; Show Run Panel</strong> or <strong>Hide Run Panel</strong> (Shift-Command-R), or click the Run Panel button in the top bar, to the right of the Run button. The Hide button (⌄) in the panel also hides it. Running a document shows the panel. To change the panel’s height, drag the line above it.</p>
 </section>
 
 

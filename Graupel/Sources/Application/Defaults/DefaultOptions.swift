@@ -68,6 +68,15 @@ enum TabOverflow: Int, CaseIterable {
 }
 
 
+/// Where the Run panel shows a picture that a program drew.
+enum RunPictureLayout: Int, CaseIterable {
+    
+    case besideOutput
+    /// The picture takes the place of the output, with a switch between the two.
+    case insteadOfOutput
+}
+
+
 enum AppearanceMode: Int, CaseIterable {
     
     case `default`

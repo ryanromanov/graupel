@@ -25,6 +25,7 @@
 
 import SwiftUI
 import AppKit
+import Defaults
 
 /// The panel below the editor that shows a run's output, takes its input, and stops it.
 struct RunPanel: View {
@@ -33,9 +34,11 @@ struct RunPanel: View {
     var run: () -> Void
     var hide: () -> Void
     var open: (RunOutputLink) -> Void
+    var pictureDidAppear: () -> Void
     
     @State private var input = ""
     @State private var chrome = WindowChrome()
+    @AppStorage(.runPictureLayout) private var pictureLayout: RunPictureLayout
     
     
     var body: some View {
@@ -66,6 +69,32 @@ struct RunPanel: View {
                 }
                 
                 Spacer(minLength: 0)
+                
+                if let session, self.controller.notice == nil, session.pictures.current != nil {
+                    if session.pictures.isHidden {
+                        Button {
+                            session.pictures.isHidden = false
+                            session.pictures.isInFront = true
+                        } label: {
+                            Label(String(localized: "Show Picture", table: "Run", comment: "button"), systemImage: "photo")
+                                .labelStyle(.titleAndIcon)
+                                .font(.callout)
+                                .foregroundStyle(self.chrome.style.map { Color(nsColor: $0.text) } ?? .primary)
+                                .padding(.horizontal, 8)
+                                .frame(height: 20)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: ChromeStyle.Radius.control + 1, style: .continuous)
+                                        .strokeBorder(self.chrome.style.map { Color(nsColor: $0.border) } ?? Color(nsColor: .separatorColor))
+                                }
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .fixedSize()
+                        .help(String(localized: "Show the picture the program drew", table: "Run", comment: "tooltip"))
+                    } else if self.pictureLayout == .insteadOfOutput {
+                        RunPictureSwitch(isPicture: Bindable(session).pictures.isInFront, style: self.chrome.style)
+                    }
+                }
                 
                 if let session {
                     RunStatusView(session: session)
@@ -99,12 +128,7 @@ struct RunPanel: View {
                     .padding()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else if let session {
-                RunOutputView(session: session,
-                              chunkCount: session.droppedChunkCount + session.chunks.count,
-                              clearCount: session.clearCount,
-                              open: self.open)
-                // -> Another run's output starts over in a view of its own.
-                .id(ObjectIdentifier(session))
+                self.content(of: session)
             } else {
                 Text("Press Command-R to save and run the document. Its output appears here.", tableName: "Run")
                     .foregroundStyle(.secondary)
@@ -126,6 +150,94 @@ struct RunPanel: View {
             }
         }
         .chromeSurface(system: .background)
+        .onChange(of: session?.pictures.isHidden == false && session?.pictures.current != nil) { _, isShown in
+            if isShown {
+                self.pictureDidAppear()
+            }
+        }
+    }
+    
+    
+    /// The output of a run and the picture it drew, if any.
+    private func content(of session: RunSession) -> some View {
+        
+        let picture = session.pictures.isHidden ? nil : session.pictures.current
+        let isBeside = (self.pictureLayout == .besideOutput)
+        
+        return GeometryReader { proxy in
+            HStack(spacing: 0) {
+                if picture == nil || isBeside || !session.pictures.isInFront {
+                    RunOutputView(session: session,
+                                  chunkCount: session.droppedChunkCount + session.chunks.count,
+                                  clearCount: session.clearCount,
+                                  open: self.open)
+                    // -> Another run's output starts over in a view of its own.
+                    .id(ObjectIdentifier(session))
+                }
+                
+                if let picture, isBeside || session.pictures.isInFront {
+                    if isBeside {
+                        Divider()
+                    }
+                    RunPictureView(picture: picture,
+                                   pictures: Bindable(session).pictures,
+                                   style: self.chrome.style,
+                                   height: proxy.size.height,
+                                   maxWidth: proxy.size.width * (isBeside ? 0.65 : 1))  // leave room for the output
+                    .frame(maxWidth: isBeside ? nil : .infinity, maxHeight: .infinity, alignment: .top)
+                }
+            }
+        }
+    }
+}
+
+
+/// The switch between a run's output and its picture, if the picture takes the place of the output.
+private struct RunPictureSwitch: View {
+    
+    @Binding var isPicture: Bool
+    let style: ChromeStyle?
+    
+    
+    var body: some View {
+        
+        HStack(spacing: 0) {
+            self.segment(String(localized: "Output", table: "Run", comment: "accessibility label"), isPicture: false)
+            self.segment(String(localized: "Picture", table: "Run"), isPicture: true)
+        }
+        .padding(1)
+        .overlay {
+            RoundedRectangle(cornerRadius: ChromeStyle.Radius.control + 1, style: .continuous)
+                .strokeBorder(self.style.map { Color(nsColor: $0.border) } ?? Color(nsColor: .separatorColor))
+        }
+        .fixedSize()
+        .accessibilityElement(children: .contain)
+    }
+    
+    
+    private func segment(_ title: String, isPicture: Bool) -> some View {
+        
+        let isSelected = (self.isPicture == isPicture)
+        let color: Color = isSelected
+            ? self.style.map { Color(nsColor: $0.onSelection) } ?? .primary
+            : self.style.map { Color(nsColor: $0.secondaryText) } ?? .secondary
+        let fill: Color = isSelected
+            ? self.style.map { Color(nsColor: $0.selection) } ?? Color(nsColor: .unemphasizedSelectedContentBackgroundColor)
+            : .clear
+        
+        return Button {
+            self.isPicture = isPicture
+        } label: {
+            Text(title)
+                .font(.callout)
+                .foregroundStyle(color)
+                .padding(.horizontal, 8)
+                .frame(height: 18)
+                .background(fill, in: RoundedRectangle(cornerRadius: ChromeStyle.Radius.control, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
