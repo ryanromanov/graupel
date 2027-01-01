@@ -397,9 +397,16 @@ final class WindowContentViewController: NSSplitViewController {
                                                 ? String(localized: "Hide Inspector", table: "MainMenu", comment: "verb; menu item")
                                                 : String(localized: "Show Inspector", table: "MainMenu", comment: "verb; menu item"))
         
+        let isRunPanelShown = self.contentViewController.isRunPanelShown
+        let runPanel = TopBar.State.Toggle(isOn: isRunPanelShown, isEnabled: isRunPanelShown || self.document is TextDocument,
+                                           toolTip: isRunPanelShown
+                                               ? String(localized: "Hide Run Panel", table: "MainMenu", comment: "verb; menu item")
+                                               : String(localized: "Show Run Panel", table: "MainMenu", comment: "verb; menu item"))
+        
         self.topBar.apply(.init(history: history,
                                 isRunning: self.contentViewController.isRunningDocument,
                                 canRun: self.document is TextDocument,
+                                runPanel: runPanel,
                                 inspector: inspector,
                                 title: window?.title ?? "",
                                 subtitle: window?.subtitle ?? "",
@@ -499,6 +506,9 @@ final class WindowContentViewController: NSSplitViewController {
         topBar.inspectorCell.action = #selector(toggleInspector)
         topBar.runCell.target = self.contentViewController
         topBar.runCell.action = #selector(ContentViewController.toggleRun)
+        topBar.runPanelCell.target = self.contentViewController
+        topBar.runPanelCell.action = #selector(ContentViewController.toggleRunPanel)
+        self.contentViewController.runPanelDidToggle = { [weak self] in self?.updateTopBar() }
         
         if let directoryDocument {
             directoryDocument.documentHistoryDidChange = { [weak self] in self?.updateTopBar() }

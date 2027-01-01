@@ -102,6 +102,7 @@ extension DefaultKeys {
     static let languageServers = DefaultKey<[String: String]>("languageServers")
     static let disabledLanguageServers = DefaultKey<[String]>("disabledLanguageServers")
     static let runCommands = DefaultKey<[String: String]>("runCommands")
+    static let runPictureLayout = RawRepresentableDefaultKey<RunPictureLayout>("runPictureLayout")
     
     // Format
     static let lineEndCharCode = DefaultKey<Int>("defaultLineEndCharCode")

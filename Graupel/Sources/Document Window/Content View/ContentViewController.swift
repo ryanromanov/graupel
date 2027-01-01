@@ -49,12 +49,23 @@ final class ContentViewController: NSViewController {
     }
     
     
+    /// Whether the Run panel is shown.
+    var isRunPanelShown: Bool  { self.runPanelItem?.isCollapsed == false }
+    
+    /// Called when the Run panel was shown or hidden.
+    var runPanelDidToggle: (() -> Void)?
+    
+    
     // MARK: Private Properties
     
     /// The editor above and the Run panel below.
     private let splitViewController = NSSplitViewController()
     private let editorViewController = NSViewController()
     private var runPanelItem: NSSplitViewItem?
+    private var runPanelObserver: NSKeyValueObservation?
+    
+    /// Whether the Run panel has had a picture to make room for.
+    private var hasMadeRoomForPicture = false
     
     private var windowCloseObserver: (any NSObjectProtocol)?
     /// The editors of the documents shown so far, which keep their scroll position, selection and split views.
@@ -102,7 +113,8 @@ final class ContentViewController: NSViewController {
         let runPanel = RunPanel(controller: self.runController,
                                 run: { [weak self] in self?.runDocument(nil) },
                                 hide: { [weak self] in self?.setRunPanelShown(false) },
-                                open: { [weak self] in self?.open($0) })
+                                open: { [weak self] in self?.open($0) },
+                                pictureDidAppear: { [weak self] in self?.makeRoomForPicture() })
         let runPanelController = NSHostingController(rootView: runPanel)
         runPanelController.sizingOptions = []
         
@@ -113,6 +125,9 @@ final class ContentViewController: NSViewController {
         runPanelItem.minimumThickness = 90
         runPanelItem.holdingPriority = .init(251)  // above the editor’s, to keep its height when the window resizes
         self.runPanelItem = runPanelItem
+        self.runPanelObserver = runPanelItem.observe(\.isCollapsed) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.runPanelDidToggle?() }
+        }
         
         self.splitViewController.splitView.isVertical = false
         self.splitViewController.splitView.dividerStyle = .thin
@@ -261,6 +276,24 @@ final class ContentViewController: NSViewController {
         guard let runPanelItem = self.runPanelItem, runPanelItem.isCollapsed == isShown else { return }
         
         runPanelItem.animator().isCollapsed = !isShown
+    }
+    
+    
+    /// Makes a low Run panel higher for the window's first picture, which would be too small to read.
+    ///
+    /// Only the first one, so that the panel keeps the height the user gives it.
+    private func makeRoomForPicture() {
+        
+        guard !self.hasMadeRoomForPicture, let runPanelItem = self.runPanelItem, !runPanelItem.isCollapsed else { return }
+        
+        self.hasMadeRoomForPicture = true
+        
+        let splitView = self.splitViewController.splitView
+        let height = min(280, splitView.bounds.height / 2)
+        
+        guard runPanelItem.viewController.view.frame.height < height else { return }
+        
+        splitView.setPosition(splitView.bounds.height - height - splitView.dividerThickness, ofDividerAt: 0)
     }
     
     

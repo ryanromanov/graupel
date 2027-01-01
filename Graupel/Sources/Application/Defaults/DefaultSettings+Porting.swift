@@ -51,6 +51,7 @@ extension DefaultSettings {
         .windowThemeAppearance,
         .tabRows,
         .tabOverflow,
+        .runPictureLayout,
         
         // Window
         .opensFilesInNewWindows,
